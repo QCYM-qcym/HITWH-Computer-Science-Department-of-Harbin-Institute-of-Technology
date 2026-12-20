@@ -2,12 +2,12 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已修复验证段整窗正常供给漏报，登记验证段仍为 88 个合格分钟",
+  "theme": "S2 已核对协议码 0 的分钟位置，全部共同测试窗口都含这类历史记录",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 5ff33ea 三项远端检查通过，人工历史窗口和容量算术已核验。",
-    "七段人工验证中有 29 种位置使整窗正常数为零，现均能报告缺项。独立回执保留当前及整窗两种计数。",
-    "已登记验证段 120 个日历分钟中 118 个输入有效，88 个满足共同资格，两种正常计数均为 88。",
+    "前批 07a29d3 三项远端检查通过。验证段两种正常供给仍均为 88 分钟。",
+    "七段共同端点 2,217 个，当前含码 0 的为 1,196 个。已修复分段总量相同却漏检记录错位的问题。",
+    "测试共同端点 1,831 个，其中 987 个当前含码 0。此前 30 分钟中有 14 至 19 分钟含码 0。P_U 不能分清攻击与未知的全部交叉数。",
     "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
   ],
   "blockers": [
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G9",
-      "text": "用已登记的聚合证据核对源协议 0 在合法历史中的占用分钟数和高组重叠，分开记录证据和假设。",
-      "path": "docs/research/2026-12-21-gate-readiness.md"
+      "id": "ENG-G10",
+      "text": "检查五份登记文件的标签边际能否与逐日来源和七段统计交叉核对，区分可验证项与未知项。",
+      "path": "docs/research/2026-12-21-unresolved-occupancy.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "未解析协议的历史交叉计数与人工反例",
+      "path": "docs/research/2026-12-21-unresolved-occupancy.md"
+    },
     {
       "label": "验证段 40 个单点反例及两项正常供给",
       "path": "docs/research/2026-12-21-validation-supply.md"
@@ -4455,6 +4459,20 @@
     "synthetic_distinct_normal_counts": 32,
     "synthetic_zero_full_history_detected": 29,
     "real_experiment": "NOT_RUN",
+    "execution_permitted": false,
+    "gate": "BLOCKED"
+  },
+  "unresolved_occupancy_review": {
+    "report": "docs/research/2026-12-21-unresolved-occupancy.json",
+    "report_sha256": "2a19ff6a23917f4007505c297a5de05efed060cfd3cab8d50721250ee3a130ad",
+    "scope": "PUBLISHED_MINUTE_AGGREGATES_ONLY",
+    "test_common": 1831,
+    "current_occupied": 987,
+    "prior_30_occupied_minimum": 14,
+    "prior_30_occupied_maximum": 19,
+    "physical_protocol": "UNRESOLVED",
+    "pu_attack_occupied": null,
+    "pu_unknown_occupied": null,
     "execution_permitted": false,
     "gate": "BLOCKED"
   }

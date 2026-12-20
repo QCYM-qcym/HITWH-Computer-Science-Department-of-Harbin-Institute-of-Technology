@@ -1,0 +1,502 @@
+{
+  "composition": {
+    "added_high_normal_occupied": 2,
+    "added_normal_occupied": 157,
+    "attack_occupied": {
+      "P_A": 367,
+      "P_B": 210,
+      "P_U": null
+    },
+    "pu_aggregate_bounds": {
+      "attack": [
+        66,
+        210
+      ],
+      "unknown": [
+        157,
+        301
+      ]
+    },
+    "pu_attack_or_unknown_occupied": 367,
+    "unknown_occupied": {
+      "P_A": 0,
+      "P_B": 0,
+      "P_U": null
+    }
+  },
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "occupancy": {
+    "all_source": {
+      "calendar": 2452,
+      "eligible_occupied": 1328,
+      "invalid_occupied": 9,
+      "occupied": 1337,
+      "outside_occupied": 7,
+      "registered": 2439
+    },
+    "policies": {
+      "P_A": {
+        "days": [
+          {
+            "day": "2017-07-04",
+            "high": 9,
+            "high_clear_with_past15": 2,
+            "high_clear_with_past30": 2,
+            "high_occupied": 7
+          },
+          {
+            "day": "2017-07-05",
+            "high": 13,
+            "high_clear_with_past15": 5,
+            "high_clear_with_past30": 5,
+            "high_occupied": 8
+          },
+          {
+            "day": "2017-07-06",
+            "high": 3,
+            "high_clear_with_past15": 1,
+            "high_clear_with_past30": 1,
+            "high_occupied": 2
+          },
+          {
+            "day": "2017-07-07",
+            "high": 2,
+            "high_clear_with_past15": 1,
+            "high_clear_with_past30": 1,
+            "high_occupied": 1
+          }
+        ],
+        "high": 27,
+        "high_clear_with_past15": 9,
+        "high_clear_with_past30": 9,
+        "high_occupied": 18,
+        "normal": 1128,
+        "normal_occupied": 620,
+        "ordinary": 1101,
+        "ordinary_occupied": 602
+      },
+      "P_B": {
+        "days": [
+          {
+            "day": "2017-07-04",
+            "high": 9,
+            "high_clear_with_past15": 2,
+            "high_clear_with_past30": 2,
+            "high_occupied": 7
+          },
+          {
+            "day": "2017-07-05",
+            "high": 13,
+            "high_clear_with_past15": 5,
+            "high_clear_with_past30": 5,
+            "high_occupied": 8
+          },
+          {
+            "day": "2017-07-06",
+            "high": 3,
+            "high_clear_with_past15": 1,
+            "high_clear_with_past30": 1,
+            "high_occupied": 2
+          },
+          {
+            "day": "2017-07-07",
+            "high": 8,
+            "high_clear_with_past15": 5,
+            "high_clear_with_past30": 5,
+            "high_occupied": 3
+          }
+        ],
+        "high": 33,
+        "high_clear_with_past15": 13,
+        "high_clear_with_past30": 13,
+        "high_occupied": 20,
+        "normal": 1421,
+        "normal_occupied": 777,
+        "ordinary": 1388,
+        "ordinary_occupied": 757
+      },
+      "P_U": {
+        "days": [
+          {
+            "day": "2017-07-04",
+            "high": 9,
+            "high_clear_with_past15": 2,
+            "high_clear_with_past30": 2,
+            "high_occupied": 7
+          },
+          {
+            "day": "2017-07-05",
+            "high": 13,
+            "high_clear_with_past15": 5,
+            "high_clear_with_past30": 5,
+            "high_occupied": 8
+          },
+          {
+            "day": "2017-07-06",
+            "high": 3,
+            "high_clear_with_past15": 1,
+            "high_clear_with_past30": 1,
+            "high_occupied": 2
+          },
+          {
+            "day": "2017-07-07",
+            "high": 2,
+            "high_clear_with_past15": 1,
+            "high_clear_with_past30": 1,
+            "high_occupied": 1
+          }
+        ],
+        "high": 27,
+        "high_clear_with_past15": 9,
+        "high_clear_with_past30": 9,
+        "high_occupied": 18,
+        "normal": 1128,
+        "normal_occupied": 620,
+        "ordinary": 1101,
+        "ordinary_occupied": 602
+      }
+    },
+    "segments": [
+      {
+        "calendar": 180,
+        "current": {
+          "occupied": 102,
+          "total": 180
+        },
+        "day": "2017-07-03",
+        "eligible_occupied": 102,
+        "h15": {
+          "occupied": 89,
+          "past_any": 165,
+          "past_max": 13,
+          "past_min": 7,
+          "total": 165
+        },
+        "h15_common": {
+          "occupied": 80,
+          "past_any": 150,
+          "past_max": 10,
+          "past_min": 7,
+          "total": 150
+        },
+        "h30": {
+          "occupied": 80,
+          "past_any": 150,
+          "past_max": 22,
+          "past_min": 14,
+          "total": 150
+        },
+        "id": "train",
+        "raw_occupied": 102,
+        "role": "train"
+      },
+      {
+        "calendar": 120,
+        "current": {
+          "occupied": 66,
+          "total": 118
+        },
+        "day": "2017-07-03",
+        "eligible_occupied": 67,
+        "h15": {
+          "occupied": 58,
+          "past_any": 103,
+          "past_max": 12,
+          "past_min": 7,
+          "total": 103
+        },
+        "h15_common": {
+          "occupied": 50,
+          "past_any": 88,
+          "past_max": 12,
+          "past_min": 7,
+          "total": 88
+        },
+        "h30": {
+          "occupied": 50,
+          "past_any": 88,
+          "past_max": 20,
+          "past_min": 15,
+          "total": 88
+        },
+        "id": "validation",
+        "raw_occupied": 68,
+        "role": "validation"
+      },
+      {
+        "calendar": 180,
+        "current": {
+          "occupied": 95,
+          "total": 178
+        },
+        "day": "2017-07-03",
+        "eligible_occupied": 95,
+        "h15": {
+          "occupied": 87,
+          "past_any": 163,
+          "past_max": 10,
+          "past_min": 7,
+          "total": 163
+        },
+        "h15_common": {
+          "occupied": 79,
+          "past_any": 148,
+          "past_max": 10,
+          "past_min": 7,
+          "total": 148
+        },
+        "h30": {
+          "occupied": 79,
+          "past_any": 148,
+          "past_max": 18,
+          "past_min": 14,
+          "total": 148
+        },
+        "id": "calibration",
+        "raw_occupied": 96,
+        "role": "calibration"
+      },
+      {
+        "calendar": 486,
+        "current": {
+          "occupied": 268,
+          "total": 485
+        },
+        "day": "2017-07-04",
+        "eligible_occupied": 269,
+        "h15": {
+          "occupied": 257,
+          "past_any": 469,
+          "past_max": 11,
+          "past_min": 6,
+          "total": 469
+        },
+        "h15_common": {
+          "occupied": 249,
+          "past_any": 454,
+          "past_max": 11,
+          "past_min": 6,
+          "total": 454
+        },
+        "h30": {
+          "occupied": 249,
+          "past_any": 454,
+          "past_max": 19,
+          "past_min": 14,
+          "total": 454
+        },
+        "id": "test_tuesday",
+        "raw_occupied": 269,
+        "role": "test"
+      },
+      {
+        "calendar": 507,
+        "current": {
+          "occupied": 281,
+          "total": 505
+        },
+        "day": "2017-07-05",
+        "eligible_occupied": 283,
+        "h15": {
+          "occupied": 272,
+          "past_any": 490,
+          "past_max": 11,
+          "past_min": 6,
+          "total": 490
+        },
+        "h15_common": {
+          "occupied": 264,
+          "past_any": 475,
+          "past_max": 11,
+          "past_min": 6,
+          "total": 475
+        },
+        "h30": {
+          "occupied": 264,
+          "past_any": 475,
+          "past_max": 19,
+          "past_min": 14,
+          "total": 475
+        },
+        "id": "test_wednesday",
+        "raw_occupied": 283,
+        "role": "test"
+      },
+      {
+        "calendar": 484,
+        "current": {
+          "occupied": 251,
+          "total": 482
+        },
+        "day": "2017-07-06",
+        "eligible_occupied": 253,
+        "h15": {
+          "occupied": 242,
+          "past_any": 467,
+          "past_max": 10,
+          "past_min": 6,
+          "total": 467
+        },
+        "h15_common": {
+          "occupied": 234,
+          "past_any": 452,
+          "past_max": 10,
+          "past_min": 6,
+          "total": 452
+        },
+        "h30": {
+          "occupied": 234,
+          "past_any": 452,
+          "past_max": 18,
+          "past_min": 14,
+          "total": 452
+        },
+        "id": "test_thursday",
+        "raw_occupied": 253,
+        "role": "test"
+      },
+      {
+        "calendar": 482,
+        "current": {
+          "occupied": 258,
+          "total": 481
+        },
+        "day": "2017-07-07",
+        "eligible_occupied": 259,
+        "h15": {
+          "occupied": 248,
+          "past_any": 465,
+          "past_max": 11,
+          "past_min": 7,
+          "total": 465
+        },
+        "h15_common": {
+          "occupied": 240,
+          "past_any": 450,
+          "past_max": 11,
+          "past_min": 7,
+          "total": 450
+        },
+        "h30": {
+          "occupied": 240,
+          "past_any": 450,
+          "past_max": 19,
+          "past_min": 14,
+          "total": 450
+        },
+        "id": "test_friday",
+        "raw_occupied": 259,
+        "role": "test"
+      }
+    ],
+    "test": {
+      "calendar": 1959,
+      "current": {
+        "occupied": 1058,
+        "total": 1953
+      },
+      "eligible_occupied": 1064,
+      "h15": {
+        "occupied": 1019,
+        "past_any": 1891,
+        "past_max": 11,
+        "past_min": 6,
+        "total": 1891
+      },
+      "h15_common": {
+        "occupied": 987,
+        "past_any": 1831,
+        "past_max": 11,
+        "past_min": 6,
+        "total": 1831
+      },
+      "h30": {
+        "occupied": 987,
+        "past_any": 1831,
+        "past_max": 19,
+        "past_min": 14,
+        "total": 1831
+      },
+      "raw_occupied": 1064
+    },
+    "total": {
+      "calendar": 2439,
+      "current": {
+        "occupied": 1321,
+        "total": 2429
+      },
+      "eligible_occupied": 1328,
+      "h15": {
+        "occupied": 1253,
+        "past_any": 2322,
+        "past_max": 13,
+        "past_min": 6,
+        "total": 2322
+      },
+      "h15_common": {
+        "occupied": 1196,
+        "past_any": 2217,
+        "past_max": 12,
+        "past_min": 6,
+        "total": 2217
+      },
+      "h30": {
+        "occupied": 1196,
+        "past_any": 2217,
+        "past_max": 22,
+        "past_min": 14,
+        "total": 2217
+      },
+      "raw_occupied": 1330
+    }
+  },
+  "physical_protocol": "UNRESOLVED",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "report_sha256": "2a19ff6a23917f4007505c297a5de05efed060cfd3cab8d50721250ee3a130ad",
+  "schema": "G13U_UNRESOLVED_OCCUPANCY_V1",
+  "scope": "PUBLISHED_MINUTE_AGGREGATES_ONLY",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "view": {
+    "past_15": [
+      6,
+      11
+    ],
+    "past_30": [
+      14,
+      19
+    ],
+    "policies": {
+      "P_A": {
+        "high": 27,
+        "high_clear": 9,
+        "high_clear_with_prior": 9,
+        "high_occupied": 18,
+        "ordinary": 1101,
+        "ordinary_occupied": 602
+      },
+      "P_B": {
+        "high": 33,
+        "high_clear": 13,
+        "high_clear_with_prior": 13,
+        "high_occupied": 20,
+        "ordinary": 1388,
+        "ordinary_occupied": 757
+      },
+      "P_U": {
+        "high": 27,
+        "high_clear": 9,
+        "high_clear_with_prior": 9,
+        "high_occupied": 18,
+        "ordinary": 1101,
+        "ordinary_occupied": 602
+      }
+    },
+    "test_common": 1831,
+    "test_occupied": 987
+  }
+}

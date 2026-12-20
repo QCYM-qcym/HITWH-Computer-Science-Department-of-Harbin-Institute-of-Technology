@@ -253,6 +253,64 @@ class SupplyPageTests(TestCase):
         self.assertIn('3.70', self.html)
         self.assertIn('独立样本', self.html)
 
+    def test_protocol_zero_occupancy_separates_current_minute_and_prior_history(self):
+        self.assertEqual(self.page.tables['occupancy'], [
+            ['口径', '高组当前含 0', '普通组当前含 0', '高组当前无 0 但 H30 含 0'],
+            ['P_U', '18 / 27', '602 / 1,101', '9 / 9'],
+            ['P_B', '20 / 33', '757 / 1,388', '13 / 13'],
+            ['P_A', '18 / 27', '602 / 1,101', '9 / 9'],
+        ])
+        self.assertLess(self.html.index('id="high"'), self.html.index('id="occupancy"'))
+        for phrase in ('987 / 1,831', '此前 15 分钟中有 6–11 分钟', '此前 30 分钟中有 14–19 分钟',
+                       '不含当前分钟', '实际协议尚未确认', '分母只包括高组中当前无 0 的分钟',
+                       '无法分别核对 P_U 的攻击分钟和未知分钟', '不能判断它对误报或漏报的影响'):
+            self.assertIn(phrase, self.html)
+
+    def test_occupancy_review_rejects_drift_before_display(self):
+        from tools.data_audit import gate_unresolved
+        original = gate_unresolved.load_report()
+        for path, value in (
+            (('gate',), 'PASS'), (('execution_permitted',), 0), (('model_common_valid_minutes',), 1831),
+            (('profile_sha256',), 'f' * 64), (('report_sha256',), 'f' * 64),
+            (('physical_protocol',), 'CERTIFIED'), (('view', 'test_occupied'), 988),
+            (('supply_sha256',), 'f' * 64), (('view', 'test_common'), 1830),
+            (('view', 'test_occupied'), 1832), (('view', 'test_occupied'), True),
+            (('view', 'past_15'), [0, 11]), (('view', 'past_30'), [19, 14]),
+            (('view', 'past_15'), [6.0, 11]), (('view', 'past_30'), [12, 31]),
+            (('view', 'policies', 'P_U', 'high_occupied'), 17),
+            (('view', 'policies', 'P_A', 'ordinary_occupied'), 602.0),
+            (('view', 'policies', 'P_A', 'ordinary_occupied'), 601),
+            (('view', 'policies', 'P_B', 'ordinary_occupied'), 1389),
+            (('view', 'policies', 'P_B', 'high_clear'), 14),
+            (('view', 'policies', 'P_A', 'high_clear_with_prior'), 8),
+            (('composition', 'attack_occupied', 'P_U'), 0),
+        ):
+            with self.subTest(path=path, value=value):
+                changed = deepcopy(original)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with patch.object(gate_unresolved, 'load_report', return_value=changed):
+                    with self.assertRaises(ValueError):
+                        gate_view.render()
+
+    def test_occupancy_fails_closed_if_aggregate_is_unavailable(self):
+        from tools.data_audit import gate_unresolved
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_unresolved, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
+    def test_occupancy_denominators_are_data_dependent(self):
+        # This artificial fragment exercises only the table formatter.
+        counts = dict(high=5, high_occupied=2, ordinary=13, ordinary_occupied=4,
+                      high_clear=3, high_clear_with_prior=3)
+        block = gate_view._occupancy_table({'policies': dict.fromkeys(('P_U', 'P_B', 'P_A'), counts)})
+        for row in AuditHTML(block).tables['occupancy'][1:]:
+            self.assertEqual(row[1:], ['2 / 5', '4 / 13', '3 / 3'])
+
     def test_history_loss_and_label_exclusions_are_sequential(self):
         self.assertIn('<details>', self.html)
         self.assertEqual(self.page.tables['attack-path'][1:], [

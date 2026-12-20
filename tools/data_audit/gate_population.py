@@ -7,6 +7,7 @@ per-record identity, physical capture coverage or approval to train.
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import asdict
 
 from traffic_anomaly import release_inputs, release_minute_contract as codec
@@ -15,6 +16,9 @@ from traffic_anomaly._release_minutes import LABEL_KINDS, POLICIES, ReleaseMinut
 from . import c17_g13u, gate_profile, gate_supply
 
 _MISMATCH = 'GATE_POPULATION_MISMATCH'
+_UNRESOLVED_FIELDS = ('id', 'role', 'calendar_minutes', 'record_count', 'eligible_record_count',
+                      'occupied_minutes', 'eligible_occupied_minutes', 'occupied_intervals',
+                      'count_histogram', 'eligible_count_histogram')
 
 
 def _require(condition):
@@ -29,7 +33,17 @@ def _channels(minutes, segment, indices):
         ledger[i] = dict(raw=bucket.raw_records, n=bucket.eligible_records,
             raw_channels=dict(bucket.raw_protocol_counts),
             eligible_channels=dict(bucket.eligible_protocol_counts))
-    return dict(id=segment.id, role=segment.role, **c17_g13u._channel_summary(ledger))
+    channels = dict(id=segment.id, role=segment.role, **c17_g13u._channel_summary(ledger))
+    # Include empty and tainted buckets. A rejected minute may contain both
+    # eligible and excluded rows, even though its feature vector is absent.
+    raw = [ledger[i]['raw_channels']['unresolved'] for i in indices]
+    eligible = [ledger[i]['eligible_channels']['unresolved'] for i in indices]
+    occupied = [i for i in indices if ledger[i]['raw_channels']['unresolved']]
+    unresolved = dict(id=segment.id, role=segment.role, calendar_minutes=len(indices),
+        record_count=sum(raw), eligible_record_count=sum(eligible), occupied_minutes=len(occupied),
+        eligible_occupied_minutes=sum(n > 0 for n in eligible), occupied_intervals=_intervals(minutes, occupied),
+        count_histogram=dict(Counter(map(str, raw))), eligible_count_histogram=dict(Counter(map(str, eligible))))
+    return channels, unresolved
 
 
 def _intervals(minutes, indices):
@@ -96,13 +110,15 @@ def _measure(minutes, segments):
         return {h: release_inputs._eligible(times, ordinals, minutes.source_valid, mask, h) for h in (15, 30)}
 
     valid = histories((True,) * len(times))
-    groups, channels = [], []
+    groups, channels, unresolved = [], [], []
     for j, segment in enumerate(segments):
         indices = [i for i, owner in enumerate(ordinals) if owner == j]
         selected = {h: [i for i in indices if mask[i]] for h, mask in valid.items()}
         groups.append((segment, indices, selected))
-        channels.append(_channels(minutes, segment, indices))
-    return dict(record_channels=dict(segments=channels), policies={
+        totals, trajectory = _channels(minutes, segment, indices)
+        channels.append(totals)
+        unresolved.append(trajectory)
+    return dict(record_channels=dict(segments=channels), unresolved=dict(segments=unresolved), policies={
         name: _policy(minutes, groups, histories, column) for column, name in enumerate(POLICIES)})
 
 
@@ -111,6 +127,20 @@ def _compare(measured, source):
     # audit counted eligible labels in a tainted bucket. Reconstruct only the
     # endpoint fields defined above. Never infer raw words or discarded rows.
     _require(codec._same(measured['record_channels'], source['record_channels']))
+    # The published intervals locate raw protocol-0 occupancy only. The
+    # all-source calendar includes minutes outside these registered segments.
+    _require(type(source.get('unresolved')) is dict)
+    rows = source['unresolved'].get('segments')
+    channels = measured['record_channels']['segments']
+    _require(type(rows) is list and len(rows) == len(channels))
+    expected = []
+    for row, totals in zip(rows, channels, strict=True):
+        _require(type(row) is dict and row.keys() >= set(_UNRESOLVED_FIELDS))
+        _require((row['id'], row['role']) == (totals['id'], totals['role'])
+                 and row['record_count'] == totals['raw_protocol_channels']['unresolved']
+                 and row['eligible_record_count'] == totals['eligible_protocol_channels']['unresolved'])
+        expected.append({key: row[key] for key in _UNRESOLVED_FIELDS})
+    _require(codec._same(measured.get('unresolved'), dict(segments=expected)))
     for name in POLICIES:
         actual, expected = measured['policies'][name], source['policies'][name]
         for row, reference in zip(actual['segments'], expected['segments'], strict=True):

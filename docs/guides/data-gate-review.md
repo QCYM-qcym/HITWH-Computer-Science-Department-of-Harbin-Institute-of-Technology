@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 当前不含未解析记录，历史是否也不含
+
+在仓库根目录运行下列命令。不接受数据路径或额外参数。第一条只读登记的公开汇总，成功时输出[机读报告](../research/2026-12-21-unresolved-occupancy.json)，退出码 0 仅说明复查成功。第二条含人工错位、无效段首、窗口及显示测试。
+
+```bash
+python -m tools.data_audit.gate_unresolved
+python -m pytest -q tests/data_audit/test_gate_occupancy.py tests/data_audit/test_gate_unresolved.py tests/data_audit/test_gate_population.py tests/data_audit/test_gate_view.py
+```
+
+离线页第五节与[历史交叉核查](../research/2026-12-21-unresolved-occupancy.md)使用同一份投影。核对共同测试端点 1,831、当前含码 0 的 987，以及 P_U 高组中当前不含 0 的 9 个分钟。9 个的历史中都含 0。`report_sha256` 校验去掉该字段后按键排序、无空格的紧凑 JSON，文件换行和缩进不参与。P_U 中含 0 的明确攻击与未知各自确数仍为空。
+
 ## 验证段的两个 88
 
 查看离线页第二节和[40 个位置的复现说明](../research/2026-12-21-validation-supply.md)。源记录汇总和试点草案要求验证窗口内 31 个标签均正常。发布包的 `validation_current_normal` 只查当前标签。审查回执的 `validation_full_history_normal` 按三种政策另给出整窗正常数。对照时先确认来源和是否共同有效，再核两个计数。

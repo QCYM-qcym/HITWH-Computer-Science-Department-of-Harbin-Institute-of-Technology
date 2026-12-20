@@ -53,6 +53,7 @@ _GATE_STYLE = """
 #decisions tr:nth-last-child(-n+2) td:first-of-type { color: #912f28 }
 #validation-normal { margin-top: 18px }
 #validation-normal th:first-child { white-space: normal }
+#occupancy thead th { white-space: normal; vertical-align: bottom }
 @media (max-width: 780px) {
   .population { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
   .population dt { font-size: .8rem }
@@ -164,6 +165,59 @@ def _high_table(policies):
 
 def _ratio(part, whole):
     return f'{part:,} / {whole:,}'
+
+
+def _occupancy_view(report, design):
+    from tools.data_audit import gate_profile, gate_unresolved
+
+    audit = gate_unresolved.load_report()
+    body = {k: v for k, v in audit.items() if k != 'report_sha256'}
+    if (audit.get('report_sha256') != gate_unresolved.REVIEWED_SHA256
+            or gate_profile._profile_digest(body) != gate_unresolved.REVIEWED_SHA256
+            or audit['schema'] != 'G13U_UNRESOLVED_OCCUPANCY_V1'
+            or audit['scope'] != 'PUBLISHED_MINUTE_AGGREGATES_ONLY'
+            or audit['profile_sha256'] != design['profile_sha256']
+            or audit['supply_sha256'] != report['source_sha256']
+            or audit['gate'] != 'BLOCKED' or audit['execution_permitted'] is not False
+            or audit['model_common_valid_minutes'] is not None
+            or audit['model_execution'] != 'NOT_RUN' or audit['formal_experiments'] != 'NOT_RUN'
+            or audit['source_authentication'] != 'NOT_AUTHENTICATED'
+            or audit['physical_protocol'] != 'UNRESOLVED'):
+        raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
+    view = audit['view']
+    common, occupied = view['test_common'], view['test_occupied']
+    if not 0 <= occupied <= common or set(view['policies']) != set(_POLICIES):
+        raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
+    for window in (15, 30):
+        low, high = view[f'past_{window}']
+        if not 1 <= low <= high <= window:
+            raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
+    # The shorter prior window is contained in the longer one at every endpoint.
+    if any(not 0 <= b - a <= 15 for a, b in zip(view['past_15'], view['past_30'], strict=True)):
+        raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
+    for key in _POLICIES:
+        policy = report['policies'][key]
+        test, high = policy['stages']['test'], policy['high']
+        row = view['policies'][key]
+        if (common != test['common'] or row['high'] != high['minutes']
+                or row['high_occupied'] != high['unresolved_minutes']
+                or row['ordinary'] != high['ordinary_minutes']
+                or not 0 <= row['ordinary_occupied'] <= row['ordinary']
+                or row['high_clear'] != row['high'] - row['high_occupied']
+                or row['high_clear_with_prior'] != row['high_clear']):
+            raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
+    return view
+
+
+def _occupancy_table(view):
+    rows = []
+    for key in _POLICIES:
+        row = view['policies'][key]
+        rows.append((key, [_ratio(row['high_occupied'], row['high']),
+                           _ratio(row['ordinary_occupied'], row['ordinary']),
+                           _ratio(row['high_clear_with_prior'], row['high_clear'])]))
+    return _table('occupancy', '测试正常候选中源协议字段为 0 的分钟与各自分母',
+                  ('口径', '高组当前含 0', '普通组当前含 0', '高组当前无 0 但 H30 含 0'), rows)
 
 
 def _exclusion_tables(policies, exclusions):
@@ -282,6 +336,8 @@ def render() -> str:
             or report['formal_experiments'] != 'NOT_RUN' or report['model_common_valid_minutes'] is not None):
         raise ValueError('UNSUPPORTED_GATE_REPORT')
     design = _review(report)
+    occupancy = _occupancy_view(report, design)
+    h15, h30 = occupancy['past_15'], occupancy['past_30']
     policies = report['policies']
     unknown = policies['P_U']
     high = unknown['high']
@@ -382,7 +438,7 @@ def render() -> str:
       <div>
         <p>训练段正常候选的每分钟完成记录数，第 90 百分位为 <b>{high['threshold']:,.1f}</b> 条。测试段正常候选须严格超过这个数才进入高组。</p>
         {_high_table(policies)}
-        <p class="note">“含未解析”指含协议 0 记录的高组分钟数。最长片段只有 {high['longest_run']} 分钟，无法代表持续业务高负载。</p>
+        <p class="note">“含未解析”指高组中至少出现一条未解析记录的分钟数。最长片段只有 {high['longest_run']} 分钟，无法代表持续业务高负载。</p>
       </div>
       <div class="notes">
         <p><b>分母很小</b>　以 P_U 的 {high['minutes']} 分钟为例，若多报一分钟，比例就会变动约 {high['one_minute_pp']:.2f} 个百分点。此处只说明分辨率。</p>
@@ -397,6 +453,22 @@ def render() -> str:
         <p>各格为互不重叠的 31 分钟窗口数上限 / 高组分钟数。同一连续区间内，相邻两分钟的窗口共享 30 分钟输入。此表仅说明窗口重叠程度，没有删去任何分钟。</p>
       </div>
     </details>
+  </section>
+
+  <section>
+    <h2><span>05</span>历史窗口能避开未解析记录吗？</h2>
+    <div class="split">
+      <div>
+        <p>一分钟内只要有一条记录的源协议字段为 0，就记作“含 0”。共同有效的测试分钟中，含 0 的比例为 <b>{_ratio(occupancy['test_occupied'], occupancy['test_common'])}</b>。</p>
+        {_occupancy_table(occupancy)}
+        <p class="note">前两项分别以高组和普通组为分母。最后一列的分母只包括高组中当前无 0 的分钟，分子只计其中此前 30 分钟内出现过 0 的分钟。</p>
+      </div>
+      <div class="notes">
+        <p><b>历史不含当前分钟</b>　逐一检查共同有效的测试分钟，此前 15 分钟中有 {h15[0]}–{h15[1]} 分钟含 0，此前 30 分钟中有 {h30[0]}–{h30[1]} 分钟含 0。</p>
+        <p><b>解释范围</b>　0 是源文件中的编码，实际协议尚未确认。现有汇总无法分别核对 P_U 的攻击分钟和未知分钟各有多少含 0。</p>
+        <p>这些测试窗口的历史中都出现过此类记录。缺少完全不含它的对照，不能判断它对误报或漏报的影响。</p>
+      </div>
+    </div>
   </section>
 
   <footer>

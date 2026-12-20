@@ -16,7 +16,7 @@ def fixture():
     return _artificial_population()
 
 
-def _artificial_population(*, extra_attempted=None):
+def _artificial_population(*, extra_attempted=None, tainted=False):
     # Five artificial sources. A second, independent counter ledger supplies
     # the historical G13U functions without ever opening a ZIP, CSV or database.
     parts, ledger, sources = [], {}, [[] for _ in range(5)]
@@ -47,21 +47,33 @@ def _artificial_population(*, extra_attempted=None):
                     values['Label'] = 'Portscan'
                     labels = ('attack',) * 3
                     slot['definite_attack'] = True
-                sources[max(0, j - 2)].append(values)
-                slot['n'] += 1
                 slot['raw'] += 1
                 slot['raw_channels'][channel] += 1
+                sources[max(0, j - 2)].append(values)
+                if tainted and j == 6 and (k == 34 or (k == 32 and n == 0)):
+                    values['Total Fwd Packet'] = '0.5'
+                    slot['tainted'] = True
+                    continue
+                slot['n'] += 1
                 slot['eligible_channels'][channel] += 1
                 for policy, kind in zip(c17_g13u.POLICIES, labels, strict=True):
                     slot['policies'][policy][kind] += 1
     specs = [dict(id=s.id, role=s.role, source_labels={}, source_categories={}) for s in parts]
     reports = {p: c17_g13u._policy_report(p, specs, ledger) for p in c17_g13u.POLICIES}
-    channels = [dict(id=s.id, role=s.role, **c17_g13u._channel_summary({
-        t: b for t, b in ledger.items() if b['segment'] == s.id})) for s in parts]
+    channels, unresolved = [], []
+    for s in parts:
+        selected = {t: b for t, b in ledger.items() if b['segment'] == s.id}
+        summary = c17_g13u._channel_summary(selected)
+        channels.append(dict(id=s.id, role=s.role, **summary))
+        counts = c17_g13u._unresolved_accumulator()
+        counts.update(record_count=summary['raw_protocol_channels']['unresolved'],
+                      eligible_record_count=summary['eligible_protocol_channels']['unresolved'])
+        unresolved.append(dict(id=s.id, role=s.role, **c17_g13u._diagnostic(counts, selected)))
     segments = tuple(parts)
     minutes = make_result(tuple(tuple(group) for group in sources), segments)
     encode_release_minute_package(minutes, segments)
-    return minutes, segments, dict(policies=reports, record_channels=dict(segments=channels))
+    return minutes, segments, dict(policies=reports, record_channels=dict(segments=channels),
+                                   unresolved=dict(segments=unresolved))
 
 
 def test_release_qualifications_match_original_audit_on_constructed_aggregate(fixture):
@@ -89,6 +101,98 @@ def test_release_qualifications_match_original_audit_on_constructed_aggregate(fi
     assert summary['P_A']['test_labels'] == dict(normal=31, attack=3, unknown=0)
 
 
+def test_moved_unresolved_bucket_rejected_despite_matching_totals_and_labels(fixture):
+    original, segments, expected = fixture
+
+    def swap(rows):
+        rows = list(rows)
+        rows[32], rows[33] = rows[33], rows[32]
+        return tuple(rows)
+
+    moved = replace(original, values=swap(original.values), bucket_counts=swap(original.bucket_counts))
+    assert moved.source_sha256 == original.source_sha256 and moved.source_bytes == original.source_bytes
+    assert encode_release_minute_package(moved, segments) != encode_release_minute_package(original, segments)
+    before, after = (population._measure(m, segments) for m in (original, moved))
+    assert before['record_channels'] == after['record_channels']
+    assert before['policies'] == after['policies']
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(after, expected)
+    a, b = (m['unresolved']['segments'][0] for m in (before, after))
+    assert a['count_histogram'] == b['count_histogram'] == {'0': 38, '1': 2}
+    assert a['occupied_intervals'] != b['occupied_intervals']
+    assert population._summarize_measured(before) == population._summarize_measured(after)
+
+
+def test_unresolved_counts_include_invalid_and_partly_excluded_minutes():
+    minutes, segments, reference = _artificial_population(tainted=True)
+    measured = population._measure(minutes, segments)
+    population._compare(measured, reference)
+    # Two raw occupied minutes, both invalid. The first still has two eligible rows.
+    assert not minutes.source_valid[-8] and not minutes.source_valid[-6]
+    row = measured['unresolved']['segments'][-1]
+    assert row['occupied_minutes'] == 2 and row['eligible_occupied_minutes'] == 1
+    assert row['count_histogram'] == {'0': 38, '2': 1, '3': 1}
+    assert row['eligible_count_histogram'] == {'0': 39, '2': 1}
+    assert [r['start'] for r in row['occupied_intervals']] == [
+        '2026-01-05 00:32:00.000000', '2026-01-05 00:34:00.000000']
+    assert row['record_count'] == 5 and row['eligible_record_count'] == 2
+    public = population._summarize_measured(measured)
+    assert set(public) == {'P_U', 'P_B', 'P_A'}
+    assert all(set(r) == {'train_normal', 'validation_normal', 'validation_common', 'validation_labels',
+                          'calibration_normal', 'test_common', 'test_labels', 'threshold',
+                          'test_high_normal', 'test_ordinary_normal'} for r in public.values())
+
+
+@pytest.mark.parametrize('key', ['count_histogram', 'eligible_count_histogram'])
+def test_same_occupied_minutes_and_record_sum_do_not_replace_histogram(fixture, key):
+    minutes, segments, expected = fixture
+    changed = deepcopy(expected)
+    row = changed['unresolved']['segments'][3]
+    assert row[key] == {'0': 38, '2': 1, '3': 1}
+    row[key] = {'0': 38, '1': 1, '4': 1}
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(population._measure(minutes, segments), changed)
+
+
+@pytest.mark.parametrize('change', ['missing_key', 'both_missing', 'both_renamed', 'wrong_domain',
+                                    'swapped', 'both_swapped', 'extra_row', 'short', 'both_short',
+                                    'float', 'absent', 'missing_measurement'])
+def test_trajectory_uses_fixed_fields_in_order_and_only_registered_segments(fixture, change):
+    minutes, segments, original = fixture
+    measured = population._measure(minutes, segments)
+    source = deepcopy(original)
+    rows = source['unresolved']['segments']
+    if change == 'missing_key':
+        del measured['unresolved']['segments'][2]['occupied_intervals']
+    elif change in ('both_missing', 'both_renamed'):
+        for projection in (source, measured):
+            row = projection['unresolved']['segments'][1]
+            value = row.pop('eligible_count_histogram')
+            if change == 'both_renamed':
+                row['unknown_histogram'] = value
+    elif change == 'wrong_domain':
+        source['unresolved'] = {'all_source': {'segments': rows}}
+    elif change in ('swapped', 'both_swapped'):
+        rows[5], rows[6] = rows[6], rows[5]
+        if change == 'both_swapped':
+            observed = measured['unresolved']['segments']
+            observed[5], observed[6] = observed[6], observed[5]
+    elif change == 'extra_row':
+        rows.append(rows[-1])
+    elif change in ('short', 'both_short'):
+        rows.pop()
+        if change == 'both_short':
+            measured['unresolved']['segments'].pop()
+    elif change == 'float':
+        rows[0]['occupied_minutes'] = 2.0
+    elif change == 'missing_measurement':
+        del measured['unresolved']
+    else:
+        source['unresolved'] = None
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(measured, source)
+
+
 @pytest.mark.parametrize('path', [
     ('policies', 'P_U', 'segments', 0, 'history', '15', 'normal_eligible'),
     ('policies', 'P_B', 'segments', 2, 'history', '30', 'current_label_counts', 'normal'),
@@ -98,6 +202,15 @@ def test_release_qualifications_match_original_audit_on_constructed_aggregate(fi
     ('policies', 'P_A', 'high_completion', 'test_ordinary_normal'),
     ('policies', 'P_U', 'high_completion', 'unresolved_overlap', 'test_high_normal_with_unresolved'),
     ('record_channels', 'segments', 4, 'eligible_protocol_channels', 'unresolved'),
+    ('unresolved', 'segments', 2, 'id'),
+    ('unresolved', 'segments', 1, 'role'),
+    ('unresolved', 'segments', 0, 'calendar_minutes'),
+    ('unresolved', 'segments', 0, 'record_count'),
+    ('unresolved', 'segments', 6, 'eligible_record_count'),
+    ('unresolved', 'segments', 4, 'occupied_minutes'),
+    ('unresolved', 'segments', 4, 'eligible_occupied_minutes'),
+    ('unresolved', 'segments', 3, 'occupied_intervals', 0, 'minutes'),
+    ('unresolved', 'segments', 5, 'eligible_count_histogram', '3'),
 ])
 def test_changed_segment_population_does_not_pass(fixture, path):
     minutes, segments, original = fixture

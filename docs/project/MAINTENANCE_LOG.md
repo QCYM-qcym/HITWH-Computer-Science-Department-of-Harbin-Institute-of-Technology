@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　未解析协议记录的窗口与来源交叉复查
+
+- 前批 [07a29d3](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/07a29d33349c662f4297fa2ae04b33261eaa658f) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241277)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241314)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241315) 均通过。合成集成 Python 6,773 项通过、91 项跳过、177 个子项通过、1 个警告，前端 375 项通过。
+- [失败与修正记录](../research/2026-12-21-unresolved-occupancy.md)覆盖原始占用位置错位、无效段首和政策交叉计数。复用 NumPy 只读窗口和已有审计函数。SciPy 整数优化只在测试中独立核对计数范围。没有新增依赖。
+- 本地数据审计及输入、分钟、七段桥接等 1,422 项通过，199 个子项通过，12 项因平台或权限跳过。补充命令行与机读文件逐字节核对后，重跑对应模块 11 项通过。离线页在 Chrome 的九种宽度及打印模式共 36 组检查通过。未使用真实载荷，未启动研究实验。本次提交的远端检查另行核对。
+
 ## 2026-12-21　恢复验证供给的整窗检查
 
 - [上一批 5ff33ea](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/5ff33eaf0448bf017b2c541fc03a7038f0d9dcdd) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670644456)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670645028)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670644446)。远端 Python 6,709 项通过、91 项跳过、1 项警告及 172 个子测试通过，前端 375 项通过。
