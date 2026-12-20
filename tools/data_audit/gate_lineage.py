@@ -6,12 +6,10 @@ are used. This does not authenticate any original release or certify coverage.
 from __future__ import annotations
 
 from datetime import datetime
-import json
-import sys
 
 from traffic_anomaly.release_minute_contract import _same
 
-from . import c17_improved as rules, gate_days, gate_profile, gate_supply
+from . import c17_improved as rules, gate_days, gate_profile, gate_report, gate_supply
 from .c17_g13u import POLICIES
 
 REVIEWED_SHA256 = 'd06acc76ce7d695b7b775aad0bc07a97394b43897e4619091737a1b78284d0a6'
@@ -182,27 +180,11 @@ def _report():
 
 
 def load_report() -> dict:
-    """Bind public counts and their meaning to the reviewed projection."""
-    try:
-        report = _report()
-        digest = gate_profile._profile_digest(report)
-        _require(digest == REVIEWED_SHA256)
-        return dict(report, report_sha256=digest)
-    except (OSError, KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError, RecursionError):
-        raise ValueError(_ERROR) from None
+    return gate_report.checked(_report, REVIEWED_SHA256, _ERROR)
 
 
 def main(argv=None):
-    args = sys.argv[1:] if argv is None else argv
-    if args:
-        print('GATE_LINEAGE_NO_ARGUMENTS_EXPECTED', file=sys.stderr)
-        return 2
-    try:
-        print(json.dumps(load_report(), sort_keys=True, indent=2, allow_nan=False))
-    except (OSError, ValueError):
-        print(_ERROR, file=sys.stderr)
-        return 2
-    return 0
+    return gate_report.emit(load_report, argv, 'GATE_LINEAGE')
 
 
 if __name__ == '__main__':

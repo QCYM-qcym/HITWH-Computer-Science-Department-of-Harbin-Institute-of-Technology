@@ -366,6 +366,60 @@ class SupplyPageTests(TestCase):
                 self.check_error(['--output', str(dest)])
             self.assertFalse(dest.exists())
 
+    def test_prior_labels_on_current_normal_test_minutes_keep_the_original_denominator(self):
+        self.assertLess(self.html.index('id="lineage"'), self.html.index('id="history-labels"'))
+        self.assertEqual(self.page.tables['history-labels'], [
+            ['测试分钟', 'P_U', 'P_B', 'P_A'],
+            ['当前正常', '1,128', '1,421', '1,128'],
+            ['整窗正常', '792', '956', '792'],
+            ['历史含攻击或未知', '336', '465', '336'],
+            ['前 1–15 分钟', '231–232', '294–297', '231–232'],
+            ['仅前 16–30 分钟', '104–105', '168–171', '104–105'],
+        ])
+        for phrase in ('<span>07</span>', '两个时段都有时只计入前 1–15 分钟',
+                       '下限与另一行的上限配对', '231 + 105 = 336', '232 + 104 = 336',
+                       '不能作为置信区间', '不缩减测试分母', '不能据此解释误报',
+                       '不同政策的范围也不能任意组合', '连续正常分钟数和政策间的包含关系'):
+            self.assertIn(phrase, self.html)
+
+    def test_history_labels_use_dynamic_bounds_including_exact_counts(self):
+        row = dict(current=10, full=3, affected=7, near=[7, 7], far_only=[0, 0])
+        policies = {'P_U': row, 'P_A': row, 'P_B': dict(row, near=[4, 6], far_only=[1, 3])}
+        table = AuditHTML(gate_view._history_table(policies)).tables['history-labels']
+        self.assertEqual(table[-2][1:], ['7', '4–6', '7'])
+        self.assertEqual(table[-1][1:], ['0', '1–3', '0'])
+
+    def test_history_rejects_changed_bounds_or_another_report(self):
+        from tools.data_audit import gate_history
+        original = gate_history.load_report()
+        for path, value in (
+            (('schema',), 'G13U_DAILY_LINEAGE_V1'), (('scope',), 'unrecognized'),
+            (('supply_sha256',), 'c' * 64), (('report_sha256',), 'd' * 64),
+            (('gate',), 'PASS'), (('execution_permitted',), True),
+            (('source_common_test_minutes',), 1891), (('history_used_to_restrict_test',), True),
+            (('model_common_valid_minutes',), 1831), (('view', 'P_A', 'full'), 793),
+            (('view', 'P_U', 'current'), 1128.0), (('view', 'P_U', 'affected'), 335),
+            (('view', 'P_U', 'near'), [232, 231]), (('view', 'P_B', 'far_only'), [168, 170]),
+            (('view', 'P_A', 'near'), [231, 'private-example']),
+        ):
+            with self.subTest(path=path):
+                changed = deepcopy(original)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with patch.object(gate_history, 'load_report', return_value=changed):
+                    with self.assertRaises(ValueError):
+                        gate_view.render()
+
+    def test_history_report_failure_never_writes_the_first_six_sections(self):
+        from tools.data_audit import gate_history
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_history, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_history_loss_and_label_exclusions_are_sequential(self):
         self.assertIn('<details>', self.html)
         self.assertEqual(self.page.tables['attack-path'][1:], [

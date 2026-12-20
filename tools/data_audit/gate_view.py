@@ -58,6 +58,9 @@ _GATE_STYLE = """
 #occupancy thead th { white-space: normal; vertical-align: bottom }
 #lineage tbody tr:last-child { background: var(--paper); font-weight: bold }
 #lineage td:last-child { color: var(--blue); font-weight: bold }
+#history-labels tbody tr:nth-child(3) { background: var(--paper); font-weight: bold }
+#history-labels tbody tr:nth-last-child(-n+2) th { padding-left: 18px; font-weight: normal }
+#history-labels th:first-child { white-space: normal }
 @media screen and (max-width: 780px) {
   #lineage, #lineage tbody { display: block }
   #lineage thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
@@ -79,6 +82,8 @@ _GATE_STYLE = """
   #decisions thead th:nth-child(2) { width: 3.1rem }
   #decisions td, #decisions th { padding: 9px 3px }
   #decisions td:last-child { overflow-wrap: anywhere }
+  #history-labels td, #history-labels th { font-size: .75rem; padding: 8px 2px }
+  #history-labels tbody tr:nth-last-child(-n+2) th { padding-left: 8px }
 }
 @media screen and (max-width: 480px) {
   #lineage tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -278,6 +283,44 @@ def _lineage_table(view):
     return _table('lineage', '每日来源记录条数及共同有效分钟数', ('日期', *_LINEAGE.values()), rows)
 
 
+def _history_view(report, design):
+    from tools.data_audit import gate_history
+
+    audit = _reviewed_aggregate(gate_history, report, design,
+                                'G13U_TEST_HISTORY_V1', 'PUBLISHED_NORMAL_HISTORY_COUNTS_ONLY')
+    view = audit['view']
+    if set(view) != set(_POLICIES) or audit['history_used_to_restrict_test'] is not False:
+        raise ValueError('INCONSISTENT_GATE_HISTORY')
+    for key, row in view.items():
+        test = report['policies'][key]['stages']['test']
+        near_min, near_max = row['near']
+        far_min, far_max = row['far_only']
+        affected = row['affected']
+        # Both groups use the same current-normal endpoints. Opposite
+        # bounds must add to the known number of non-normal histories.
+        if (audit['source_common_test_minutes'] != test['common']
+                or row['current'] != test['normal'] or row['full'] != test['full_history_normal']
+                or affected != row['current'] - row['full']
+                or not 0 <= near_min <= near_max <= affected
+                or not 0 <= far_min <= far_max <= affected
+                or near_min + far_max != affected or near_max + far_min != affected):
+            raise ValueError('INCONSISTENT_GATE_HISTORY')
+    return view
+
+
+def _history_table(view):
+    def bounds(pair):
+        low, high = pair
+        return low if low == high else f'{low:,}–{high:,}'
+
+    rows = [(label, [view[key][field] for key in _POLICIES]) for field, label in (
+        ('current', '当前正常'), ('full', '整窗正常'), ('affected', '历史含攻击或未知'))]
+    rows.extend((label, [bounds(view[key][field]) for key in _POLICIES]) for field, label in (
+        ('near', '前 1–15 分钟'), ('far_only', '仅前 16–30 分钟')))
+    return _table('history-labels', '共同有效测试分钟中当前正常的分钟数及其历史标签',
+                  ('测试分钟', *_POLICIES), rows)
+
+
 def _exclusion_tables(policies, exclusions):
     # Hold P_B fixed for the first step, and H30 fixed for the second.
     b, u = policies['P_B'], policies['P_U']
@@ -396,6 +439,8 @@ def render() -> str:
     design = _review(report)
     occupancy = _occupancy_view(report, design)
     lineage = _lineage_view(report, design)
+    history = _history_view(report, design)
+    pu = history['P_U']
     h15, h30 = occupancy['past_15'], occupancy['past_30']
     policies = report['policies']
     unknown = policies['P_U']
@@ -536,6 +581,22 @@ def render() -> str:
     {_lineage_table(lineage)}
     <p class="note">从原始记录数中减去区间外记录数，得到区间内完成的记录数。再扣除开始时刻早于本段的跨界记录，得到逐行合格数。</p>
     <p class="note">逐行合格不保证整分钟有效。同一分钟内有跨界记录，整个分钟桶都无效。最后一列还要求连续历史有效。分日总数相符不能证明记录逐行对应，也不能据此确认实际导出时刻或采集完整性。</p>
+  </section>
+
+  <section>
+    <h2><span>07</span>当前正常的测试分钟，过去 30 分钟也都正常吗？</h2>
+    <div class="split">
+      <div>
+        <p>只看同时满足 H15 和 H30 的测试分钟。按 P_U，当前正常的 {pu['current']:,} 分钟中，有 <b>{pu['affected']:,} 分钟</b>的历史含有攻击或未知标签。</p>
+        {_history_table(history)}
+        <p class="note">最后两行细分“历史含攻击或未知”。两个时段都有时只计入前 1–15 分钟。每个当前分钟只计一次。</p>
+      </div>
+      <div class="notes">
+        <p><b>如何读区间</b>　按已登记的有效区间、连续正常分钟数和政策间的包含关系推算两组的计数范围，不能作为置信区间。两组合计固定，因此一行的下限与另一行的上限配对。不同政策的范围也不能任意组合。</p>
+        <p>以 P_U 为例，{pu['near'][0]} + {pu['far_only'][1]} = {pu['affected']}，或 {pu['near'][1]} + {pu['far_only'][0]} = {pu['affected']}。</p>
+        <p><b>保留历史</b>　历史标签只用于说明样本构成。评价仍按当前标签判断，不缩减测试分母，也不能据此解释误报。</p>
+      </div>
+    </div>
   </section>
 
   <footer>

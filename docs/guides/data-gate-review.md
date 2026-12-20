@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 当前正常与此前 30 分钟的标签
+
+第一条读取固定的四份历史汇总，不接收用户输入或数据路径。输出与[机读记录](../research/2026-12-21-test-label-history.json)相同。第二条同时核对人工分钟包、完整窗口构造和离线第七节。
+
+```bash
+python -m tools.data_audit.gate_history
+python -m pytest -q tests/data_audit/test_gate_history.py tests/data_audit/test_gate_history_bounds.py tests/data_audit/test_gate_history_replay.py tests/data_audit/test_gate_view.py
+```
+
+先看 `view` 中当前正常数与整窗正常数之差，再按[同一批分钟的推导](../research/2026-12-21-test-label-history.md)核明细。P_U 的 336 个端点中，近组和较早组可以是 231 与 105，或 232 与 104。`days` 内 `short_only` 是尚未获得 H30 输入的 H15 全正常窗数。周四可行的两政策组合见 `thursday_short_only_pairs`。程序不生成分数，不依据历史标签删去测试分钟。
+
 ## 文件记录怎样对应到共同端点
 
 在仓库根目录沿用下述已配置的核心 Python 环境，执行下列命令。第一条不接受参数，仅读固定的四份公开 JSON，输出与[已核结果](../research/2026-12-21-daily-lineage.json)一致。第二条含人工混合标签调换、日期错位和早期时间记录核对。

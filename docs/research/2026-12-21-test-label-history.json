@@ -1,0 +1,311 @@
+{
+  "days": {
+    "P_A": [
+      {
+        "affected": 90,
+        "current": 335,
+        "day": "2017-07-04",
+        "far_only": [
+          45,
+          45
+        ],
+        "full": 245,
+        "near": [
+          45,
+          45
+        ],
+        "short_only": [
+          6,
+          6
+        ]
+      },
+      {
+        "affected": 86,
+        "current": 389,
+        "day": "2017-07-05",
+        "far_only": [
+          30,
+          30
+        ],
+        "full": 303,
+        "near": [
+          56,
+          56
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      },
+      {
+        "affected": 125,
+        "current": 337,
+        "day": "2017-07-06",
+        "far_only": [
+          29,
+          30
+        ],
+        "full": 212,
+        "near": [
+          95,
+          96
+        ],
+        "short_only": [
+          0,
+          1
+        ]
+      },
+      {
+        "affected": 35,
+        "current": 67,
+        "day": "2017-07-07",
+        "far_only": [
+          0,
+          0
+        ],
+        "full": 32,
+        "near": [
+          35,
+          35
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      }
+    ],
+    "P_B": [
+      {
+        "affected": 90,
+        "current": 335,
+        "day": "2017-07-04",
+        "far_only": [
+          45,
+          45
+        ],
+        "full": 245,
+        "near": [
+          45,
+          45
+        ],
+        "short_only": [
+          8,
+          8
+        ]
+      },
+      {
+        "affected": 92,
+        "current": 395,
+        "day": "2017-07-05",
+        "far_only": [
+          30,
+          30
+        ],
+        "full": 303,
+        "near": [
+          62,
+          62
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      },
+      {
+        "affected": 134,
+        "current": 348,
+        "day": "2017-07-06",
+        "far_only": [
+          33,
+          36
+        ],
+        "full": 214,
+        "near": [
+          98,
+          101
+        ],
+        "short_only": [
+          0,
+          3
+        ]
+      },
+      {
+        "affected": 149,
+        "current": 343,
+        "day": "2017-07-07",
+        "far_only": [
+          60,
+          60
+        ],
+        "full": 194,
+        "near": [
+          89,
+          89
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      }
+    ],
+    "P_U": [
+      {
+        "affected": 90,
+        "current": 335,
+        "day": "2017-07-04",
+        "far_only": [
+          45,
+          45
+        ],
+        "full": 245,
+        "near": [
+          45,
+          45
+        ],
+        "short_only": [
+          6,
+          6
+        ]
+      },
+      {
+        "affected": 86,
+        "current": 389,
+        "day": "2017-07-05",
+        "far_only": [
+          30,
+          30
+        ],
+        "full": 303,
+        "near": [
+          56,
+          56
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      },
+      {
+        "affected": 125,
+        "current": 337,
+        "day": "2017-07-06",
+        "far_only": [
+          29,
+          30
+        ],
+        "full": 212,
+        "near": [
+          95,
+          96
+        ],
+        "short_only": [
+          0,
+          1
+        ]
+      },
+      {
+        "affected": 35,
+        "current": 67,
+        "day": "2017-07-07",
+        "far_only": [
+          0,
+          0
+        ],
+        "full": 32,
+        "near": [
+          35,
+          35
+        ],
+        "short_only": [
+          15,
+          15
+        ]
+      }
+    ]
+  },
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "history_used_to_restrict_test": false,
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "pair_order": [
+    "P_U",
+    "P_B"
+  ],
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "range_basis": "NORMAL_RUN_AND_NESTING_CONSTRAINTS_ONLY",
+  "report_sha256": "d637d36595153d6ab07444e096b36f2be8faf63738d28625ad6b392d7c81f685",
+  "schema": "G13U_TEST_HISTORY_V1",
+  "scope": "PUBLISHED_NORMAL_HISTORY_COUNTS_ONLY",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "source_common_test_minutes": 1831,
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "thursday_short_only_pairs": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "view": {
+    "P_A": {
+      "affected": 336,
+      "current": 1128,
+      "far_only": [
+        104,
+        105
+      ],
+      "full": 792,
+      "near": [
+        231,
+        232
+      ]
+    },
+    "P_B": {
+      "affected": 465,
+      "current": 1421,
+      "far_only": [
+        168,
+        171
+      ],
+      "full": 956,
+      "near": [
+        294,
+        297
+      ]
+    },
+    "P_U": {
+      "affected": 336,
+      "current": 1128,
+      "far_only": [
+        104,
+        105
+      ],
+      "full": 792,
+      "near": [
+        231,
+        232
+      ]
+    }
+  }
+}

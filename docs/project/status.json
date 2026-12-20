@@ -2,12 +2,12 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已将五日发布记录与七个登记区段对齐，复核了 G12 和 G13U 的窗口差异",
+  "theme": "S2 已核对相同测试端点的历史标签，当前正常分母保持不变",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 f14ff0d 三项远端检查通过。未解析协议在全部共同测试窗口的历史中出现。",
-    "五文件 2,099,976 条记录扣除 4,133 条区间外和 454 条跨段记录，逐行合格 2,095,389 条。修复两处跨段类别错位漏检。",
-    "重算七段边界并逐分钟对照。G13U 比 G12 新增 1,321 个有效分钟，预热后共 2,217 个共同端点，其中测试 1,831 个。",
+    "前批 12cc509 三项远端检查通过。已核对五份文件、七段原始记录和时间边界。",
+    "P_U 下 1,128 个当前正常测试分钟中，有 336 个在此前 30 分钟出现过攻击或未知标签。这些分钟保留在原分母中。",
+    "周四仍有六种组合符合已核条件。用人工封包与独立滚动窗口复核了两段历史范围，未据此估算误报。",
     "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
   ],
   "blockers": [
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G11",
-      "text": "在相同测试端点上核对当前正常与此前 15、30 分钟标签的关系，分开报告确定值和计数范围。",
-      "path": "docs/research/2026-12-21-daily-lineage.md"
+      "id": "ENG-G12",
+      "text": "核对未用流率字段的非有限值与原始桶标记、逐行资格和窗口位置，区分接触范围和实际分数变化。",
+      "path": "docs/research/2026-12-21-test-label-history.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "相同测试端点的历史标签与分母",
+      "path": "docs/research/2026-12-21-test-label-history.md"
+    },
     {
       "label": "五日来源、七段标签计数与窗口差异",
       "path": "docs/research/2026-12-21-daily-lineage.md"
@@ -4492,6 +4496,27 @@
     "invalid_minutes": 10,
     "common_minutes": 2217,
     "scope": "PUBLISHED_SOURCE_AND_SEGMENT_AGGREGATES_ONLY",
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
+  },
+  "test_label_history_review": {
+    "report": "docs/research/2026-12-21-test-label-history.json",
+    "report_sha256": "d637d36595153d6ab07444e096b36f2be8faf63738d28625ad6b392d7c81f685",
+    "source_common_test_minutes": 1831,
+    "pu_current_normal": 1128,
+    "pu_full_normal": 792,
+    "pu_non_normal_history": 336,
+    "pu_near": [
+      231,
+      232
+    ],
+    "pu_far_only": [
+      104,
+      105
+    ],
+    "history_used_to_restrict_test": false,
+    "scope": "PUBLISHED_NORMAL_HISTORY_COUNTS_ONLY",
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null

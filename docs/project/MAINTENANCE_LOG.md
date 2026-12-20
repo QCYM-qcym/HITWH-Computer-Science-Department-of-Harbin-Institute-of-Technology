@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　历史标签与共同测试分母
+
+- 前批 [12cc509](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/12cc509789afb7d62128650f06079cd4888fc9f6) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531917)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531891)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531882) 全部成功。文档 13 项、契约 21 项，合成集成 Python 6,907 项及 216 个子项通过，91 项跳过、1 个警告。前端 375 项及构建通过。
+- [推导和人工时间轴](../research/2026-12-21-test-label-history.md)按连续区间重算分组。独立枚举验证周二与周四的计数限制，六组 482 分钟人工序列通过封包和回放。三份聚合报告复用摘要与输出检查。旧两份命令行输出与原机读快照一致。
+- 数据审计、输入、分钟与七段桥接等 1,558 项及 231 个子项通过，平台和权限限制跳过 12 项。补充跨政策约束说明后，历史和页面关联回归 93 项及 78 个子项通过。离线页面 11 档屏宽、三政策和打印共 44 组通过。未访问真实载荷，未训练模型。本次远端检查另行核对。
+
 ## 2026-12-21　逐日来源与七段复验
 
 - 前批 [f14ff0d](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/f14ff0d2634af3d7bf79fe40a17b9b02795bef3a) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579060)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579059)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579044) 都已通过。文档 13 项、契约 21 项，合成集成 Python 6,833 项及 199 个子项通过、91 项跳过、1 个警告。前端 375 项及构建通过。

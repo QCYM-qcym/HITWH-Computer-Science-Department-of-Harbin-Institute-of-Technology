@@ -6,10 +6,8 @@ model, source path, inference about the physical protocol or trial approval.
 from __future__ import annotations
 
 from datetime import datetime
-import json
-import sys
 
-from . import gate_occupancy, gate_profile, gate_supply
+from . import gate_occupancy, gate_profile, gate_report, gate_supply
 
 REVIEWED_SHA256 = '2a19ff6a23917f4007505c297a5de05efed060cfd3cab8d50721250ee3a130ad'
 _ERROR = 'GATE_UNRESOLVED_UNAVAILABLE'
@@ -96,27 +94,11 @@ def _report():
 
 
 def load_report() -> dict:
-    """Bind public counts and their meaning to the reviewed projection."""
-    try:
-        report = _report()
-        digest = gate_profile._profile_digest(report)
-        _require(digest == REVIEWED_SHA256)
-        return dict(report, report_sha256=digest)
-    except (OSError, KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError, RecursionError):
-        raise ValueError(_ERROR) from None
+    return gate_report.checked(_report, REVIEWED_SHA256, _ERROR)
 
 
 def main(argv=None):
-    args = sys.argv[1:] if argv is None else argv
-    if args:
-        print('GATE_UNRESOLVED_NO_ARGUMENTS_EXPECTED', file=sys.stderr)
-        return 2
-    try:
-        print(json.dumps(load_report(), sort_keys=True, indent=2, allow_nan=False))
-    except (OSError, ValueError):
-        print(_ERROR, file=sys.stderr)
-        return 2
-    return 0
+    return gate_report.emit(load_report, argv, 'GATE_UNRESOLVED')
 
 
 if __name__ == '__main__':

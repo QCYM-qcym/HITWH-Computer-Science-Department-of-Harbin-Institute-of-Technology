@@ -1,5 +1,7 @@
 # 文档导航
 
+- [为什么当前正常的 1,128 个分钟里有 336 个含攻击或未知历史](research/2026-12-21-test-label-history.md) · [三政策分日记录](research/2026-12-21-test-label-history.json) · [独立复验](guides/data-gate-review.md)
+
 - [为什么相同五份文件在 G12 上没有共同历史，在 G13U 上有 2,217 分钟](research/2026-12-21-daily-lineage.md) · [机读报告](research/2026-12-21-daily-lineage.json) · [离线核对](guides/data-gate-review.md)
 
 - [为什么 844 个当前不含源协议 0 的测试分钟仍无法充当无此类记录的历史对照](research/2026-12-21-unresolved-occupancy.md) · [重算与人工反例](guides/data-gate-review.md) · [聚合结果](research/2026-12-21-unresolved-occupancy.json)
