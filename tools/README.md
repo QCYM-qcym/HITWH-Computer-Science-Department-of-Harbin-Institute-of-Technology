@@ -1,5 +1,7 @@
 # 工具
 
+- [固定预测复核](../docs/research/2026-12-21-fixed-roster.md)使用 `gate_fixed.review_fixed_predictions` 核对输入和结果，`fixed_view.render` 生成中文离线页。[复现步骤](../docs/guides/data-gate-review.md)仅用人工样例。
+
 - `python -m tools.data_audit.gate_supervisor` 在可信本地临时目录执行[固定 176 行人工演练](../docs/research/2026-12-21-artificial-rehearsal.md)。不接受输入路径、命令或配置，不执行检测器。
 
 - [资源证据与预算](../docs/research/2026-12-21-pilot-budget.md)使用 `python -m tools.data_audit.gate_resources` 核对既有人工压测，`python -m tools.data_audit.gate_budget` 复查候选预算。`gate_contrasts.review_ae_contrasts` 仅审查保存输入和模板，不执行模型。

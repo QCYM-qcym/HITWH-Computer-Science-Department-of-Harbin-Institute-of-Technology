@@ -1,5 +1,7 @@
 # 文档导航
 
+- [五种方法的输入资格和固定预测](research/2026-12-21-fixed-roster.md)说明三组人工结果怎样逐分钟对齐，两项缺失怎样影响共同分母。
+
 - [固定人工任务的进程与回收演练](research/2026-12-21-artificial-rehearsal.md)可复现单次读取、两级保存、时间窗口、PID 核对和清理。
 
 - [单次 IF 预算建议与 AE 输入核查](research/2026-12-21-pilot-budget.md) · [查看六项准入条件](guides/data-gate-review.md)。预算未批准，历史资源观测仅来自人工数据。

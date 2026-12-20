@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　五组方法中的三份人工结果
+
+- [上一批 0cd2354](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/0cd2354b2d7244f8a34f4ab7b32c77f149fcc4aa) 经[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294066)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294147)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294120)检查通过。Python 6,598 通过、91 跳过、1 警告和 99 个子测试通过，前端 375 通过。
+- W0 固定五个位置并核对每种结果及分母，W1 核 AE 包绑定，W2 独立生成预测与验算，W3 复用 IF 展示组件。[实现与数值](../research/2026-12-21-fixed-roster.md)含未运行及失败边界。先记录缺接口，再补零分母原因并复测。模型、真实执行、数据政策及公共契约未改变。
+- Windows 本地 2,157 项通过、10 项平台限制跳过和 99 个子测试通过。完成空值原因显示后，页面和评价联合复验 102 项及 19 个子测试通过。Chrome 159 离线核了 7 类场景共 28 个视口组合，键盘切换、模拟打印和无外部请求均通过。页面 18,906 字节，独立重算摘要一致。本批 CI 待远端复核。
+
 ## 2026-12-21　固定人工子进程与资源观察
 
 - 前批 [31d5115](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/31d5115c53c4e4febc2e69a5c7e6d5a1c95222d2) 经[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238566)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238558)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238631)三项检查通过。远端 Python 6,514 通过、90 跳过、1 警告和 99 个子测试通过，前端 375 通过。本批新提交待远端复核。

@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 三种人工结果如何在同一批分钟上核对
+
+先看[五组方法的状态和分母](../research/2026-12-21-fixed-roster.md)。准备仓库的核心测试环境，在根目录执行。第二条命令只向本地当前目录独占写入一份 HTML。若同名文件已存在，保留原文件，换一个新名称。
+
+```bash
+python -m pytest -q tests/data_audit/test_ae_binding.py tests/data_audit/test_fixed_oracle.py tests/data_audit/test_gate_fixed.py tests/data_audit/test_fixed_view.py
+python -c "from tests.data_audit.fixed_cases import fixed_case; from tools.data_audit.fixed_view import render; c=fixed_case(); p=render(c.raw,c.prepared,dict(if_current=c.package,ae_current=c.current,ae_h30=c.h30)); f=open('demo-fixed.html','xb'); f.write(p.encode('utf8')); f.close()"
+```
+
+三份手工分数的页面为 18,906 字节，SHA-256 为 `6b32ee7456200c690c1bb4aea23ae026cc7c0cc979d939a809087da25009105b`。切换 P_U、P_B 和 P_A，核对已评分测试分钟始终是 16，未知数分别是 3、0、0。把上述 `ae_current=c.current` 改为 `ae_current='TIMEOUT'` 并换新输出名，查看缺包原因。其余包的分母不变。两项未支持的状态不可直接覆盖。演示页中所有数字都只用于检查计算。
+
 ## 在独立子进程中复验人工链路
 
 在仓库根目录用 Python 3.14 和核心依赖执行 `python -m tools.data_audit.gate_supervisor`。使用系统的可信本地临时目录。不得传入参数。命令只处理既有生成器产生的 176 行人工记录，输出一份有界回执，回收直接子进程，清理自行创建的临时目录。先核对 `pid_matched`、`reaped`、`cleanup` 和 `registered_source_check`。最后一项应为 REJECTED_AS_EXPECTED，说明人工文件不能充当真实来源。详见[独立验算与异常检查](../research/2026-12-21-artificial-rehearsal.md)。
