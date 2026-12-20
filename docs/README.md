@@ -1,5 +1,7 @@
 # 文档导航
 
+- [五源回执、七段分钟与重载核查](research/2026-12-21-gate-binding.md)给出来源和数值错配反例、已核计数与复现命令。
+
 - [有限试点配置与人工验算](research/2026-12-21-pilot-design.md) · [固定预测分日与片段审计](guides/data-gate-review.md)。含 H15、容量对照的实现差异，未授权执行。
 
 ## 2026-12-21　Data Gate 审计与复查

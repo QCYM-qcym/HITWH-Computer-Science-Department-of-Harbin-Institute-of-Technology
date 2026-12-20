@@ -1,0 +1,155 @@
+"""Invented CSV rows and aggregate-only public evidence. No file ingestion or fit."""
+from copy import deepcopy
+from dataclasses import replace
+from datetime import datetime, timedelta
+
+import pytest
+
+from tests.core.release_minute_package_cases import make_result
+from tools.data_audit import c17_g13u, gate_population as population, gate_profile
+from traffic_anomaly._release_minutes import ReleaseSegment
+from traffic_anomaly.release_minute_contract import encode_release_minute_package
+
+
+@pytest.fixture(scope='module')
+def fixture():
+    # Five artificial sources. A second, independent counter ledger supplies
+    # the historical G13U functions without ever opening a ZIP, CSV or database.
+    parts, ledger, sources = [], {}, [[] for _ in range(5)]
+    first = datetime(2026, 1, 1)
+    minute = timedelta(minutes=1)
+    roles = ('train', 'validation', 'calibration', 'test', 'test', 'test', 'test')
+    for j, role in enumerate(roles):
+        start = first + (j * 40 * minute if j < 3 else timedelta(days=j - 2))
+        segment = ReleaseSegment(f'invented-{j}', role, start, start + 40 * minute)
+        parts.append(segment)
+        for k in range(40):
+            stamp = start + k * minute
+            slot = ledger[stamp] = c17_g13u._new_bucket(segment.id)
+            if (j, k) in ((1, 6), (4, 5)):
+                continue
+            # Train sorted counts [1] * 9 + [11] yield Q90 exactly 2.
+            count = 11 if (j, k) == (0, 39) else 3 if k == 32 and j >= 3 else 2 if k == 34 and j >= 3 else 1
+            for n in range(count):
+                values = dict(id=str(j * 10000 + k * 100 + n), Timestamp=stamp.strftime('%Y-%m-%d %H:%M:%S.%f'))
+                channel = 'unresolved' if k in (32, 34) else 'tcp'
+                values['Protocol'] = '0' if channel == 'unresolved' else '6'
+                labels = ('normal',) * 3
+                if (j, k, n) in ((3, 32, 0), (5, 34, 0)):
+                    values.update({'Label': 'Botnet - Attempted', 'Attempted Category': '0'})
+                    labels = ('unknown', 'normal', 'attack')
+                    slot['attempted'] += 1
+                if (j, k, n) in ((3, 36, 0), (5, 34, 1)):
+                    values['Label'] = 'Portscan'
+                    labels = ('attack',) * 3
+                    slot['definite_attack'] = True
+                sources[max(0, j - 2)].append(values)
+                slot['n'] += 1
+                slot['raw'] += 1
+                slot['raw_channels'][channel] += 1
+                slot['eligible_channels'][channel] += 1
+                for policy, kind in zip(c17_g13u.POLICIES, labels, strict=True):
+                    slot['policies'][policy][kind] += 1
+    specs = [dict(id=s.id, role=s.role, source_labels={}, source_categories={}) for s in parts]
+    reports = {p: c17_g13u._policy_report(p, specs, ledger) for p in c17_g13u.POLICIES}
+    channels = [dict(id=s.id, role=s.role, **c17_g13u._channel_summary({
+        t: b for t, b in ledger.items() if b['segment'] == s.id})) for s in parts]
+    segments = tuple(parts)
+    minutes = make_result(tuple(tuple(group) for group in sources), segments)
+    encode_release_minute_package(minutes, segments)
+    return minutes, segments, dict(policies=reports, record_channels=dict(segments=channels))
+
+
+def test_release_qualifications_match_original_audit_on_constructed_aggregate(fixture):
+    minutes, segments, expected = fixture
+    observed = population._measure(minutes, segments)
+    population._compare(observed, expected)
+    u, b, a = (observed['policies'][k] for k in c17_g13u.POLICIES)
+    assert [s['common_input_valid'] for s in u['segments']] == [10, 3, 10, 10, 4, 10, 10]
+    assert u['segments'][1]['history']['15']['normal_eligible'] == 18
+    assert u['segments'][3]['common_label_counts'] == dict(normal=8, attack=1, unknown=1)
+    assert u['segments'][3]['common_normal'] == 2
+    assert u['segments'][5]['common_attack_excluded_by_attempted'] == 1
+    assert b['segments'][5]['common_attack_excluded_by_attempted'] == 0
+    assert a['segments'][3]['common_attack_present'] == 2
+    assert [p['high_completion']['threshold'] for p in (u, b, a)] == [2., 2., 2.]
+    assert [p['high_completion']['test_high_normal'] for p in (u, b, a)] == [2, 3, 2]
+    assert u['high_completion']['test_ordinary_normal'] == 29
+    assert u['high_completion']['unresolved_overlap']['test_high_normal_with_unresolved'] == 2
+    summary = population._summarize_measured(observed)
+    assert summary['P_U'] == dict(train_normal=10, validation_normal=3, calibration_normal=10,
+        test_common=34, test_labels=dict(normal=31, attack=1, unknown=2),
+        threshold=2., test_high_normal=2, test_ordinary_normal=29)
+    assert summary['P_B']['test_labels'] == dict(normal=32, attack=2, unknown=0)
+    assert summary['P_A']['test_labels'] == dict(normal=31, attack=3, unknown=0)
+
+
+@pytest.mark.parametrize('path', [
+    ('policies', 'P_U', 'segments', 0, 'history', '15', 'normal_eligible'),
+    ('policies', 'P_B', 'segments', 2, 'history', '30', 'current_label_counts', 'normal'),
+    ('policies', 'P_A', 'segments', 4, 'valid_intervals', 1, 'start'),
+    ('policies', 'P_U', 'segments', 5, 'common_attack_excluded_by_attempted'),
+    ('policies', 'P_B', 'high_completion', 'high_intervals', 0, 'minutes'),
+    ('policies', 'P_A', 'high_completion', 'test_ordinary_normal'),
+    ('policies', 'P_U', 'high_completion', 'unresolved_overlap', 'test_high_normal_with_unresolved'),
+    ('record_channels', 'segments', 4, 'eligible_protocol_channels', 'unresolved'),
+])
+def test_changed_segment_population_does_not_pass(fixture, path):
+    minutes, segments, original = fixture
+    changed = deepcopy(original)
+    target = changed
+    for name in path[:-1]:
+        target = target[name]
+    target[path[-1]] = True  # Reject boolean stand-ins even where the original value is 1.
+    with pytest.raises(ValueError):
+        population._compare(population._measure(minutes, segments), changed)
+
+
+def test_public_reference_summary_exposes_no_clock_or_source_rows():
+    profile, evidence = gate_profile.report_and_evidence()
+    expected = population._summary(evidence[2])
+    assert profile['profile_sha256'] == gate_profile.REVIEWED_PROFILE_SHA256
+    assert expected['P_U'] == dict(train_normal=150, validation_normal=88, calibration_normal=148,
+        test_common=1831, test_labels=dict(normal=1128, attack=266, unknown=437),
+        threshold=1687.8, test_high_normal=27, test_ordinary_normal=1101)
+    assert expected['P_B']['test_high_normal'] == 33
+    assert expected['P_A']['test_labels']['attack'] == 703
+
+
+def test_only_published_inputs_are_admitted_and_structure_is_checked_first(fixture, monkeypatch):
+    minutes, segments, _ = fixture
+    profile = gate_profile.report()
+    forged = replace(minutes, source_bytes=tuple(r['bytes'] for r in profile['resources']),
+                     source_sha256=tuple(r['sha256'] for r in profile['resources']))
+    for item in (minutes, forged):
+        with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+            population.verify_population(item, segments)
+    monkeypatch.setattr(gate_profile, 'report_and_evidence', lambda: pytest.fail('invalid minutes passed codec'))
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population.verify_population(replace(minutes, raw_records=0), segments)
+
+
+def test_unavailable_evidence_has_one_safe_error(fixture, monkeypatch):
+    minutes, segments, _ = fixture
+
+    def fail():
+        raise OSError('private path')
+
+    monkeypatch.setattr(gate_profile, 'report_and_evidence', fail)
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population.verify_population(minutes, segments)
+
+
+def test_rewriting_profile_to_match_invented_minutes_keeps_the_checked_digest_invalid(fixture, monkeypatch):
+    minutes, segments, _ = fixture
+    profile, evidence = gate_profile.report_and_evidence()
+    profile['source_rows'] = minutes.raw_records
+    for row, size, digest in zip(profile['resources'], minutes.source_bytes, minutes.source_sha256, strict=True):
+        row.update(bytes=size, sha256=digest)
+    for row, s in zip(profile['segments'], segments, strict=True):
+        row.update(id=s.id, role=s.role, start=s.start.isoformat(), end=s.end.isoformat())
+    monkeypatch.setattr(gate_profile, 'report_and_evidence', lambda: (profile, evidence))
+    monkeypatch.setattr(population, '_measure', lambda *args: pytest.fail('unreviewed aggregate entered measurement'))
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population.verify_population(minutes, segments)
+

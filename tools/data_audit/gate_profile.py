@@ -348,11 +348,36 @@ def _check(old, config, audit, author):
     return summary
 
 
-def report():
-    summary = _check(*read_evidence())
-    summary["evidence_lf_sha256"] = dict(PINS)
+REVIEWED_PROFILE_SHA256 = "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87"
+
+
+def _profile_digest(summary):
     descriptor = json.dumps(summary, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    return dict(summary, profile_sha256=hashlib.sha256(descriptor.encode()).hexdigest())
+    return hashlib.sha256(descriptor.encode()).hexdigest()
+
+
+def require_reviewed(profile):
+    """A stale or locally recomputed non-reference digest is inadmissible."""
+    try:
+        _require(type(profile) is dict, "PROFILE_MISMATCH")
+        descriptor = profile.copy()
+        digest = descriptor.pop("profile_sha256")
+        _require(type(digest) is str and digest == _profile_digest(descriptor) == REVIEWED_PROFILE_SHA256,
+                 "PROFILE_MISMATCH")
+    except (KeyError, TypeError, ValueError, OverflowError, RecursionError):
+        raise ProfileError("PROFILE_MISMATCH") from None
+
+
+def report_and_evidence():
+    """Expose the pinned aggregate documents used to compute this summary."""
+    evidence = read_evidence()
+    summary = _check(*evidence)
+    summary["evidence_lf_sha256"] = dict(PINS)
+    return dict(summary, profile_sha256=_profile_digest(summary)), evidence
+
+
+def report():
+    return report_and_evidence()[0]
 
 
 def main(argv=None):

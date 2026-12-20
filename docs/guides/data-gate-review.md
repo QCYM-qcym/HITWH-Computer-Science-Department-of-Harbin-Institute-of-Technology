@@ -1,5 +1,9 @@
 # 离线复查 Data Gate
 
+## 检查同一批文件与已保存输出
+
+[五源和分钟包核对说明](../research/2026-12-21-gate-binding.md)给出了人工测试命令和预期结果。先看每个来源的读取回执、时间轴和政策分母，再核保存后的数值派生。缺少原始单遍回执不能用另一份文件或重造的记录补齐。当前没有启用真实任务入口。
+
 ## 复查参数草案与分日固定预测
 
 [试点设置、开源依据、分组和三日人工算例](../research/2026-12-21-pilot-design.md)对应第二批工具。运行 `python -m tools.data_audit.gate_design` 仅核对模板、已审聚合和[草案摘要](../research/2026-12-21-pilot-design.json)。输出 PROPOSED_NOT_FROZEN 与 BLOCKED，真实运行和正式结论仍为 NOT_RUN。

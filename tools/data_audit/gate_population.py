@@ -1,0 +1,177 @@
+"""Recompute published source-minute supply before writing any raw package.
+
+The codec validates the entire registered minute axis. This cross-check applies
+the release eligibility rules to that axis, without replaying preprocessing or
+estimating any scores. Matching aggregate counts cannot establish authenticity,
+per-record identity, physical capture coverage or approval to train.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict
+
+from traffic_anomaly import release_inputs, release_minute_contract as codec
+from traffic_anomaly._release_minutes import LABEL_KINDS, POLICIES, ReleaseMinuteResult, ReleaseSegment
+
+from . import c17_g13u, gate_profile, gate_supply
+
+_MISMATCH = 'GATE_POPULATION_MISMATCH'
+
+
+def _require(condition):
+    if not condition:
+        raise ValueError(_MISMATCH)
+
+
+def _channels(minutes, segment, indices):
+    ledger = {}
+    for i in indices:
+        bucket = minutes.bucket_counts[i]
+        ledger[i] = dict(raw=bucket.raw_records, n=bucket.eligible_records,
+            raw_channels=dict(bucket.raw_protocol_counts),
+            eligible_channels=dict(bucket.eligible_protocol_counts))
+    return dict(id=segment.id, role=segment.role, **c17_g13u._channel_summary(ledger))
+
+
+def _intervals(minutes, indices):
+    return c17_g13u.payload._clock_intervals([minutes.timestamps[i] for i in indices])
+
+
+def _policy(minutes, groups, histories, column):
+    labels = [row[column] for row in minutes.label_kinds]
+    buckets = minutes.bucket_counts
+
+    def counts(indices):
+        return {kind: sum(labels[i] == kind for i in indices) for kind in LABEL_KINDS}
+
+    def present(i):
+        return buckets[i].definite_attack_present or buckets[i].label_kind_counts[column][1] > 0
+
+    def unresolved(indices):
+        return sum(minutes.values[i][8] > 0 for i in indices)
+
+    normal = histories(tuple(label == 'normal' for label in labels))
+    reports, train, test = [], [], []
+    for segment, indices, selected in groups:
+        valid = [i for i in indices if minutes.source_valid[i]]
+        history = {str(h): dict(input_valid=len(mask), normal_eligible=sum(normal[h][i] for i in mask),
+                                current_label_counts=counts(mask)) for h, mask in selected.items()}
+        common = selected[30]
+        full = [i for i in common if normal[30][i]]
+        current = [i for i in common if labels[i] == 'normal']
+        excluded = [i for i in common if labels[i] == 'unknown' and present(i)]
+        if segment.role == 'train':
+            train.extend(buckets[i].eligible_records for i in full)
+        if segment.role == 'test':
+            test.extend(current)
+        reports.append(dict(id=segment.id, role=segment.role, calendar_minutes=len(indices),
+            input_valid=len(valid), invalid_minutes=len(indices) - len(valid), **counts(indices),
+            valid_intervals=_intervals(minutes, valid), history=history,
+            common_input_valid=len(common), common_normal=len(full), common_label_counts=counts(common),
+            common_attack_present=sum(present(i) for i in common),
+            common_attack_excluded_unknown=len(excluded),
+            common_attack_excluded_by_attempted=sum(
+                column == 0 and buckets[i].definite_attack_present
+                and buckets[i].label_kind_counts[0][2] > 0
+                and buckets[i].label_kind_counts[1][2] == 0 for i in excluded),
+            eligible_normal_supply=len(current if segment.role == 'test' else full)))
+    _require(train)
+    threshold = c17_g13u._quantile(sorted(train), .9)
+    high = [i for i in test if buckets[i].eligible_records > threshold]
+    overlap = unresolved(high)
+    all_unresolved = unresolved(test)
+    return dict(segments=reports, high_completion=dict(training_eligible=len(train),
+        threshold=threshold, test_normal=len(test), test_high_normal=len(high),
+        test_ordinary_normal=len(test) - len(high), high_intervals=_intervals(minutes, high),
+        unresolved_overlap=dict(test_common_current_normal_with_unresolved=all_unresolved,
+            test_high_normal_with_unresolved=overlap,
+            test_ordinary_normal_with_unresolved=all_unresolved - overlap)))
+
+
+def _measure(minutes, segments):
+    """Internal numerical projection of a codec-validated, complete minute axis."""
+    times, ordinals, _ = release_inputs._axis(segments)
+    _require(times == minutes.timestamps and POLICIES == c17_g13u.POLICIES)
+
+    def histories(mask):
+        return {h: release_inputs._eligible(times, ordinals, minutes.source_valid, mask, h) for h in (15, 30)}
+
+    valid = histories((True,) * len(times))
+    groups, channels = [], []
+    for j, segment in enumerate(segments):
+        indices = [i for i, owner in enumerate(ordinals) if owner == j]
+        selected = {h: [i for i in indices if mask[i]] for h, mask in valid.items()}
+        groups.append((segment, indices, selected))
+        channels.append(_channels(minutes, segment, indices))
+    return dict(record_channels=dict(segments=channels), policies={
+        name: _policy(minutes, groups, histories, column) for column, name in enumerate(POLICIES)})
+
+
+def _compare(measured, source):
+    # The minute package retains all assigned label counts, while the earlier
+    # audit counted eligible labels in a tainted bucket. Reconstruct only the
+    # endpoint fields defined above. Never infer raw words or discarded rows.
+    _require(codec._same(measured['record_channels'], source['record_channels']))
+    for name in POLICIES:
+        actual, expected = measured['policies'][name], source['policies'][name]
+        for row, reference in zip(actual['segments'], expected['segments'], strict=True):
+            _require(codec._same(row, {key: reference[key] for key in row}))
+        high = actual['high_completion']
+        _require(codec._same(high, {key: expected['high_completion'][key] for key in high}))
+
+
+def _summarize_measured(observed):
+    summary = {}
+    for name, report in observed['policies'].items():
+        segments, high = report['segments'], report['high_completion']
+        test = [s for s in segments if s['role'] == 'test']
+        development = {role + '_normal': sum(s['eligible_normal_supply'] for s in segments if s['role'] == role)
+                       for role in ('train', 'validation', 'calibration')}
+        summary[name] = dict(**development, test_common=sum(s['common_input_valid'] for s in test),
+            test_labels={k: sum(s['common_label_counts'][k] for s in test) for k in LABEL_KINDS},
+            threshold=high['threshold'], test_high_normal=high['test_high_normal'],
+            test_ordinary_normal=high['test_ordinary_normal'])
+    return summary
+
+
+def _summary(audit):
+    supply = gate_supply._summarize(audit)
+    summary = {}
+    for name, policy in supply['policies'].items():
+        stages, high = policy['stages'], policy['high']
+        summary[name] = dict(train_normal=stages['train']['eligible_normal'],
+            validation_normal=stages['validation']['eligible_normal'],
+            calibration_normal=stages['calibration']['eligible_normal'],
+            test_common=stages['test']['common'], test_labels={k: stages['test'][k] for k in LABEL_KINDS},
+            threshold=high['threshold'], test_high_normal=high['minutes'],
+            test_ordinary_normal=high['ordinary_minutes'])
+    return summary
+
+
+def verify_population(minutes: ReleaseMinuteResult, segments: tuple[ReleaseSegment, ...]) -> dict:
+    """Require a sealed raw result matching the pinned five-source, seven-segment audit."""
+    try:
+        decoded = codec.decode_release_minute_package(dict(codec.encode_release_minute_package(minutes, segments)))
+        profile, evidence = gate_profile.report_and_evidence()
+        gate_profile.require_reviewed(profile)
+        audit = evidence[2]
+        digest = profile['evidence_lf_sha256']['2026-10-24-c17-g13u-audit.json']
+        _require(digest == gate_supply._DIGEST)
+        _require(profile['gate'] == 'BLOCKED' and profile['execution_permitted'] is False
+                 and profile['model_common_valid_minutes'] is None)
+        _require(decoded.minutes.source_bytes == tuple(row['bytes'] for row in profile['resources'])
+                 and decoded.minutes.source_sha256 == tuple(row['sha256'] for row in profile['resources'])
+                 and decoded.minutes.raw_records == profile['source_rows'])
+        for actual, ref in zip(decoded.segments, profile['segments'], strict=True):
+            _require((actual.id, actual.role, actual.start.isoformat(), actual.end.isoformat()) ==
+                     (ref['id'], ref['role'], ref['start'], ref['end']))
+        measured = _measure(decoded.minutes, decoded.segments)
+        _compare(measured, audit['actual_result'])
+        summary = _summarize_measured(measured)
+        _require(codec._same(summary, _summary(audit)))
+        return dict(schema='G13U_MINUTE_POPULATION_CHECK_V1', status='MATCHED',
+            scope='PUBLISHED_AGGREGATES_ONLY', raw_identity=asdict(decoded.identity),
+            profile_sha256=profile['profile_sha256'], audit_sha256=digest,
+            gate='BLOCKED', execution_permitted=False, model_common_valid_minutes=None,
+            policies=summary)
+    except Exception:
+        raise ValueError(_MISMATCH) from None

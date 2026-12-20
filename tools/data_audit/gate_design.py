@@ -19,7 +19,7 @@ from traffic_anomaly import release_inputs as prep
 
 from . import gate_profile
 
-_PROFILE = 'c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87'
+_PROFILE = gate_profile.REVIEWED_PROFILE_SHA256
 
 
 def _digest(obj):
@@ -55,8 +55,8 @@ def _models():
 
 
 def review():
-    base = gate_profile.report().copy()
-    _require(base.pop('profile_sha256') == _digest(base) == _PROFILE)
+    base = gate_profile.report()
+    gate_profile.require_reviewed(base)
     _require(base['gate'] == 'BLOCKED' and base['execution_permitted'] is False
              and base['model_common_valid_minutes'] is None)
     config = prep.ReleasePreparationConfig(

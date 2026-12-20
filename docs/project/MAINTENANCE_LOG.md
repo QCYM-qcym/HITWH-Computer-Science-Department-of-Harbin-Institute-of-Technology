@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　五源单次读取与重载一致性
+
+- [3dbbd52](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/3dbbd527fc6c5e437dcf592401e452dddc46299e) 的[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871486)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871420)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871434)均成功。集成日志显示 Python 6,290 项通过、90 跳过、1 警告、另 80 个子测试通过，前端 375 项通过。本次新提交待远端核查。
+- W2 核实单遍回执、来源及原始包，W1 重算三政策可还原的资格，W0 接入规范字节、已保存参数重放与摘要校验，W3 做跨模块人工对照。复现并修正沿用旧摘要替换身份、布尔值和浮点数混入计数、额外标签键、不同认证声明未被拒绝的问题。过程见[复查与反例](../research/2026-12-21-gate-binding.md)。
+- 本地 Python 3.14 回归覆盖 data_audit、七段、磁盘、输入、配对、分钟与 CLI、原 IF 评价与 CLI、分组和独立验算。1,259 项通过，6 项跳过，另有 80 个子测试通过。两项主机不允许替换打开的数据库或目录，四项缺创建符号链接权限。不与前批及专项重复计数。
+- 只对已发布聚合和人工材料进行检查。保留旧版协议声明、S2 阻塞和所有未执行状态，未调度任何真实任务。
+
 ## 2026-12-21　试点参数草案、分日和片段
 
 - 前批 [bd6a66a](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/bd6a66ad984a360a55d4e0f0c59852a4ccfdbee3) 已经逐文件核对，远端[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330741)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330744)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330745)均成功。本批新提交待远端核对。

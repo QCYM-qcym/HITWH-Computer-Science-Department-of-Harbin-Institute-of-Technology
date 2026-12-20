@@ -1,5 +1,7 @@
 # 工具
 
+- [五源回执与保存结果核对](../docs/research/2026-12-21-gate-binding.md)复用单遍读取、分钟编解码和预处理重放。`gate_receipts`、`gate_population` 与 `gate_binding` 是独立的只读检查函数，不提供真实运行命令。
+
 - [试点参数核查与固定预测复核](../docs/guides/data-gate-review.md)提供 `gate_design` 和 `if_breakdown_cli`。前者复核工程模板，后者对人工保存包输出分日 JSON 或离线 HTML。
 
 - [Data Gate 复核](../docs/guides/data-gate-review.md)复用公开聚合证据。`python -m tools.data_audit.gate_supply` 查看历史和标签分母，`gate_profile` 核对现有核心适配器，`gate_view --output gate-review.html` 生成独立查看页。后两项沿用相同模块前缀。

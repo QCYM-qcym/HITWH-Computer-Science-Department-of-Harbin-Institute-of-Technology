@@ -9,6 +9,26 @@ from tools.data_audit import gate_profile as gate
 from traffic_anomaly import release_inputs, release_minute_cli
 
 
+def test_rechecked_profile_rejects_stale_claims_and_recomputed_other_digest():
+    profile = gate.report()
+    assert gate.require_reviewed(profile) is None
+    for change in [dict(source_rows=0), dict(profile_sha256='x'*64), dict(execution_permitted=0),
+                   dict(source_rows=float('inf')), dict(operations={}), dict(extra=1)]:
+        with pytest.raises(gate.ProfileError, match='^PROFILE_MISMATCH$'):
+            gate.require_reviewed(dict(profile, **change))
+    assert profile == gate.report()
+
+
+def test_summary_and_diagnostics_share_one_verified_read(monkeypatch):
+    expected = gate.report()
+    loaded = gate.read_evidence()
+    calls = []
+    monkeypatch.setattr(gate, "read_evidence", lambda: (calls.append(True), loaded)[1])
+    summary, evidence = gate.report_and_evidence()
+    assert evidence is loaded and len(calls) == 1
+    assert summary == expected and summary["profile_sha256"] == gate.REVIEWED_PROFILE_SHA256
+
+
 def test_public_evidence_only(monkeypatch):
     # The preflight may check parser definitions, never open streams or fit state.
     def forbidden(*args, **kwargs):
