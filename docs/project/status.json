@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 对照第三方修订版清单和清洗前分组",
+  "theme": "S2 复核两版审计的混合标签、分时和协议 0 记录范围",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 c2f879b 三项远端检查通过。已修复混合计数与预热位置复验。",
-    "Prohori 对同一修订版公布的 ZIP 与五个 CSV 的名称、字节数和 SHA-256 均与项目历史记录一致。",
-    "对照清洗前的 16 组行数，区分 5 条记录与 10 个非有限单元格。离线页第 6 节补入来源与判断边界。",
-    "同一第三方的两份材料只计为一份外部旁证。尚无作者校验，S2 继续 BLOCKED。未访问真实载荷，真实模型与正式比较仍未运行。本次 CI 待核。"
+    "前批 b117550 三项远端检查通过。第三方历史清单仅作为文件身份旁证。",
+    "共同测试中，987 个含协议 0 的分钟对应 1,085 至 1,111 条此类记录。七段逐行合格的 1,498 条中，有 10 至 20 条落在无效桶。",
+    "人工复验补入逐桶标签相容性、分时总数、分母及分位数。离线页第 4、5 节区分记录、分钟和标签。",
+    "这些范围来自历史汇总约束。未认证逐条记录，未读取真实载荷，真实分钟包复验及真实模型均未运行。Data Gate 仍为 BLOCKED。本次 CI 待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G17",
-      "text": "核查移除协议 0 后每桶合格记录和混合计数能否同时成立，补验按小时汇总和占比分母。",
-      "path": "docs/research/2026-12-21-minute-compatibility.md"
+      "id": "ENG-G18",
+      "text": "核对另一份公开统计的逐日联合表、报告与脚本摘要以及未用头长字段，保留版本差异。",
+      "path": "docs/research/2026-12-21-zero-records.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "987 个测试分钟内的协议 0 记录范围",
+      "path": "docs/research/2026-12-21-zero-records.md"
+    },
     {
       "label": "第三方清单的六个文件与十六组记录",
       "path": "docs/research/2026-12-21-external-check.md"
@@ -4624,6 +4628,31 @@
     "official_checksum": null,
     "current_files_checked": false,
     "source_authentication": "NOT_AUTHENTICATED",
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
+  },
+  "zero_record_review": {
+    "note": "docs/research/2026-12-21-zero-records.md",
+    "report": "docs/research/2026-12-21-zero-records.json",
+    "report_sha256": "94e22ae052fce3216531924bb0cab514f8abb4c37d22def0e56b01078dba3081",
+    "scope": "CONDITIONAL_RELEASE_AGGREGATES_ONLY",
+    "eligible_rows": 1498,
+    "valid_bucket_rows": [
+      1478,
+      1488
+    ],
+    "eligible_rows_in_invalid_buckets": [
+      10,
+      20
+    ],
+    "test_common_rows": [
+      1085,
+      1111
+    ],
+    "friday_nonzero_benign_min": 6366,
+    "minute_assignments": null,
+    "real_package_verification": "NOT_RUN",
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null

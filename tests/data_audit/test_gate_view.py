@@ -291,6 +291,40 @@ class SupplyPageTests(TestCase):
         self.assertIn('3.70', self.html)
         self.assertIn('独立样本', self.html)
 
+    def test_zero_bounds_describe_records_without_implying_minute_labels(self):
+        section4, section5 = self.html.split('id="load"')[1].split('id="protocol"')
+        self.assertIn('至少 6,366 条', section4)
+        self.assertIn('至少 2 个分钟', section4)
+        self.assertIn('1,085–1,111 条协议 0 记录', section5)
+        self.assertIn('10–20 条', section5)
+        self.assertIn('1,498 条逐行合格', section5)
+        self.assertIn('计数约束给出的范围', section5)
+        self.assertNotIn('1,085–1,111 分钟', section5)
+
+    def test_zero_report_error_leaves_no_file(self):
+        from tools.data_audit import gate_zero
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_zero, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
+    def test_zero_bounds_require_the_same_joint_minutes(self):
+        from tools.data_audit import gate_profile, gate_zero
+        original = gate_zero.load_report()
+        report = dict(source_sha256=original['supply_sha256'])
+        design = dict(profile_sha256=original['profile_sha256'])
+        for k, v in [('cross_sha256', 'b' * 64), ('minute_assignments', []),
+                     ('scope', 'private-example'), ('execution_permitted', True)]:
+            with self.subTest(k=k):
+                changed = {**original, k: v}
+                changed.pop('report_sha256')
+                digest = gate_profile._profile_digest(changed)
+                changed['report_sha256'] = digest
+                with patch.object(gate_zero, 'load_report', return_value=changed), \
+                        patch.object(gate_zero, 'REVIEWED_SHA256', digest), self.assertRaises(ValueError):
+                    gate_view._zero_bounds(report, design, original['cross_sha256'])
+
     def test_protocol_zero_occupancy_separates_current_minute_and_prior_history(self):
         self.assertEqual(self.page.tables['occupancy'], [
             ['口径', '高组当前含 0', '普通组当前含 0', '高组当前无 0 但 H30 含 0'],

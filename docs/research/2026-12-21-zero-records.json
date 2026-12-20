@@ -1,0 +1,235 @@
+{
+  "bounds": {
+    "eligible_in_invalid": [
+      10,
+      20
+    ],
+    "friday": {
+      "added_high": 6,
+      "attempted_max": 3757,
+      "nonzero_benign_min": 6366,
+      "occupied": 2,
+      "rows_min": 10128,
+      "strict_majority_minutes_min": 2,
+      "zero_rows": [
+        2,
+        5
+      ]
+    },
+    "scope": "NECESSARY_COUNT_BOUNDS_ONLY",
+    "segments": [
+      {
+        "common": [
+          90,
+          96
+        ],
+        "id": "train",
+        "valid": [
+          120,
+          120
+        ]
+      },
+      {
+        "common": [
+          53,
+          57
+        ],
+        "id": "validation",
+        "valid": [
+          73,
+          73
+        ]
+      },
+      {
+        "common": [
+          88,
+          89
+        ],
+        "id": "calibration",
+        "valid": [
+          105,
+          105
+        ]
+      },
+      {
+        "common": [
+          276,
+          284
+        ],
+        "id": "test_tuesday",
+        "valid": [
+          306,
+          309
+        ]
+      },
+      {
+        "common": [
+          294,
+          296
+        ],
+        "id": "test_wednesday",
+        "valid": [
+          313,
+          315
+        ]
+      },
+      {
+        "common": [
+          251,
+          256
+        ],
+        "id": "test_thursday",
+        "valid": [
+          270,
+          273
+        ]
+      },
+      {
+        "common": [
+          264,
+          275
+        ],
+        "id": "test_friday",
+        "valid": [
+          291,
+          293
+        ]
+      }
+    ],
+    "test_common": [
+      1085,
+      1111
+    ],
+    "test_valid": [
+      1180,
+      1190
+    ],
+    "valid": [
+      1478,
+      1488
+    ]
+  },
+  "conditional_nonzero_benign_minutes": 2439,
+  "conditions": {
+    "duration_digits_required": 9,
+    "exact_source_time_arithmetic_assumed": true,
+    "g13u_adapter_sha256_lf": "2ec9afe5aaf0ddc8c53d819d293d83541d94b702a10d59f63d3d0be429b845c9",
+    "g13u_index_bytes": 95752192,
+    "historical_context_verified": false,
+    "i1_config_sha256_lf": "377cb2758b41d8c65ed58f4d3808824fbad172e47e9c9c9885586e2f62ce7c2d",
+    "i1_index_sha256": null,
+    "index_identical_across_runs": null,
+    "same_nonzero_eligibility_assumed": true,
+    "shared_code_files": 2,
+    "shared_config_fields": 13
+  },
+  "cross_sha256": "42a52176a1e54f9ed8479c55be900ac7b6e0aa57843676b6899493b361701818",
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "invalid_minutes": 10,
+  "minute_assignments": null,
+  "mixed_comparisons": 21,
+  "mixed_order": [
+    "P_U",
+    "P_B",
+    "P_A"
+  ],
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "registered_minutes": 2439,
+  "report_sha256": "94e22ae052fce3216531924bb0cab514f8abb4c37d22def0e56b01078dba3081",
+  "schema": "G13U_ZERO_RECORDS_V1",
+  "scope": "CONDITIONAL_RELEASE_AGGREGATES_ONLY",
+  "segments": [
+    {
+      "eligible": 120,
+      "explicit_attack": 0,
+      "id": "train",
+      "mixed": [
+        0,
+        0,
+        0
+      ],
+      "raw": 120
+    },
+    {
+      "eligible": 74,
+      "explicit_attack": 0,
+      "id": "validation",
+      "mixed": [
+        0,
+        0,
+        0
+      ],
+      "raw": 75
+    },
+    {
+      "eligible": 105,
+      "explicit_attack": 0,
+      "id": "calibration",
+      "mixed": [
+        0,
+        0,
+        0
+      ],
+      "raw": 106
+    },
+    {
+      "eligible": 310,
+      "explicit_attack": 0,
+      "id": "test_tuesday",
+      "mixed": [
+        126,
+        126,
+        127
+      ],
+      "raw": 310
+    },
+    {
+      "eligible": 317,
+      "explicit_attack": 0,
+      "id": "test_wednesday",
+      "mixed": [
+        80,
+        80,
+        86
+      ],
+      "raw": 318
+    },
+    {
+      "eligible": 278,
+      "explicit_attack": 0,
+      "id": "test_thursday",
+      "mixed": [
+        116,
+        116,
+        129
+      ],
+      "raw": 279
+    },
+    {
+      "eligible": 294,
+      "explicit_attack": 2,
+      "id": "test_friday",
+      "mixed": [
+        107,
+        107,
+        383
+      ],
+      "raw": 294
+    }
+  ],
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "zero": {
+    "all_source": 1510,
+    "attempted": 0,
+    "cross_partition": 4,
+    "eligible": 1498,
+    "explicit_attack": 2,
+    "outside": 8,
+    "registered": 1502
+  }
+}

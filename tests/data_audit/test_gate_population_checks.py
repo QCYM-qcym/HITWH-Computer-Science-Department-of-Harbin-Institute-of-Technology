@@ -53,9 +53,9 @@ def test_reuse_whole_axis_counters_without_a_disk_receipt():
             gate_receipts._verify_axis(package, replace(expected, **change))
 
 
-@pytest.mark.parametrize('at', ['axis', 'rates', 'mixed', 'cross', 'summary', None])
+@pytest.mark.parametrize('at', ['axis', 'rates', 'mixed', 'cross', 'conditions', 'zero', 'summary', None])
 def test_population_rechecks_decoded_axis_and_stops_on_first_failure(monkeypatch, example, at):
-    from tools.data_audit import gate_population_cross, gate_population_mixed
+    from tools.data_audit import gate_population_cross, gate_population_mixed, gate_population_zero, gate_zero
 
     minutes, segments, reference = example
     profile, evidence = gate_profile.report_and_evidence()
@@ -91,6 +91,14 @@ def test_population_rechecks_decoded_axis_and_stops_on_first_failure(monkeypatch
         assert pinned == gate_profile.REVIEWED_PROFILE_SHA256
         record('cross')
 
+    def conditions(docs):
+        assert docs is evidence
+        record('conditions')
+
+    def zero(observed, parts, docs):
+        assert observed == minutes and observed is not minutes and parts == segments and docs is evidence
+        record('zero')
+
     def summarized(document):
         assert document is audit
         record('summary')
@@ -103,7 +111,9 @@ def test_population_rechecks_decoded_axis_and_stops_on_first_failure(monkeypatch
     monkeypatch.setattr(gate_population_mixed, 'verify', mixed)
     monkeypatch.setattr(gate_population_cross, 'verify', cross)
     monkeypatch.setattr(population, '_summary', summarized)
-    order = ['axis', 'rates', 'mixed', 'cross', 'summary']
+    monkeypatch.setattr(gate_zero, 'conditions', conditions)
+    monkeypatch.setattr(gate_population_zero, 'verify', zero)
+    order = ['axis', 'rates', 'mixed', 'cross', 'conditions', 'zero', 'summary']
     if at is None:
         report = population.verify_population(minutes, segments)
         assert report['policies'] == summary and report['gate'] == 'BLOCKED'

@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　从含 0 的分钟核到合格记录数
+
+- 前批 [b117550](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/b1175509ee7688a95016bd44e29995be6f282807) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202657)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202671)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202668)均通过。仓库 13 项、契约 21 项、Python 合成 7,476 项及 264 个子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- [协议 0 的记录范围和标签相容性](../research/2026-12-21-zero-records.md)补充 C2、C3 证据。复用已有来源检查、小时分布、分位数和离线展示。人工包先复现了混合计数错位、跨小时对调和分母偏移，再将三项复查接到保存前入口。另补充历史回执中的执行状态与字节类型检查，未将旧索引的相同长度视为同一性证明。
+- 本地数据审计和关联输入、分钟、磁盘回归 2,285 项及 268 子项通过，14 项因平台限制跳过。仓库维护测试 13 项通过。离线第 4、5 节和导航在 14 档宽度完成键盘、显示与打印检查。固定复验与 [JSON](../research/2026-12-21-zero-records.json) 相符。未读真实载荷或索引。真实运行与正式实验均未执行。S2 仍为 BLOCKED，未改 D1 至 D6。
+
 ## 2026-12-21　复核外部公开清单与清洗前计数
 
 - 前批 [c2f879b](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c2f879b7c18c443dd90b2b6fc96265daf501b639) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084212)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084238)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084284)均通过。仓库 13 项、契约 21 项、合成集成 Python 7,328 项和 244 个子项通过，91 项跳过，1 个警告。前端 375 项通过。

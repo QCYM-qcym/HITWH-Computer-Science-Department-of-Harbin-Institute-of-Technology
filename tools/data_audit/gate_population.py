@@ -7,19 +7,21 @@ per-record identity, physical capture coverage or approval to train.
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import asdict
 
 from traffic_anomaly import _release_csv as csv, release_inputs, release_minute_contract as codec
 from traffic_anomaly._release_minutes import LABEL_KINDS, POLICIES, ReleaseMinuteResult, ReleaseSegment
 
 from . import (c17_g13u, gate_population_cross, gate_population_mixed,
-               gate_profile, gate_receipts, gate_supply)
+               gate_population_zero, gate_profile, gate_receipts, gate_supply, gate_zero)
 
 _MISMATCH = 'GATE_POPULATION_MISMATCH'
 _UNRESOLVED_FIELDS = ('id', 'role', 'calendar_minutes', 'record_count', 'eligible_record_count',
                       'occupied_minutes', 'eligible_occupied_minutes', 'occupied_intervals',
-                      'count_histogram', 'eligible_count_histogram')
+                      'count_histogram', 'eligible_count_histogram', 'occupied_bucket_gap_minutes',
+                      'longest_occupied_run_minutes', 'original_source_clock_hour_counts',
+                      'original_source_clock_day_counts', 'unresolved_record_fraction',
+                      'eligible_unresolved_record_fraction', 'descriptive_lags')
 
 
 def _require(condition):
@@ -31,20 +33,18 @@ def _channels(minutes, segment, indices):
     ledger = {}
     for i in indices:
         bucket = minutes.bucket_counts[i]
-        ledger[i] = dict(raw=bucket.raw_records, n=bucket.eligible_records,
+        ledger[minutes.timestamps[i]] = dict(raw=bucket.raw_records, n=bucket.eligible_records,
             raw_channels=dict(bucket.raw_protocol_counts),
             eligible_channels=dict(bucket.eligible_protocol_counts))
     channels = dict(id=segment.id, role=segment.role, **c17_g13u._channel_summary(ledger))
-    # Include empty and tainted buckets. A rejected minute may contain both
-    # eligible and excluded rows, even though its feature vector is absent.
-    raw = [ledger[i]['raw_channels']['unresolved'] for i in indices]
-    eligible = [ledger[i]['eligible_channels']['unresolved'] for i in indices]
-    occupied = [i for i in indices if ledger[i]['raw_channels']['unresolved']]
-    unresolved = dict(id=segment.id, role=segment.role, calendar_minutes=len(indices),
-        record_count=sum(raw), eligible_record_count=sum(eligible), occupied_minutes=len(occupied),
-        eligible_occupied_minutes=sum(n > 0 for n in eligible), occupied_intervals=_intervals(minutes, occupied),
-        count_histogram=dict(Counter(map(str, raw))), eligible_count_histogram=dict(Counter(map(str, eligible))))
-    return channels, unresolved
+    # Include tainted and empty buckets on the full segment clock. Only
+    # the whitelisted diagnostics follow from these two sets of marginals.
+    # The package does not reveal the original labels of protocol-0 rows.
+    counts = c17_g13u._unresolved_accumulator()
+    counts.update(record_count=channels['raw_protocol_channels']['unresolved'],
+                  eligible_record_count=channels['eligible_protocol_channels']['unresolved'])
+    diagnostic = dict(id=segment.id, role=segment.role, **c17_g13u._diagnostic(counts, ledger))
+    return channels, {key: diagnostic[key] for key in _UNRESOLVED_FIELDS}
 
 
 def _intervals(minutes, indices):
@@ -299,6 +299,10 @@ def verify_population(minutes: ReleaseMinuteResult, segments: tuple[ReleaseSegme
         # label swap between occupied and unoccupied warm-up minutes.
         gate_population_mixed.verify(decoded.minutes, decoded.segments, audit['actual_result'])
         gate_population_cross.verify(decoded.minutes, decoded.segments, profile['profile_sha256'])
+        # Only these two published audits justify the stronger per-bucket
+        # constraints. Do not generalize them to arbitrary raw packages.
+        gate_zero.conditions(evidence)
+        gate_population_zero.verify(decoded.minutes, decoded.segments, evidence)
         summary = _summarize_measured(measured)
         _require(codec._same(summary, _summary(audit)))
         return dict(schema='G13U_MINUTE_POPULATION_CHECK_V1', status='MATCHED',

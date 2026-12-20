@@ -1,5 +1,7 @@
 # 文档导航
 
+- [987 个测试分钟中的协议 0 记录与混合计数](research/2026-12-21-zero-records.md) · [分段范围](research/2026-12-21-zero-records.json) · [复验命令](guides/data-gate-review.md)
+
 - [第三方文件清单与分组复核](research/2026-12-21-external-check.md) · [元信息摘录](research/2026-12-21-external-manifest.json) · [复核结果](research/2026-12-21-external-check.json) · [离线检查](guides/data-gate-review.md)
 
 - [原始分钟包为何需要复查桶内混合和预热位置](research/2026-12-21-minute-compatibility.md) · [人工复验命令](guides/data-gate-review.md)

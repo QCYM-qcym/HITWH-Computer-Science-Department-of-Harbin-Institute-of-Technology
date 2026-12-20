@@ -246,6 +246,17 @@ def _reviewed_aggregate(module, report, design, schema, scope):
     return audit
 
 
+def _zero_bounds(report, design, joint_digest):
+    from tools.data_audit import gate_zero
+
+    audit = _reviewed_aggregate(gate_zero, report, design,
+                                'G13U_ZERO_RECORDS_V1', 'CONDITIONAL_RELEASE_AGGREGATES_ONLY')
+    if (audit['cross_sha256'] != joint_digest or audit['minute_assignments'] is not None
+            or audit['bounds']['scope'] != 'NECESSARY_COUNT_BOUNDS_ONLY'):
+        raise ValueError('INCONSISTENT_GATE_ZERO')
+    return audit['zero']['eligible'], audit['bounds']
+
+
 def _occupancy_view(report, design):
     from tools.data_audit import gate_unresolved
 
@@ -503,6 +514,10 @@ def render() -> str:
     history = cross['view']
     pu, pb = history['P_U'], history['P_B']
     extra_high = cross['high']['friday']
+    eligible_zero, limits = _zero_bounds(report, design, cross['report_sha256'])
+    added = limits['friday']
+    shared_min, shared_max = limits['test_common']
+    lost_min, lost_max = limits['eligible_in_invalid']
     attack_min, unknown_max = cross['pu_pairs'][0]
     attack_max, unknown_min = cross['pu_pairs'][-1]
     if (cross['author_clock_assumed'] is not False or cross['history_used_to_restrict_test'] is not False
@@ -625,6 +640,7 @@ def render() -> str:
         {_high_table(policies)}
         <p class="note">“含未解析”指高组中至少出现一条未解析记录的分钟数。最长片段只有 {high['longest_run']} 分钟，无法代表持续业务高负载。</p>
         <p>P_B 比 P_U 多出的 {extra_high['added_high']} 个高组分钟都在周五。它们合计至少 {extra_high['rows_min']:,} 条记录，其中至少 {extra_high['benign_min']:,} 条标为 BENIGN。</p>
+        <p>按分时统计推算，其中至少 {added['nonzero_benign_min']:,} 条同时满足协议字段非 0、标签为 BENIGN。至少 {added['strict_majority_minutes_min']} 个分钟里，这类记录占一半以上。仅凭标签无法确认业务是否正常。</p>
       </div>
       <div class="notes">
         <p><b>分母很小</b>　以 P_U 的 {high['minutes']} 分钟为例，若多报一分钟，比例就会变动约 {high['one_minute_pp']:.2f} 个百分点。此处只说明分辨率。</p>
@@ -646,6 +662,7 @@ def render() -> str:
     <div class="split">
       <div>
         <p>一分钟内只要有一条记录的源协议字段为 0，就记作“含 0”。共同有效的测试分钟中，含 0 的比例为 <b>{_ratio(occupancy['test_occupied'], occupancy['test_common'])}</b>。</p>
+        <p>这 {occupancy['test_occupied']} 个分钟内合计有 {shared_min:,}–{shared_max:,} 条协议 0 记录。七段共有 {eligible_zero:,} 条逐行合格的协议 0 记录，其中 {lost_min}–{lost_max} 条落在无效分钟。两处都是计数约束给出的范围。</p>
         {_occupancy_table(occupancy)}
         <p class="note">前两项分别以高组和普通组为分母。最后一列的分母只包括高组中当前无 0 的分钟，分子只计其中此前 30 分钟内出现过 0 的分钟。</p>
       </div>

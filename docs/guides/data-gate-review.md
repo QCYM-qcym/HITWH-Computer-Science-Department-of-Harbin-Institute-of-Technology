@@ -1,5 +1,17 @@
 # 离线复查 Data Gate
 
+## 逐桶标签、分时和占比复核
+
+从仓库根目录使用下文的核心 Python 环境。第一条是无参数离线检查。最后一条需要尚不存在的文件名。
+
+```bash
+python -m tools.data_audit.gate_zero
+python -m pytest -q tests/data_audit/test_gate_zero.py tests/data_audit/test_gate_zero_bounds.py tests/data_audit/test_gate_population_zero.py tests/data_audit/test_gate_population_fractions.py tests/data_audit/test_gate_population_checks.py tests/data_audit/test_gate_view.py
+python -m tools.data_audit.gate_view --output gate-records.html
+```
+
+核对[固定报告](../research/2026-12-21-zero-records.json)和[计算方法](../research/2026-12-21-zero-records.md)。`bounds.test_common` 统计共同测试端点内的协议 0 记录，`bounds.eligible_in_invalid` 统计七段内逐行合格但落在无效桶的协议 0 记录。`conditions` 列出历史前提，`minute_assignments` 保持空值。离线页第 4 节展示周五新增高组的构成，第 5 节分别给出含协议 0 的分钟数与协议 0 的记录范围。没有访问真实文件、重标或重新训练的命令。
+
 ## 第三方文件清单与分组复核
 
 从仓库根目录在下文的核心 Python 环境中执行。第一条命令只接受固定聚合和摘录，不接受额外参数。离线页面使用尚不存在的输出路径。
