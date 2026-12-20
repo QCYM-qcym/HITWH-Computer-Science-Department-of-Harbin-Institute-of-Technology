@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　复验原始分钟包的合格标签与预热交叉
+
+- 前批 [0bbb558](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/0bbb558433fde4fcbca75e5a70de4e63069e8839) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050742)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050840)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050771)均通过。仓库 13 项、契约 21 项、合成集成 Python 7,251 项和 244 个子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- [两个反例](../research/2026-12-21-minute-compatibility.md)都能在保持原有内部汇总不变时改变其他已发表计数。复用来源总账、合格窗口、类型检查与联合报告。测试按顺序从校验函数缺失、入口尚未接通到核对通过。正式入口仍拒绝人工包。
+- 本地新增 77 项通过。含上述用例的数据审计、分钟包、准备输入和磁盘适配检查共 1,992 项及 244 个子项通过，14 项因平台或权限跳过。未读真实载荷，未改展示结果。实际远端 CI 待核。
+
 ## 2026-12-21　有效差集、共同攻击分钟与预热交集
 
 - 前批 [9848dd0](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/9848dd00490d24f7d737e065633073f4f0edad90) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682910925)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682910955)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682911003)均通过。文档 13 项、契约 21 项，合成集成 Python 7,155 项、244 个子项通过，91 项跳过、1 个警告。前端 375 项通过。

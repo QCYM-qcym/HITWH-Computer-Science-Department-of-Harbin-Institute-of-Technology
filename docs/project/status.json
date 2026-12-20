@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 核对两次审计的测试分母，明确 336 个正常分钟的历史分组",
+  "theme": "S2 修复保存前的混合标签与预热分钟复验",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 9848dd0 三项远端检查通过。已核两版作者程序和发布联合类别。",
-    "核对两份审计配置的 13 个相同字段和四日有效分钟差集。共同测试中，P_U 攻击分钟含源协议 0 的数量从 66–210 收紧到 133–135。",
-    "P_U 的 1,128 个正常候选中，有 336 个的历史含攻击或未知。其中 231 个在前 15 分钟出现过，105 个仅在前 16–30 分钟出现过。离线页已同步。",
-    "数据准入保持 BLOCKED。研究决定不变，未使用作者时窗重标，未读取真实载荷，真实模型与正式实验仍未执行。本次 CI 待远端核对。"
+    "前批 0bbb558 三项远端检查通过。共同测试中，P_U 攻击且含源协议 0 的分钟数仍为 133–135。",
+    "人工七段反例中，旧汇总无法区分同段混合分钟从 2 变 1，也看不出预热期互换标签后首次审计的有效攻击从 1 变 2。",
+    "原始分钟包保存前复用来源总账，对照合格记录的三种混合计数、四个测试日的含 0 位置与预热约束。保留九种联合情形。",
+    "S2 保持 BLOCKED。未读取真实载荷、未重标，真实分钟包复验、训练及正式比较均未执行。本次 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G15",
-      "text": "独立检查作者程序调用时刻的取整、同日生成与完成时刻假设，不改变既有不依赖作者时窗的计数。",
-      "path": "docs/research/2026-12-21-joint-minute-counts.md"
+      "id": "ENG-G16",
+      "text": "核对两次审计混合计数与未解析协议的行级容量约束，再核对监督端回执与人工落盘清单。作者时间假设单列。",
+      "path": "docs/research/2026-12-21-minute-compatibility.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "复验原始分钟包的混合计数与预热位置",
+      "path": "docs/research/2026-12-21-minute-compatibility.md"
+    },
     {
       "label": "共同测试分钟中的未解析协议、标签与历史",
       "path": "docs/research/2026-12-21-joint-minute-counts.md"
@@ -4590,6 +4594,17 @@
     "pu_history_near": 231,
     "pu_history_far_only": 105,
     "author_clock_assumed": false,
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
+  },
+  "minute_compatibility_review": {
+    "note": "docs/research/2026-12-21-minute-compatibility.md",
+    "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+    "joint_report_sha256": "42a52176a1e54f9ed8479c55be900ac7b6e0aa57843676b6899493b361701818",
+    "retained_scenarios": 9,
+    "artificial_counterexamples": 2,
+    "real_package_verification": "NOT_RUN",
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null

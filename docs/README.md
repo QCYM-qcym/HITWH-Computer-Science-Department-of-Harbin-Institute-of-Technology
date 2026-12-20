@@ -1,5 +1,7 @@
 # 文档导航
 
+- [原始分钟包为何需要复查桶内混合和预热位置](research/2026-12-21-minute-compatibility.md) · [人工复验命令](guides/data-gate-review.md)
+
 - [攻击与未解析协议如何在分钟内重叠](research/2026-12-21-joint-minute-counts.md) · [核算结果](research/2026-12-21-joint-minute-counts.json) · [复查与离线页](guides/data-gate-review.md)
 
 - [三种口径的分母差异与标注程序对照](research/2026-12-21-rule-compatibility.md) · [来源字段](research/2026-12-21-author-rule-fields.json) · [核查结果](research/2026-12-21-rule-compatibility.json) · [复验](guides/data-gate-review.md)

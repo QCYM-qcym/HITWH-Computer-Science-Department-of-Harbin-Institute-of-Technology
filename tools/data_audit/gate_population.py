@@ -13,7 +13,8 @@ from dataclasses import asdict
 from traffic_anomaly import _release_csv as csv, release_inputs, release_minute_contract as codec
 from traffic_anomaly._release_minutes import LABEL_KINDS, POLICIES, ReleaseMinuteResult, ReleaseSegment
 
-from . import c17_g13u, gate_profile, gate_supply
+from . import (c17_g13u, gate_population_cross, gate_population_mixed,
+               gate_profile, gate_receipts, gate_supply)
 
 _MISMATCH = 'GATE_POPULATION_MISMATCH'
 _UNRESOLVED_FIELDS = ('id', 'role', 'calendar_minutes', 'record_count', 'eligible_record_count',
@@ -290,15 +291,14 @@ def verify_population(minutes: ReleaseMinuteResult, segments: tuple[ReleaseSegme
         _require(digest == gate_supply._DIGEST)
         _require(profile['gate'] == 'BLOCKED' and profile['execution_permitted'] is False
                  and profile['model_common_valid_minutes'] is None)
-        _require(decoded.minutes.source_bytes == tuple(row['bytes'] for row in profile['resources'])
-                 and decoded.minutes.source_sha256 == tuple(row['sha256'] for row in profile['resources'])
-                 and decoded.minutes.raw_records == profile['source_rows'])
-        for actual, ref in zip(decoded.segments, profile['segments'], strict=True):
-            _require((actual.id, actual.role, actual.start.isoformat(), actual.end.isoformat()) ==
-                     (ref['id'], ref['role'], ref['start'], ref['end']))
+        gate_receipts._verify_axis(decoded, gate_receipts._expected(profile, evidence))
         _check_rate_evidence(decoded.minutes, evidence)
         measured = _measure(decoded.minutes, decoded.segments)
         _compare(measured, audit['actual_result'])
+        # Marginals cannot detect a change in eligible co-occurrence or a
+        # label swap between occupied and unoccupied warm-up minutes.
+        gate_population_mixed.verify(decoded.minutes, decoded.segments, audit['actual_result'])
+        gate_population_cross.verify(decoded.minutes, decoded.segments, profile['profile_sha256'])
         summary = _summarize_measured(measured)
         _require(codec._same(summary, _summary(audit)))
         return dict(schema='G13U_MINUTE_POPULATION_CHECK_V1', status='MATCHED',

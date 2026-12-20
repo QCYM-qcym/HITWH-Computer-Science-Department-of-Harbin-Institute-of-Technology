@@ -112,14 +112,10 @@ def _resources(resources, files):
         elapsed_seconds=resources.elapsed_seconds, cleanup_status=resources.cleanup_status)
 
 
-def _verify_receipts(disk_result, segments, expected):
-    _require(type(disk_result) is disk.ReleaseDiskResult and type(segments) is tuple
-             and len(segments) == len(expected.segments) == 7 and segments == expected.segments)
-    size, rows, resources = _resources(disk_result.resources, expected.files)
-    # Reuse the canonical encoder + decoder to validate the complete axis,
-    # all counters, the 13 features, source references and raw package identity.
-    members = dict(raw.encode_release_minute_package(disk_result.minutes, segments))
-    package = raw.decode_release_minute_package(members)
+def _verify_axis(package, expected):
+    """Match one codec-validated minute axis, also when checked independently of disk I/O."""
+    _require(len(package.segments) == len(expected.segments) == 7 and package.segments == expected.segments)
+    rows = sum(f.logical_rows for f in expected.files)
     m = package.minutes
     _require(m.source_bytes == tuple(r.source_bytes for r in expected.files)
              and m.source_sha256 == tuple(r.source_sha256 for r in expected.files)
@@ -139,6 +135,18 @@ def _verify_receipts(disk_result, segments, expected):
     normal, attack, attempted = (expected.row_classes[k] for k in ('normal', 'attack', 'attempted'))
     _require(not any(n for _, n in m.label_anomaly_counts) and m.label_kind_counts == (
         (normal, attack, attempted), (normal + attempted, attack, 0), (normal, attack + attempted, 0)))
+
+
+def _verify_receipts(disk_result, segments, expected):
+    _require(type(disk_result) is disk.ReleaseDiskResult and type(segments) is tuple
+             and len(segments) == len(expected.segments) == 7 and segments == expected.segments)
+    size, rows, resources = _resources(disk_result.resources, expected.files)
+    # Reuse the canonical encoder + decoder to validate the complete axis,
+    # all counters, the 13 features, source references and raw package identity.
+    members = dict(raw.encode_release_minute_package(disk_result.minutes, segments))
+    package = raw.decode_release_minute_package(members)
+    _verify_axis(package, expected)
+    m = package.minutes
     return dict(scope='HISTORICAL_RELEASE_RECEIPT_CONSISTENCY_ONLY', gate='BLOCKED',
                 execution_permitted=False, source_authentication=m.source_authentication,
                 time_basis=m.time_basis, profile_sha256=expected.profile_sha256,
@@ -146,8 +154,9 @@ def _verify_receipts(disk_result, segments, expected):
                 source_bytes=size, source_rows=rows, calendar_minutes=len(m.timestamps),
                 valid_minutes=sum(m.source_valid), eligible_records=m.eligible_records,
                 excluded_records=m.excluded_records, outside_records=m.outside_records,
-                cross_partition_records=reasons['cross_partition'],
-                unresolved_records=channels['unresolved'], eligible_unresolved_records=eligible['unresolved'])
+                cross_partition_records=dict(m.reason_counts)['cross_partition'],
+                unresolved_records=dict(m.raw_protocol_counts)['unresolved'],
+                eligible_unresolved_records=dict(m.eligible_protocol_counts)['unresolved'])
 
 
 def verify_receipts(disk_result: disk.ReleaseDiskResult, segments: tuple[ReleaseSegment, ...]) -> dict:

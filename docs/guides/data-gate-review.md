@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 原始分钟包的人工复验
+
+在下文的核心 Python 环境中，从仓库根目录执行。无需数据文件。首条检查两个计数反例和校验顺序，第二条检查已有回执和保存前的关联约束。
+
+```bash
+python -m pytest -q tests/data_audit/test_gate_population_checks.py tests/data_audit/test_gate_population_mixed.py tests/data_audit/test_gate_population_cross.py
+python -m pytest -q tests/data_audit/test_gate_receipts.py tests/data_audit/test_gate_population.py tests/data_audit/test_gate_binding.py tests/data_audit/test_gate_binding_integration.py
+```
+
+[分钟包复核](../research/2026-12-21-minute-compatibility.md)列出反例发生的条件、合格行计数和逐日预热约束。入口顺序测试用替身隔离固定来源，正式入口依旧拒绝人工来源。该组测试不验证真实分钟包，不允许据此启动模型。
+
 ## 复验两次审计的共同测试分钟
 
 在下文的核心 Python 环境执行。第一条用固定证据和首次配置做交叉核算，不接收路径。第二条检查分日预热组合、跨日计数、周五新增高组和离线页。第三条须使用尚不存在的输出文件。
