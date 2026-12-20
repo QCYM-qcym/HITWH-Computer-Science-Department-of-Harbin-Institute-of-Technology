@@ -7,7 +7,7 @@
 <!-- PROJECT-PROGRESS:START -->
 ## 项目当前进度
 
-最近更新：**2026-11-13**。当前阶段：**数据审计**；本轮主题：AE结果包准确CI失败已定位并完成test-only修复；新发布与准确CI待核，研究仍S2/BLOCKED。
+最近更新：**2026-12-21**。当前阶段：**数据审计**；本轮主题：Data Gate 复核完成作者输出对照、分母拆解和七段人工验证，研究仍在 S2，真实模型未运行。
 
 ```mermaid
 flowchart TB
@@ -60,11 +60,11 @@ flowchart TB
 
 **本次完成事项**
 
-- 17文件已由Desktop发布至6b1650ab275bce05b97d128743d0c94f0737b35b；其准确合成CI失败，原记录保留。
-- 该CI为45失败、6086通过、90跳过；文档13、契约21与前端375通过，不能据此写三项CI全绿。
-- 三用例按CLI→contract→disk复现2通过/1失败、Q0；只隔离contract测试的临时导入，不改业务源码或45项负例断言。
-- 修复后三用例3通过、Q0；同顺序396项通过，保存Q99为47次/164重复选值，新提交与准确远端CI仍待核。
-- 旧396专项与分列人工验收保持；先完成修复同步再考虑AE安装/UI，研究S2/BLOCKED及真实正式实验NOT_RUN不变。
+- 已核对前批测试隔离修复 ae7b49b 的三项 CI 全部成功，原 6b1650a 失败记录保留。
+- 核查作者公开输出，五日行数、31 项标签频数和 17 项类别频数全部一致。精确生成绑定和采集覆盖仍未知。
+- 新增固定聚合核查和离线审计页。在 P_B 的 429 个 H15 攻击分钟中，14 个同时受 H30 与 P_U 排除规则影响。
+- 七段人工样例完成五源磁盘与内存对照、保存、重载和错配验证。更换测试标签不改变 H15/H30 数值输入。
+- 本批未打开真实载荷或执行真实模型。D1–D6 继续待决，真实模型共同有效分钟为空，新提交的 CI 待远端核对。
 
 **当前阻塞或待验证事项**
 
@@ -75,12 +75,15 @@ flowchart TB
 
 **接下来最重要的三项任务**
 
-1. [ENG-R11](<docs/research/2026-11-13-release-ae-result-ci-repair.json>)：先完成AE结果包测试隔离修复的Desktop同步与精确新CI核对；再推进独立安装及只读页面，当前两者未实施或验收。
-2. [C-I5](<docs/research/2026-10-24-c17-g13u-audit.md>)：依据真实分母决定最终Attempted口径和有限试点约束；先固定协议，随后分别处理主数据正式采用与生产契约迁移。
-3. [C-I7](<docs/project/DATA-GATE-2026-10-21.md>)：仅在相应批准和Gate证据满足后安排真实IF最小工程链路；本阶段训练/评分/阈值校准和正式实验继续NOT_RUN。
+1. [C-I5](<docs/research/2026-12-21-gate-readiness.md>)：结合三政策覆盖与校准限制确定有限试点端点、范围、七段边界及配置，区分窗口排除和标签排除。
+2. [ENG-G2](<docs/guides/data-gate-review.md>)：补齐固定预测下按日、分组和片段的人工核查，明确 H15 模型及容量控制与现有工程接口的差异。
+3. [C-I7](<docs/project/DATA-GATE-2026-10-21.md>)：按具体批准与证据分项处理有界真实试点、最终采用及生产迁移，保持未执行阶段 NOT_RUN。
 
 **最新成果入口**
 
+- [数据准入复核与三政策分母](<docs/research/2026-12-21-gate-readiness.md>)
+- [作者输出、时间及来源版本](<docs/research/2026-12-21-gate-source-review.md>)
+- [离线审计页与核查程序](<docs/guides/data-gate-review.md>)
 - [AE结果包准确CI失败与测试隔离修复](<docs/research/2026-11-13-release-ae-result-ci-repair.json>)
 - [AE结果包保存、移动与只读inspect](<docs/guides/release-ae-result-package.md>)
 - [AE结果包396项专项与分列人工验收](<docs/research/2026-11-13-release-ae-result-verification.json>)

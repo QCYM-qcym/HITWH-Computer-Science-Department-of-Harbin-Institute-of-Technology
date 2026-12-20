@@ -1,0 +1,213 @@
+/* Palette and type follow the project's saved-result viewer.
+   The complete report stays usable without script, fonts or network. */
+:root {
+  color-scheme: light;
+  --paper: #f4f7fb;
+  --ink: #182b43;
+  --muted: #52647a;
+  --line: #dce4ed;
+  --blue: #245e97;
+  --normal: #527a9b;
+  --attack: #a26967;
+  --unknown: #d6aa55;
+  font: 16px/1.6 Arial, "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+body, h1, h2, h3, p, dl, dd { margin: 0 }
+main { max-width: 1170px; margin: auto; padding: 32px 26px 48px }
+p + p { margin-top: 12px }
+header { margin-bottom: 24px }
+.mast, .headline, dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mast {
+  color: var(--muted);
+  font-size: .82rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.mast b { letter-spacing: .13em; color: var(--blue) }
+.headline { justify-content: flex-start; gap: 18px; margin: 20px 0 8px }
+h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3 }
+.status {
+  font-size: .74rem;
+  color: #912f28;
+  background: #ffede9;
+  border: 1px solid #e6bdb9;
+  border-radius: 6px;
+  padding: 4px 10px;
+  letter-spacing: .08em;
+}
+header p { color: var(--muted) }
+header p b { color: var(--ink) }
+
+main > section {
+  margin-bottom: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px 28px 26px;
+  font-size: .93rem;
+}
+h2 {
+  font-size: 1.13rem;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+h2 span { color: var(--blue); font-size: .83rem; letter-spacing: .05em }
+h3 { font-size: 1.01rem; margin-bottom: 12px }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.split > * { min-width: 0 }
+.notes { font-size: .88rem; padding: 4px 0 0 22px; border-left: 2px solid var(--line) }
+.notes b { color: var(--blue) }
+.note, footer { color: var(--muted); font-size: .83rem }
+.note { margin-top: 14px }
+aside {
+  padding: 18px 22px;
+  border-radius: 10px;
+  background: #fff9eb;
+  font-size: .9rem;
+}
+aside h3 { color: #80550f }
+dl { margin-top: 10px }
+dl > div { padding: 8px 0; border-bottom: 1px solid #e7dec9 }
+dd { font-size: 1.03rem; font-weight: 700 }
+details { border-top: 1px solid var(--line); margin-top: 16px }
+summary { cursor: pointer; padding: 14px 0 2px; color: var(--blue); font-weight: bold }
+summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px }
+details .split { margin-top: 16px; font-size: .88rem }
+details tbody tr:last-child { background: #f5f9fd; font-weight: bold }
+footer { margin: 22px 4px 0; overflow-wrap: anywhere }
+footer b { color: var(--ink) }
+footer p { margin: 6px 0 }
+
+fieldset { border: 0; padding: 0; margin: 0 }
+legend, caption, input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+label {
+  display: inline-block;
+  font-weight: bold;
+  font-size: .85rem;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px 15px;
+  margin: 0 8px 12px 0;
+  cursor: pointer;
+}
+label:hover { background: #edf3fa }
+input:checked + label { background: var(--blue); color: white; border-color: var(--blue) }
+input:focus-visible + label { outline: 3px solid #ba7918; outline-offset: 2px }
+.policy, .policy h3 { display: none }
+#show-P_U:checked ~ #P_U, #show-P_B:checked ~ #P_B, #show-P_A:checked ~ #P_A { display: block }
+
+table { width: 100%; border-spacing: 0; font-size: .9rem }
+p + table { margin-top: 14px }
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child { text-align: left }
+thead th { font-weight: 500; color: var(--muted); background: var(--paper); font-size: .84rem }
+thead th:first-child { border-radius: 7px 0 0 0 }
+thead th:last-child { border-radius: 0 7px 0 0 }
+#stages td:last-child { color: var(--blue); font-weight: bold }
+#stages tbody tr:last-child, .policy tbody tr:last-child { background: #f5f9fd; font-weight: bold }
+tbody tr:hover { background: #f7fafc }
+.policy th:nth-child(3) { text-align: left }
+.policy th:nth-last-child(-n+3)::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+}
+.normal, .policy th:nth-last-child(3)::before { background: var(--normal); fill: var(--normal) }
+.attack, .policy th:nth-last-child(2)::before { background: var(--attack); fill: var(--attack) }
+.unknown, .policy th:last-child::before { background: var(--unknown); fill: var(--unknown) }
+.plot { width: 48%; min-width: 74px }
+svg { display: block; width: 100%; height: 12px; border-radius: 2px }
+
+@media (max-width: 950px) {
+  .split { grid-template-columns: 1fr; gap: 20px }
+  .notes { padding-left: 16px }
+}
+@media (max-width: 620px) {
+  main { padding: 16px 12px 28px }
+  .mast { gap: 4px; font-size: .72rem }
+  .headline { gap: 10px; margin-top: 14px }
+  .status { font-size: .66rem; padding: 3px 6px }
+  header p, main > section { font-size: .89rem }
+  main > section { padding: 18px 14px; margin-bottom: 12px }
+  h2 { font-size: 1rem; margin-bottom: 14px; gap: 8px }
+  aside { padding: 14px }
+  label { padding: 10px 2px; width: 32%; margin-right: 2%; text-align: center; font-size: .8rem }
+  label:last-of-type { margin-right: 0 }
+  table { font-size: .81rem }
+  th, td { padding: 9px 4px }
+  thead th { white-space: normal; font-size: .77rem; line-height: 1.3 }
+  .policy table { display: block }
+  .policy thead, .policy tbody { display: block }
+  .policy tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .policy th, .policy td { padding: 6px 3px; border-bottom: none }
+  .policy thead th:nth-child(3) { display: none }
+  .plot { grid-area: 2 / 1 / 3 / -1; width: 100% }
+  .policy td.plot { padding: 0 3px 8px }
+  .plot svg { height: 6px }
+  .policy th:nth-last-child(-n+3)::before { width: 6px; height: 6px; margin-right: 3px }
+}
+@media (max-width: 380px) {
+  #high th, #high td { font-size: .74rem; padding: 8px 2px }
+  details table, details th { font-size: .74rem }
+  .headline { gap: 6px }
+  h1 { font-size: 1.28rem }
+}
+@media (forced-colors: active) {
+  input:checked + label { outline: 2px solid Highlight; text-decoration: underline }
+}
+
+@media print {
+  :root { background: white; font-size: 12px }
+  main { padding: 0 }
+  main > section { padding: 12px; border-radius: 0; break-inside: avoid }
+  .split { grid-template-columns: 1fr; gap: 12px }
+  main > section:nth-of-type(2) { break-inside: auto }
+  .policy, .policy h3 { display: block; break-inside: avoid }
+  .policy + .policy { margin-top: 16px }
+  .policy h3 { margin-bottom: 4px }
+  label, input, .plot, .policy th:nth-child(3) { display: none }
+  .note { margin-top: 6px }
+  th, td { padding: 4px 8px }
+  aside { break-inside: avoid }
+  details::details-content { display: block; content-visibility: visible }
+  details .split > * { break-inside: avoid }
+}

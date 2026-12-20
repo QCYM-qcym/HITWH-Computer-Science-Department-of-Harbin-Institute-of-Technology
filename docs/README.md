@@ -1,5 +1,9 @@
 # 文档导航
 
+## 2026-12-21　Data Gate 审计与复查
+
+[研究准入条件](research/2026-12-21-gate-readiness.md) · [作者版本和时间证据](research/2026-12-21-gate-source-review.md) · [生成离线审计页与核查程序](guides/data-gate-review.md) · [开发计划](superpowers/plans/2026-12-21-data-gate.md)。当前 S2 仍为 BLOCKED。
+
 ## 2026-11-13 AE结果包与冷源inspect已接受
 
 [保存与inspect指南](guides/release-ae-result-package.md)、[分项验证与失败保留](research/2026-11-13-release-ae-result-verification.json)。新增结果codec、三成员保存/独立加载和只读inspect；源码与396项手工用例已接受。它承接[AE内存入口](guides/release-autoencoder.md)的保存结果，不执行新模型，也不认证历史模型来源。

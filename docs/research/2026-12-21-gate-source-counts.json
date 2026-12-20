@@ -1,0 +1,250 @@
+{
+  "schema": "C17_IMPROVED_SOURCE_COUNTS_V1",
+  "checked_on": "2026-12-21",
+  "scope": "AUTHOR_STORED_OUTPUT_MARGINAL_COUNTS_AND_COMPATIBLE_HEADER_ONLY",
+  "audit_path": "docs/research/2026-10-23-c17-i1-payload-audit.json",
+  "audit_sha256_lf": "2ac2e88ecde8930d33e1f31b8253e723a13810b16cf40a24b9488ba58956357c",
+  "author_notebook": {
+    "repository": "GintsEngelen/CNS2022_Code",
+    "commit": "7f862bf6f9dcd5b327dfeaff0d68ff29256fb871",
+    "blob": "f20f71174c2a7712a9a7dc916bd62820d8910814",
+    "path": "Labelling/CICIDS2017_labelling_fixed_CICFlowMeter.ipynb",
+    "same_blob_also_observed_at": "f0ce502818e59e6cd062720ab2286c5ff6f2bdec",
+    "source": "stored stream outputs in weekday order, one preprocessing count and two marginal tables per day"
+  },
+  "files": [
+    {
+      "file_id": "input_1",
+      "day": "monday",
+      "rows": 371624,
+      "labels": {
+        "BENIGN": 371624
+      },
+      "attempted_categories": {
+        "-1": 371624
+      }
+    },
+    {
+      "file_id": "input_2",
+      "day": "tuesday",
+      "rows": 322078,
+      "labels": {
+        "BENIGN": 315106,
+        "FTP-Patator": 3972,
+        "SSH-Patator": 2961,
+        "SSH-Patator - Attempted": 27,
+        "FTP-Patator - Attempted": 12
+      },
+      "attempted_categories": {
+        "0": 10,
+        "2": 2,
+        "3": 27,
+        "-1": 322039
+      }
+    },
+    {
+      "file_id": "input_3",
+      "day": "wednesday",
+      "rows": 496641,
+      "labels": {
+        "BENIGN": 319120,
+        "DoS Hulk": 158468,
+        "DoS GoldenEye": 7567,
+        "DoS Slowloris": 3859,
+        "DoS Slowhttptest - Attempted": 3368,
+        "DoS Slowloris - Attempted": 1847,
+        "DoS Slowhttptest": 1740,
+        "DoS Hulk - Attempted": 581,
+        "DoS GoldenEye - Attempted": 80,
+        "Heartbleed": 11
+      },
+      "attempted_categories": {
+        "0": 2927,
+        "2": 3,
+        "4": 4,
+        "5": 138,
+        "6": 2804,
+        "-1": 490765
+      }
+    },
+    {
+      "file_id": "input_4",
+      "day": "thursday",
+      "rows": 362076,
+      "labels": {
+        "BENIGN": 288172,
+        "Infiltration - Portscan": 71767,
+        "Web Attack - Brute Force - Attempted": 1292,
+        "Web Attack - XSS - Attempted": 655,
+        "Web Attack - Brute Force": 73,
+        "Infiltration - Attempted": 45,
+        "Infiltration": 36,
+        "Web Attack - XSS": 18,
+        "Web Attack - SQL Injection": 13,
+        "Web Attack - SQL Injection - Attempted": 5
+      },
+      "attempted_categories": {
+        "0": 1908,
+        "2": 18,
+        "4": 71,
+        "-1": 360079
+      }
+    },
+    {
+      "file_id": "input_5",
+      "day": "friday",
+      "rows": 547557,
+      "labels": {
+        "BENIGN": 288544,
+        "Portscan": 159066,
+        "DDoS": 95144,
+        "Botnet - Attempted": 4067,
+        "Botnet": 736
+      },
+      "attempted_categories": {
+        "1": 4067,
+        "-1": 543490
+      }
+    }
+  ],
+  "previous_notebook": {
+    "commit": "ba9046be2044b22fe880d5769c1431d8bb883507",
+    "blob": "b75588ecdbee9e936f275b38f9a093bdf53ea73c",
+    "same_path_as_author_notebook": true,
+    "only_differences": {
+      "file_id": "input_3",
+      "day": "wednesday",
+      "labels": {
+        "DoS Slowloris": 3997,
+        "DoS Slowloris - Attempted": 1709
+      },
+      "attempted_categories": {
+        "5": null,
+        "-1": 490903
+      }
+    },
+    "null_meaning": "not listed in the previous stored frequency table"
+  },
+  "extractor": {
+    "repository": "GintsEngelen/CICFlowMeter",
+    "commit": "13a061520b862d605eea746c79ca4033b30d98fc",
+    "blob": "fd57c78b582574c32210a8dd2331439398f77ced",
+    "path": "src/main/java/cic/cs/unb/ca/jnetpcap/FlowFeature.java",
+    "header": [
+      "Flow ID",
+      "Src IP",
+      "Src Port",
+      "Dst IP",
+      "Dst Port",
+      "Protocol",
+      "Timestamp",
+      "Flow Duration",
+      "Total Fwd Packet",
+      "Total Bwd packets",
+      "Total Length of Fwd Packet",
+      "Total Length of Bwd Packet",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Mean",
+      "Fwd Packet Length Std",
+      "Bwd Packet Length Max",
+      "Bwd Packet Length Min",
+      "Bwd Packet Length Mean",
+      "Bwd Packet Length Std",
+      "Flow Bytes/s",
+      "Flow Packets/s",
+      "Flow IAT Mean",
+      "Flow IAT Std",
+      "Flow IAT Max",
+      "Flow IAT Min",
+      "Fwd IAT Total",
+      "Fwd IAT Mean",
+      "Fwd IAT Std",
+      "Fwd IAT Max",
+      "Fwd IAT Min",
+      "Bwd IAT Total",
+      "Bwd IAT Mean",
+      "Bwd IAT Std",
+      "Bwd IAT Max",
+      "Bwd IAT Min",
+      "Fwd PSH Flags",
+      "Bwd PSH Flags",
+      "Fwd URG Flags",
+      "Bwd URG Flags",
+      "Fwd RST Flags",
+      "Bwd RST Flags",
+      "Fwd Header Length",
+      "Bwd Header Length",
+      "Fwd Packets/s",
+      "Bwd Packets/s",
+      "Packet Length Min",
+      "Packet Length Max",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance",
+      "FIN Flag Count",
+      "SYN Flag Count",
+      "RST Flag Count",
+      "PSH Flag Count",
+      "ACK Flag Count",
+      "URG Flag Count",
+      "CWR Flag Count",
+      "ECE Flag Count",
+      "Down/Up Ratio",
+      "Average Packet Size",
+      "Fwd Segment Size Avg",
+      "Bwd Segment Size Avg",
+      "Fwd Bytes/Bulk Avg",
+      "Fwd Packet/Bulk Avg",
+      "Fwd Bulk Rate Avg",
+      "Bwd Bytes/Bulk Avg",
+      "Bwd Packet/Bulk Avg",
+      "Bwd Bulk Rate Avg",
+      "Subflow Fwd Packets",
+      "Subflow Fwd Bytes",
+      "Subflow Bwd Packets",
+      "Subflow Bwd Bytes",
+      "FWD Init Win Bytes",
+      "Bwd Init Win Bytes",
+      "Fwd Act Data Pkts",
+      "Fwd Seg Size Min",
+      "Active Mean",
+      "Active Std",
+      "Active Max",
+      "Active Min",
+      "Idle Mean",
+      "Idle Std",
+      "Idle Max",
+      "Idle Min",
+      "ICMP Code",
+      "ICMP Type",
+      "Total TCP Flow Time",
+      "Label"
+    ],
+    "added_by_notebook": {
+      "first": "id",
+      "last": "Attempted Category"
+    },
+    "same_header_also_observed_at": "c769306bb302d13066ebb6a3519b2a987f862c87"
+  },
+  "comparison": {
+    "day_count": 5,
+    "label_day_entries": 31,
+    "attempted_category_day_entries": 17,
+    "rows": 2099976,
+    "extractor_columns": 89,
+    "release_columns": 91,
+    "checked": "DAILY_MARGINAL_COUNTS_AND_ORDERED_HEADER_MATCH"
+  },
+  "limitations": {
+    "archive_to_generator_binding": "UNVERIFIED",
+    "row_level_equivalence": "NOT_CHECKED",
+    "original_capture_coverage": "UNKNOWN",
+    "observed_export_latency": "UNKNOWN",
+    "source_timestamp": "COMPATIBLE_WITH_UTC_MICROSECONDS",
+    "protocol_zero": "UNRESOLVED",
+    "effective_label_policy": "NOT_APPROVED",
+    "archive_downloaded_this_review": false,
+    "model_execution": "NOT_RUN"
+  }
+}

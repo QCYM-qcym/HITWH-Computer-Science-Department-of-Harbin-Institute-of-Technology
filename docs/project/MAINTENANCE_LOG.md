@@ -1,5 +1,14 @@
 # 仓库维护复核记录
 
+## 2026-12-21　S2 适配、来源和样本供应核查
+
+- 前批 `ae7b49b` 的 [核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366977102)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366974751)、[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366974735)均成功。更早 45 项失败仍保留。本次新增提交和远端检查在写入时待核。
+- 本月首轮核对范围、代码目录、来源、人工复现、未授权项和技术债。[路线图](ROADMAP.md)滚动至 1 月 3 日。[作者材料](../research/2026-12-21-gate-source-review.md)增加历史版本比对。[数据准入复核](../research/2026-12-21-gate-readiness.md)保留未解的使用范围、源时间、样本及政策限制，S2 验收状态不变。
+- W0 对照已审版本与核心适配器，W1 验证按日分母、窗口及七段保存重载，W2 核对原作者保存频数，W3 交付[独立离线页](../guides/data-gate-review.md)生成工具。首轮交叉审查发现表头哨兵不足、认证声明与上游状态核对不足、按日汇总遗漏和模板接收过宽。先复现，随后修正。
+- Python 3.14 新增测试 86 通过，另 24 子测试通过。连同原 tests/data_audit、release_disk、inputs、model_inputs、minutes、minute_cli 和 if_evaluation 共 967 通过，另 80 子测试通过，6 跳过。两项因主机不允许替换打开的数据库和目录，四项缺符号链接权限。两次结果包含重复用例，不能累加。
+- 离线页最终输出 22,873 字节，SHA-256 `02e84c7728263d10aba69d96f55dc825c16409a73c801522b39a739f011addcc`。Chrome 159 与 Playwright 1.62.1 首轮截图失败，使用关闭 GPU 的独立进程复查同一 HTML。320 至 1,440 间 10 种宽度、口径切换、键盘、折叠明细和打印模拟通过，额外请求和控制台错误均 0。
+- 保留原始文件与旧研究方案，未触及真实载荷、模型、权重和真实数值处理。工程尚缺保存输入 H15 模型支持、独立容量控制和按日评价等，后续按[计划](../superpowers/plans/2026-12-21-data-gate.md)复核。
+
 ## 2026-11-13 准确CI失败保留与测试隔离窄修复
 
 17文件经Desktop发布至6b1650ab275bce05b97d128743d0c94f0737b35b，官方分支和冻结blob已核。该SHA的合成CI实际45失败/6086通过/90跳过/1既有警告/56子测试，266.30秒，全部失败位于disk负例；文档13/750文件零问题、契约21/OpenAPI和前端375/类型/构建通过。旧失败日志保留，[修复记录](../research/2026-11-13-release-ae-result-ci-repair.json)单列来源与范围。

@@ -1,5 +1,7 @@
 # 工具
 
+- [Data Gate 复核](../docs/guides/data-gate-review.md)复用公开聚合证据。`python -m tools.data_audit.gate_supply` 查看历史和标签分母，`gate_profile` 核对现有核心适配器，`gate_view --output gate-review.html` 生成独立查看页。后两项沿用相同模块前缀。
+
 - `repository/update_progress.py --write`：从docs/project/status.json生成README标记内的进度，保留外部正文。
 - `repository/update_progress.py --check`：验证状态、验收分母、仓库证据、阶段图/表一致；`--staged`读取Git索引并要求本次提交更新进度区。
 

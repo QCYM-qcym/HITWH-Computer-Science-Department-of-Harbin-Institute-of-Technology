@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-13",
+  "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "AE结果包准确CI失败已定位并完成test-only修复；新发布与准确CI待核，研究仍S2/BLOCKED",
+  "theme": "Data Gate 复核完成作者输出对照、分母拆解和七段人工验证，研究仍在 S2，真实模型未运行",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "17文件已由Desktop发布至6b1650ab275bce05b97d128743d0c94f0737b35b；其准确合成CI失败，原记录保留。",
-    "该CI为45失败、6086通过、90跳过；文档13、契约21与前端375通过，不能据此写三项CI全绿。",
-    "三用例按CLI→contract→disk复现2通过/1失败、Q0；只隔离contract测试的临时导入，不改业务源码或45项负例断言。",
-    "修复后三用例3通过、Q0；同顺序396项通过，保存Q99为47次/164重复选值，新提交与准确远端CI仍待核。",
-    "旧396专项与分列人工验收保持；先完成修复同步再考虑AE安装/UI，研究S2/BLOCKED及真实正式实验NOT_RUN不变。"
+    "已核对前批测试隔离修复 ae7b49b 的三项 CI 全部成功，原 6b1650a 失败记录保留。",
+    "核查作者公开输出，五日行数、31 项标签频数和 17 项类别频数全部一致。精确生成绑定和采集覆盖仍未知。",
+    "新增固定聚合核查和离线审计页。在 P_B 的 429 个 H15 攻击分钟中，14 个同时受 H30 与 P_U 排除规则影响。",
+    "七段人工样例完成五源磁盘与内存对照、保存、重载和错配验证。更换测试标签不改变 H15/H30 数值输入。",
+    "本批未打开真实载荷或执行真实模型。D1–D6 继续待决，真实模型共同有效分钟为空，新提交的 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -19,22 +19,34 @@
   ],
   "next_tasks": [
     {
-      "id": "ENG-R11",
-      "text": "先完成AE结果包测试隔离修复的Desktop同步与精确新CI核对；再推进独立安装及只读页面，当前两者未实施或验收。",
-      "path": "docs/research/2026-11-13-release-ae-result-ci-repair.json"
+      "id": "C-I5",
+      "text": "结合三政策覆盖与校准限制确定有限试点端点、范围、七段边界及配置，区分窗口排除和标签排除。",
+      "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "C-I5",
-      "text": "依据真实分母决定最终Attempted口径和有限试点约束；先固定协议，随后分别处理主数据正式采用与生产契约迁移。",
-      "path": "docs/research/2026-10-24-c17-g13u-audit.md"
+      "id": "ENG-G2",
+      "text": "补齐固定预测下按日、分组和片段的人工核查，明确 H15 模型及容量控制与现有工程接口的差异。",
+      "path": "docs/guides/data-gate-review.md"
     },
     {
       "id": "C-I7",
-      "text": "仅在相应批准和Gate证据满足后安排真实IF最小工程链路；本阶段训练/评分/阈值校准和正式实验继续NOT_RUN。",
+      "text": "按具体批准与证据分项处理有界真实试点、最终采用及生产迁移，保持未执行阶段 NOT_RUN。",
       "path": "docs/project/DATA-GATE-2026-10-21.md"
     }
   ],
   "entrypoints": [
+    {
+      "label": "数据准入复核与三政策分母",
+      "path": "docs/research/2026-12-21-gate-readiness.md"
+    },
+    {
+      "label": "作者输出、时间及来源版本",
+      "path": "docs/research/2026-12-21-gate-source-review.md"
+    },
+    {
+      "label": "离线审计页与核查程序",
+      "path": "docs/guides/data-gate-review.md"
+    },
     {
       "label": "AE结果包准确CI失败与测试隔离修复",
       "path": "docs/research/2026-11-13-release-ae-result-ci-repair.json"
@@ -4272,5 +4284,24 @@
     "research_gate": "BLOCKED",
     "real_study": "NOT_RUN",
     "formal_comparison": "NOT_RUN"
+  },
+  "static_gate_review": {
+    "date": "2026-12-21",
+    "scope": "STATIC_METADATA_AND_SYNTHETIC_BRIDGE",
+    "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+    "source_daily_marginals": "MATCHED",
+    "row_level_equivalence": "NOT_CHECKED",
+    "generator_binding": "UNVERIFIED",
+    "coverage": "UNKNOWN_NOT_CERTIFIED",
+    "synthetic_seven_segment_bridge": "PASSED",
+    "new_payload_bytes": 0,
+    "real_csv_access": false,
+    "candidate_label_policy": "NOT_APPROVED",
+    "model_common_valid_minutes": null,
+    "real_model_training": "NOT_RUN",
+    "real_scoring": "NOT_RUN",
+    "real_score_calibration": "NOT_RUN",
+    "formal_comparison": "NOT_RUN",
+    "data_gate": "BLOCKED"
   }
 }
