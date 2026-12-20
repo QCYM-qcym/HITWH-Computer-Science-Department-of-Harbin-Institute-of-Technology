@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　人工压力证据、候选预算和 AE 接收条件
+
+- 前批 [faee3cf](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/faee3cf1443e9ce8fe45355f57f7be3fa8f330fe) 已在开发分支确认，[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196398)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196486)和[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196421)均成功。集成日志记录 Python 6,392 通过、90 跳过、1 警告及 80 个子测试通过，前端 375 通过。本批新提交待核对。
+- W2 复查历史三档压力记录与 7 项工程来源。W0 为单次当前 IF 计算候选预算与停止原因，复用现有包上限。W1 在人工输入中发现 H15 单独转 float32 时可溢出，增加接收检查。W3 把六项条件、不同分母和待议项加到原离线页。证据和限制见[执行预算说明](../research/2026-12-21-pilot-budget.md)。
+- 先复现缺模块、旧摘要与替换内容混用、重算假摘要仍被信任、只查当前和 H30 漏掉 H15 等问题，随后修复。Python 3.14 选定回归 1,787 通过、99 个子测试通过、6 跳过，包含上一批范围和发布 AE 与结果契约。2 项因系统不允许替换已打开的数据库或目录，4 项缺符号链接权限。与既有专项结果有重叠。
+- 浏览器对 26,706 字节的新页核对 16 个视口、键盘、折叠和打印模拟，9 张表可见，零外部请求、溢出或控制台报错。SHA-256 `7a189cf054b187b0294f11e55db27117b59bd1d81cabef308827c8bed3cab66f`。IF 原有两份人工演示逐字节不变。未读取真实载荷，未执行真实模型或新规模压测。
+
 ## 2026-12-21　五源单次读取与重载一致性
 
 - [3dbbd52](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/3dbbd527fc6c5e437dcf592401e452dddc46299e) 的[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871486)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871420)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50662871434)均成功。集成日志显示 Python 6,290 项通过、90 跳过、1 警告、另 80 个子测试通过，前端 375 项通过。本次新提交待远端核查。

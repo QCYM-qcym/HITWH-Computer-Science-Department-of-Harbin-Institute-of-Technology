@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已核对五源单遍读取回执和七段保存结果的人工样例，真实运行仍待决定",
+  "theme": "S2 已复核历史人工资源、单次试点预算建议和 AE 输入，六项研究决定仍待确认",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 3dbbd52 的三项 CI 全通过，合成集成 Python 6,290 项、前端 375 项通过。",
-    "增加五文件回执、七个区段与三政策重算，沿用已有聚合和编解码器，不重扫原始文件。",
-    "人工例 282 条记录核实规范分钟身份、保存参数复算与资格分母。外层正确拒绝人工来源。",
-    "真实任务未启动，研究仍为 S2 / BLOCKED。新提交待远端核验。"
+    "前批 faee3cf 三项 CI 成功。已核读入回执和七段重载的工程边界。",
+    "复核三档历史人工压测与 7 项工程来源。单次当前 IF 预算只作为建议，未执行。",
+    "人工反例补充 H15 单独溢出检查。准入页并列显示源资格、P_U 可判定分母和未运行的模型状态。",
+    "Data Gate 仍为 BLOCKED，真实任务及正式实验未执行。新提交的 CI 待核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G4",
-      "text": "以人工样例明确 D5 可测的资源界限、失败及停止条件，梳理 H15、容量控制和跨方法共同分钟。",
-      "path": "docs/research/2026-12-21-gate-binding.md"
+      "id": "ENG-G5",
+      "text": "用小规模人工子任务验证 PID、超时回收、残留拒用和资源观察，保留 H15 与容量对照的版本边界。",
+      "path": "docs/research/2026-12-21-pilot-budget.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "试点预算、人工压测与 AE 接收检查",
+      "path": "docs/research/2026-12-21-pilot-budget.md"
+    },
     {
       "label": "五源回执与重载检查",
       "path": "docs/research/2026-12-21-gate-binding.md"
@@ -4332,6 +4336,16 @@
     "model_common_valid_minutes": null,
     "verified_on_real_stream": "NOT_RUN",
     "execution_permitted": false,
+    "gate": "BLOCKED"
+  },
+  "pilot_resource_proposal": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "real_execution_budget": null,
+    "real_resource_observations": null,
+    "execution_permitted": false,
+    "review_sha256": "7495a089c29a7f5aa9642cbbab0407984a152e69436e881cc04df5bd377ccda2",
+    "max_payload_output_bytes": 43732992,
+    "scope": "SINGLE_CURRENT13_IF_TRIAL_PROPOSAL",
     "gate": "BLOCKED"
   }
 }

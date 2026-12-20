@@ -1,4 +1,4 @@
-"""Make one standalone HTML file from the pinned G13U aggregate, offline.
+"""Make a standalone HTML file from the pinned G13U aggregate and pilot design.
 
 Usage: python -m tools.data_audit.gate_view --output NEW.html
 Use a new filename in an existing, trusted local directory. No dataset,
@@ -10,15 +10,19 @@ import base64
 from datetime import date
 from hashlib import sha256
 from html import escape
+import json
 import os
 from pathlib import Path
 import stat
 import sys
 
-if __package__:
-    from .gate_supply import load_supply
-else:
-    from gate_supply import load_supply
+_ROOT = Path(__file__).resolve().parents[2]
+_DESIGN_FILE = _ROOT / 'docs/research/2026-12-21-pilot-design.json'
+if __name__ == '__main__' and not __package__:
+    # Keep the legacy script entry point as well as the documented -m command.
+    sys.path.insert(0, str(_ROOT))
+
+from tools.data_audit.gate_supply import load_supply
 
 
 _STAGES = {'train': '训练', 'validation': '验证', 'calibration': '校准', 'test': '测试'}
@@ -28,6 +32,47 @@ _POLICIES = {
     'P_A': ('攻击', 'Attempted 记录按攻击计。这里的攻击包括相关尝试，不能推断攻击成功。'),
 }
 _KEYS = ('normal', 'attack', 'unknown')
+
+# Keep the shared stylesheet byte-stable for the saved IF report.
+_GATE_STYLE = """
+.population {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 12px;
+}
+.population > div { display: block; padding: 0; border: 0 }
+.population dt { font-size: .86rem; color: var(--muted) }
+.population dd { color: var(--blue); font-size: 1.7rem; line-height: 1.45 }
+.population .pending { color: #912f28; font-size: 1.18rem; line-height: 2.1 }
+#decisions { table-layout: fixed }
+#decisions th, #decisions td { text-align: left; white-space: normal; vertical-align: top }
+#decisions th:first-child { width: 9rem }
+#decisions thead th:nth-child(2) { width: 6rem }
+#decisions td:first-of-type { font-weight: bold; color: var(--blue) }
+#decisions tr:nth-last-child(-n+2) td:first-of-type { color: #912f28 }
+@media (max-width: 780px) {
+  .population { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+  .population dt { font-size: .8rem }
+  .population dd { font-size: 1.35rem }
+  .population .pending { font-size: 1rem; line-height: 1.9 }
+  #decisions th:first-child { width: 5.5rem }
+  #decisions thead th:nth-child(2) { width: 4rem }
+}
+@media (max-width: 480px) {
+  #decisions th:first-child { width: 3.95rem }
+  #decisions thead th:nth-child(2) { width: 3.1rem }
+  #decisions td, #decisions th { padding: 9px 3px }
+  #decisions td:last-child { overflow-wrap: anywhere }
+}
+@media print {
+  main > section:nth-of-type(2) { break-inside: avoid }
+  main > section:nth-of-type(3) { break-inside: auto }
+  .population { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  #decisions th:first-child { width: 9rem }
+  #decisions thead th:nth-child(2) { width: 6rem }
+}
+"""
 
 
 def _cells(items, tag='td'):
@@ -150,12 +195,72 @@ def _stylesheet():
     return text
 
 
+def _review(report):
+    # The IF page imports the presentation helpers, never this core dependency.
+    from tools.data_audit import gate_design, gate_profile
+    from tools.data_audit.c17_improved import _local_file
+
+    design = gate_design.review()
+    # Match the exact published CLI output, including the review-only fields.
+    # Only line endings may differ across checkouts.
+    path = _local_file(_DESIGN_FILE)
+    with path.open('rb') as stream:
+        published = stream.read(65537)
+    expected = (json.dumps(design, sort_keys=True, indent=2, allow_nan=False) + '\n').encode()
+    if (len(published) > 65536 or published.replace(b'\r\n', b'\n') != expected
+            or report['scope'] != 'RELEASED_RECORD_HISTORY_SUPPLY_ONLY'
+            or report['hash_basis'] != 'PUBLISHED_AUDIT_JSON_LF'
+            or report['source_sha256'] != gate_profile.PINS['2026-10-24-c17-g13u-audit.json']):
+        raise ValueError('UNSUPPORTED_GATE_REPORT')
+
+    # Compare the common history supply before applying any label exclusions.
+    # Daily and stage totals refer to the same test population.
+    fields = (('calendar_minutes', 'calendar'), ('input_valid', 'input_valid'),
+              ('h15', 'h15'), ('h30', 'common'))
+    groups = {role: [s for s in design['segments'] if s['role'] == role] for role in _STAGES}
+    for key in _POLICIES:
+        policy = report['policies'][key]
+        for role, group in groups.items():
+            stage = policy['stages'][role]
+            for source, field in fields:
+                if type(stage[field]) is not int or stage[field] != sum(s[source] for s in group):
+                    raise ValueError('INCONSISTENT_GATE_SUPPLY')
+        for segment, day in zip(groups['test'], policy['days'], strict=True):
+            if (day['day'] != segment['start'][:10]
+                    or any(type(day[f]) is not int or day[f] != segment[s] for s, f in fields)):
+                raise ValueError('INCONSISTENT_GATE_SUPPLY')
+        # Each test minute contributes to exactly one of three label counts.
+        test = policy['stages']['test']
+        for row in (*policy['days'], test):
+            if (any(type(row[k]) is not int or row[k] < 0 for k in _KEYS)
+                    or sum(row[k] for k in _KEYS) != row['common']):
+                raise ValueError('INCONSISTENT_GATE_SUPPLY')
+        if any(test[k] != sum(day[k] for day in policy['days']) for k in _KEYS):
+            raise ValueError('INCONSISTENT_GATE_SUPPLY')
+    return design
+
+
+def _decisions(design):
+    statuses = {'PROPOSED': '待确定', 'NOT_APPROVED': '未批准'}
+    rows = (
+        ('D1', '标签口径', '建议以 P_U 为主，同时报告 P_B、P_A 和逐日分母。须在查看预测前确定。'),
+        ('D2', '试点范围', '限于已发布的五天记录。完成记录数高的分钟较少，难以判断持续高负载或跨网络效果。'),
+        ('D3', '输入与切分', '核对五份来源、七段边界和 13 / 26 维输入，沿用源文件时间和分段预热规则。'),
+        ('D4', '模型配置', '参数尚未冻结。模型接口暂不支持 H15 自编码器和 492 参数容量对照。'),
+        ('D5', '真实执行', '先核对来源和执行预算，再明确读取、拟合、评分和校准范围。拟先验证孤立森林。'),
+        ('D6', '采用与迁移', '主数据采用与生产契约迁移需分别决定。保留原报告和 UGR16 的审计记录。'),
+    )
+    return _table('decisions', '试点准入的六项待决事项', ('事项', '状态', '还需确认什么'),
+                  [(f'{key} {label}', [statuses[design['decisions'][key]], note]) for key, label, note in rows])
+
+
 def render() -> str:
-    """Use the same fixed-input validation and counts as the supply CLI."""
+    """Review the fixed proposal and history supply without dataset or model I/O."""
     report = load_supply()
     if (report['schema'] != 'G13U_AGGREGATE_SUPPLY_V1' or report['gate'] != 'BLOCKED'
             or report['formal_experiments'] != 'NOT_RUN' or report['model_common_valid_minutes'] is not None):
         raise ValueError('UNSUPPORTED_GATE_REPORT')
+    design = _review(report)
     policies = report['policies']
     unknown = policies['P_U']
     high = unknown['high']
@@ -166,7 +271,7 @@ def render() -> str:
     path, selection = _exclusion_tables(policies, report['exclusions'])
     cal = report['calibration']
     panels = ''.join(_policy_panel(k, policies[k]) for k in _POLICIES)
-    style = _stylesheet()
+    style = _stylesheet() + _GATE_STYLE
     digest = base64.b64encode(sha256(style.encode()).digest()).decode('ascii')
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -174,19 +279,32 @@ def render() -> str:
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{digest}'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data Gate · G13U 分钟供应审计</title>
+<title>Data Gate · G13U 试点准入与分钟供应</title>
 <style>{style}</style>
 </head>
 <body>
 <main>
   <header>
     <div class="mast"><b>DATA GATE　/　S2</b><span>CICIDS2017 improved　·　G13U</span></div>
-    <div class="headline"><h1>哪些分钟能用于评价？</h1><strong class="status">BLOCKED</strong></div>
-    <p>测试段有 <b>{test['common']:,}</b> 分钟同时满足两种历史要求。标签口径与主数据尚未选定，真实模型未运行，误报率与漏报率不可计算。</p>
+    <div class="headline"><h1>真实试点还缺什么？</h1><strong class="status">BLOCKED</strong></div>
+    <p>标签口径与主数据尚未选定，真实执行尚未批准。现有审计只能核对输入和标签供应，误报率与漏报率不可计算。</p>
+    <dl class="population">
+      <div><dt>四段历史共同有效</dt><dd>{sum(s['h30'] for s in design['segments']):,}</dd></div>
+      <div><dt>测试段历史共同有效</dt><dd>{test['common']:,}</dd></div>
+      <div><dt>P_U 标签可判定</dt><dd>{test['normal'] + test['attack']:,}</dd></div>
+      <div><dt>模型共同有效</dt><dd class="pending">尚未运行</dd></div>
+    </dl>
+    <p>以上按分钟计。测试段按 P_U 划分，有 <b>{test['normal']:,} 分钟正常候选</b>、<b>{test['attack']:,} 分钟攻击</b>和 {test['unknown']:,} 分钟未知。模型共同有效分钟还需核对各方法的实际评分覆盖。</p>
   </header>
 
+  <section>
+    <h2><span>01</span>试点准入清单</h2>
+    {_decisions(design)}
+    <p class="note">本页核对已登记的证据和试点草案。来源与模型执行未认证，页面不授予执行权限。</p>
+  </section>
+
   <section class="supply">
-    <h2><span>01</span>四个阶段各有多少可用分钟？</h2>
+    <h2><span>02</span>四个阶段各有多少可用分钟？</h2>
     <div class="split">
       {_stage_table(stages)}
       <div class="notes">
@@ -198,7 +316,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>02</span>如何处理 Attempted 记录？</h2>
+    <h2><span>03</span>如何处理 Attempted 记录？</h2>
     <div class="split">
       <fieldset>
         <legend>切换审计口径，仅改变显示</legend>
@@ -234,7 +352,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>03</span>能据此判断持续高负载吗？</h2>
+    <h2><span>04</span>能据此判断持续高负载吗？</h2>
     <div class="split">
       <div>
         <p>训练段正常候选的每分钟完成记录数，第 90 百分位为 <b>{high['threshold']:,.1f}</b> 条。测试段正常候选须严格超过这个数才进入高组。</p>
@@ -262,6 +380,8 @@ def render() -> str:
     时间按源文件解释，开始时刻加持续时间仅近似完成时刻，实际导出延迟、采集完整性及精确生成版本仍待核实。</p>
     <p>复算日期 2026-10-28　·　证据 2026-10-24-c17-g13u-audit.json<br>
     聚合 JSON 的 SHA-256（LF） <code>{escape(report['source_sha256'])}</code></p>
+    <p>试点草案 {escape(design['status'])}　·　2026-12-21-pilot-design.json<br>
+    草案内容的 SHA-256（不含摘要字段） <code>{escape(design['design_sha256'])}</code></p>
   </footer>
 </main>
 </body>
@@ -312,7 +432,8 @@ def main(argv=None):
         page = render().encode('utf-8')
         with dest.open('xb') as output:
             output.write(page)
-    except (ValueError, OSError, KeyError, TypeError, IndexError):
+    except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError, ImportError,
+            RuntimeError, ArithmeticError):
         print('GATE_VIEW_UNAVAILABLE', file=sys.stderr)
         return 2
     print('GATE_VIEW_CREATED')

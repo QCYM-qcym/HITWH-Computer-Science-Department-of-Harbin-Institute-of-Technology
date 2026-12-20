@@ -16,6 +16,8 @@ from traffic_anomaly.release_inputs import verify_release_input_derivation
 
 from .if_breakdown_view import render
 
+HTML_BYTE_LIMIT = 4 * BREAKDOWN_BYTE_LIMIT
+
 
 def _run(args):
     if args in (['-h'], ['--help']):
@@ -35,7 +37,7 @@ def _run(args):
         limit = BREAKDOWN_BYTE_LIMIT
     else:
         payload = render(package, pair).encode('utf-8')
-        limit = 4 * BREAKDOWN_BYTE_LIMIT
+        limit = HTML_BYTE_LIMIT
     base._need(type(payload) is bytes and bool(payload), 'INVALID_RESULT')
     base._need(len(payload) <= limit, 'RESOURCE_LIMIT')
     return payload

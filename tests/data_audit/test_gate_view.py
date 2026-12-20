@@ -1,5 +1,6 @@
-"""Review the frozen supply-only HTML; never open traffic files or a model."""
+"""Review the offline supply and decision page without opening traffic files or a model."""
 from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
 from hashlib import sha256
 from html.parser import HTMLParser
 from io import StringIO
@@ -95,6 +96,100 @@ class SupplyPageTests(TestCase):
         ])
         self.assertIn('第 146 和 147 位', self.html)
         self.assertIn('最多 5 个', self.html)
+
+    def test_decisions_are_explicit_and_source_counts_do_not_become_model_results(self):
+        rows = self.page.tables['decisions'][1:]
+        self.assertEqual([r[0].split()[0] for r in rows], [f'D{i}' for i in range(1, 7)])
+        self.assertEqual([r[1] for r in rows], ['待确定'] * 4 + ['未批准'] * 2)
+        self.assertLess(self.html.index('id="decisions"'), self.html.index('id="stages"'))
+        for term in ('P_U', 'P_B', 'P_A', 'H15', '容量对照', '执行预算', '生产契约'):
+            self.assertIn(term, str(rows))
+        for phrase in ('四段历史共同有效', '测试段历史共同有效', 'P_U 标签可判定', '模型共同有效',
+                       '2,217', '1,831', '1,394', '尚未运行', '1,128 分钟正常候选', '266 分钟攻击',
+                       '437 分钟未知', '未认证', 'PROPOSED_NOT_FROZEN', '2026-12-21-pilot-design.json',
+                       'ad6f8431e61935a888783ac4eb527484ce5ec31774f96d742b96e2fb6e954799'):
+            self.assertIn(phrase, self.html)
+        self.assertNotIn('model_configuration', self.html)
+        self.assertNotIn('0.00%', self.html)
+
+    def test_design_review_does_not_prepare_data_or_build_a_detector(self):
+        from tools.data_audit import gate_design as design
+        with (patch.object(design.prep, 'prepare_release_inputs', side_effect=AssertionError),
+              patch.object(design.ae, '_build_network', side_effect=AssertionError),
+              patch.object(design.forest, 'fit_release_iforest', side_effect=AssertionError)):
+            self.assertEqual(gate_view.render(), self.html)
+
+    def test_changed_design_must_stop_generation_without_disclosing_input(self):
+        from tools.data_audit import gate_design as design
+        original = design.review()
+        for path, value in (
+            (('decisions', 'D1'), 'ADOPTED'), (('decisions', 'D6'), 'private-example'),
+            (('status',), 'FROZEN'), (('execution_permitted',), 0), (('gate',), 'PASS'),
+            (('operations', 'scoring'), 'RUN'), (('profile_sha256',), 'a' * 64),
+            (('model_common_valid_minutes',), 1831), (('design_sha256',), 'private-example'),
+            (('unsupported_release_views',), []), (('segments', 6, 'h30'), 0),
+        ):
+            with self.subTest(path=path):
+                changed = deepcopy(original)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with patch.object(design, 'review', return_value=changed):
+                    with self.assertRaises(ValueError):
+                        gate_view.render()
+
+    def test_stale_public_proposal_and_missing_dependency_leave_no_file(self):
+        with TemporaryDirectory() as temp:
+            doc, dest = Path(temp) / 'private-example.json', Path(temp) / 'gate.html'
+            for invalid in (b'{}', b'private-example' * 10000):
+                doc.write_bytes(invalid)
+                with patch.object(gate_view, '_DESIGN_FILE', doc):
+                    self.check_error(['--output', str(dest)])
+                self.assertFalse(dest.exists())
+            result = subprocess.run(
+                [sys.executable, '-E', '-S', '-B', '-m', 'tools.data_audit.gate_view', '--output', str(dest)],
+                capture_output=True, cwd=ROOT)
+            self.assertEqual((result.returncode, result.stderr.strip()), (2, b'GATE_VIEW_UNAVAILABLE'))
+            self.assertFalse(dest.exists())
+
+    def test_changed_supply_must_not_be_combined_with_the_reviewed_design(self):
+        source = gate_view.load_supply()
+        for path, value in (
+            (('source_sha256',), 'd' * 64), (('scope',), 'OTHER'),
+            (('policies', 'P_U', 'stages', 'test', 'common'), 1830),
+            (('policies', 'P_U', 'stages', 'test', 'normal'), 1129),
+            (('policies', 'P_A', 'stages', 'test', 'unknown'), False),
+            (('policies', 'P_B', 'days', 0, 'attack'), 118),
+            (('policies', 'P_B', 'days', 0, 'common'), 454.0),
+            (('policies', 'P_A', 'days', 1, 'day'), '2017-07-04'),
+        ):
+            with self.subTest(path=path):
+                changed = deepcopy(source)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with patch.object(gate_view, 'load_supply', return_value=changed):
+                    with self.assertRaises(ValueError):
+                        gate_view.render()
+
+    def test_shared_components_import_without_the_core_dependency(self):
+        result = subprocess.run(
+            [sys.executable, '-E', '-S', '-B', '-c',
+             'from tools.data_audit.gate_view import _stylesheet, _controls, _table; '
+             'import sys; assert "tools.data_audit.gate_design" not in sys.modules'],
+            capture_output=True, cwd=ROOT)
+        self.assertEqual((result.returncode, result.stderr), (0, b''))
+
+    def test_direct_script_uses_the_same_design_from_a_different_directory(self):
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            result = subprocess.run(
+                [sys.executable, '-B', str(ROOT / 'tools/data_audit/gate_view.py'), '--output', 'gate.html'],
+                capture_output=True, cwd=directory)
+            self.assertEqual((result.returncode, result.stderr), (0, b''))
+            self.assertEqual(dest.read_bytes(), self.html.encode())
 
     def test_three_views_only_one_selected_and_labeled(self):
         controls = self.page.inputs
