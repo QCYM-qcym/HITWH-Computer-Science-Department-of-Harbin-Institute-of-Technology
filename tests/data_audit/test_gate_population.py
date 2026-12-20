@@ -13,6 +13,10 @@ from traffic_anomaly.release_minute_contract import encode_release_minute_packag
 
 @pytest.fixture(scope='module')
 def fixture():
+    return _artificial_population()
+
+
+def _artificial_population(*, extra_attempted=None):
     # Five artificial sources. A second, independent counter ledger supplies
     # the historical G13U functions without ever opening a ZIP, CSV or database.
     parts, ledger, sources = [], {}, [[] for _ in range(5)]
@@ -35,7 +39,7 @@ def fixture():
                 channel = 'unresolved' if k in (32, 34) else 'tcp'
                 values['Protocol'] = '0' if channel == 'unresolved' else '6'
                 labels = ('normal',) * 3
-                if (j, k, n) in ((3, 32, 0), (5, 34, 0)):
+                if (j, k, n) in ((3, 32, 0), (5, 34, 0), extra_attempted):
                     values.update({'Label': 'Botnet - Attempted', 'Attempted Category': '0'})
                     labels = ('unknown', 'normal', 'attack')
                     slot['attempted'] += 1
@@ -153,3 +157,37 @@ def test_rewriting_profile_to_match_invented_minutes_keeps_the_checked_digest_in
     with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
         population.verify_population(minutes, segments)
 
+
+@pytest.mark.parametrize('segment,minute', [(0, 0), (2, 0), (6, 29)], ids=['train', 'calibration', 'test'])
+def test_pre_warmup_label_changes_only_the_appropriate_supply(fixture, segment, minute):
+    original, segments, _ = fixture
+    changed, parts, reference = _artificial_population(extra_attempted=(segment, minute, 0))
+    assert parts == segments and original.source_sha256 != changed.source_sha256
+    assert original.values == changed.values and original.source_valid == changed.source_valid
+    before = population._measure(original, segments)
+    after = population._measure(changed, segments)
+    population._compare(after, reference)
+    # P_B still counts this source label as normal, so the entire projection
+    # must survive. Neither the new P_U unknown nor the P_A attack is a
+    # common endpoint. Its role in the past 30 minutes depends on the stage.
+    assert before['policies']['P_B'] == after['policies']['P_B']
+    for policy, label in (('P_U', 'unknown'), ('P_A', 'attack')):
+        old, new = before['policies'][policy], after['policies'][policy]
+        for j, (a, b) in enumerate(zip(old['segments'], new['segments'], strict=True)):
+            if j != segment:
+                assert a == b
+        row = new['segments'][segment]
+        assert row[label] == 1 and row['common_label_counts'] == dict(normal=10, attack=0, unknown=0)
+        assert row['history']['15']['normal_eligible'] == (14 if segment == 6 else 24)
+        assert row['common_normal'] == (0 if segment == 6 else 9)
+        assert row['eligible_normal_supply'] == (10 if segment == 6 else 9)
+        if segment == 0:
+            # Dropping only training endpoint 30 leaves eight 1s and one
+            # 11. Q90 is exactly 3, so all formerly high counts now tie.
+            high = new['high_completion']
+            assert high['training_eligible'] == 9 and high['threshold'] == 3.
+            assert high['test_high_normal'] == 0 and high['test_ordinary_normal'] == high['test_normal']
+        else:
+            assert new['high_completion'] == old['high_completion']
+    if segment == 6:
+        assert population._summarize_measured(before) == population._summarize_measured(after)

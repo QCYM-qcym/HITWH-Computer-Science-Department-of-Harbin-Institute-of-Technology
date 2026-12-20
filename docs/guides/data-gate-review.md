@@ -1,5 +1,15 @@
 # 离线复查 Data Gate
 
+## 核对人工时间轴、两个窗口与容量组
+
+在装有核心测试依赖和 CPU PyTorch 的仓库物理根目录执行。若工作树有联接点，使用其实际根目录，保留源文件加载器的保护。以下测试仅用登记的人工源和内存构造样本，输出写入隔离测试目录。
+
+```bash
+python -m pytest -q tests/data_audit/test_candidate_release_alignment.py tests/data_audit/test_fixed_reconstruction.py tests/data_audit/test_channel_oracle.py tests/data_audit/test_gate_contrasts.py tests/data_audit/test_gate_population.py
+```
+
+先核对[逐值结果和手算例](../research/2026-12-21-candidate-alignment.md)。144 分钟周期样本上两种窗口恰好一致，须结合 185 分钟非周期样本和单点扰动检查。仅在测试进程内做固定权重前向运算，未训练、未增加发布结果包。
+
 ## 核对微秒边界和高组门槛
 
 [精度差异及历史版本](../research/2026-12-21-audit-precision.md)列出输入、预期和摘要。下面只运行人工回归。先看 999,999 微秒与 1,000,000 微秒能否正确落在分段点两边，再核对训练门槛为 2 时，恰好等于 2 的测试分钟是否留在普通组。

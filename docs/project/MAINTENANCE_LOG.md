@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　同一人工时间轴的窗口与容量核对
+
+- [上一批 a40a5ed](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/a40a5ede86ad1f7a108286e6f04e24cc50f5b701) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322704)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322751)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322732)。远端 Python 6,687 项通过、91 项跳过、1 项警告及 172 个子测试通过，前端 375 项通过。
+- W0 复现并修复人工时长 P95 在 144 个分钟上各差一个浮点间隔的问题，保留修复前后快照。W1 核对单点影响和预热标签，W2 复核四组固定 CPU 网络和输入身份，W3 用独立手算向量验证窗口与阈值。[输入、失败记录、复用来源及结果](../research/2026-12-21-candidate-alignment.md)可独立复查。
+- 本地重点回归 1,417 项通过、172 个子测试通过，5 项因系统链接权限或 POSIX 条件跳过。另以标准库核对 524 桶共 1,572 个数值。未加载真实数据、训练模型或扩充发布 v1 契约。本批 CI 待远端复核。
+
 ## 2026-12-21　按微秒核对分段、特征和高组
 
 - [上一批 e7418cf](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/e7418cf3a86f4fb096a9bbcf86aacb0b0d4d4c05) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279615)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279717)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279620)。远端 Python 6,664 项通过、91 项跳过、1 项警告及 99 个子测试通过，前端 375 项通过。

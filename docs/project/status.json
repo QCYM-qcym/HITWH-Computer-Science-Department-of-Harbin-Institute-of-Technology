@@ -2,12 +2,12 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已修复人工核查发现的微秒分段和高组边界错误，真实数据准入仍阻塞",
+  "theme": "S2 已对齐两条人工分钟路径并核对两种历史和容量，真实数据准入仍阻塞",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 e7418cf 三项远端检查通过，三份人工预测已逐分钟核对。",
-    "修复时长舍入、ISO 时间精度丢失及 Q90 取等错误，保留三份审计工具修复前后的摘要。",
-    "七段配置可解析，独立人工样本的 13 维特征对齐。旧真实结果按原版本保留，未重跑真实载荷。",
+    "前批 a40a5ed 三项远端检查通过，微秒边界和高组取等已修复。",
+    "修复人工时长 P95 舍入差异，同一批 144 分钟的 1,872 个原始值逐项对齐，保留两版产物身份。",
+    "四组固定网络仅核验人工算术，另用非周期样本检出窗口互换。发布 v1 仍缺 H15 与容量组。",
     "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
   ],
   "blockers": [
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G7",
-      "text": "用现有人工夹具核对 H15 与近容量组的通道贡献、共同资格和独立阈值，保持旧版身份隔离。",
-      "path": "docs/research/2026-12-21-fixed-roster.md"
+      "id": "ENG-G8",
+      "text": "核实预热期出现非正常标签时验证供应及回执的分母，分别列出当前与整窗正常计数。",
+      "path": "docs/research/2026-12-21-candidate-alignment.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "两种历史与容量对照的人工输入、阈值及手算",
+      "path": "docs/research/2026-12-21-candidate-alignment.md"
+    },
     {
       "label": "微秒分界、Q90 与旧版工具身份",
       "path": "docs/research/2026-12-21-audit-precision.md"
@@ -4402,6 +4406,35 @@
     "source_reaudit": "NOT_RUN",
     "source_generation_binding": "UNVERIFIED",
     "historical_results": "PRESERVED_AT_ORIGINAL_REVISION",
+    "gate": "BLOCKED"
+  },
+  "candidate_alignment_review": {
+    "scope": "SYNTHETIC_FIXED_ARITHMETIC_ONLY",
+    "aligned_feature_values": 1872,
+    "artificial_calendar": 144,
+    "window_valid_minutes": {
+      "15": 84,
+      "30": 24
+    },
+    "common_input_minutes": 24,
+    "fixed_parameter_counts": [
+      288,
+      492,
+      509,
+      509
+    ],
+    "separate_hand_case": {
+      "calendar": 185,
+      "common": 33,
+      "scored_test": 16
+    },
+    "release_v1_unsupported": [
+      "ae_h15",
+      "ae_capacity"
+    ],
+    "model_common_valid_minutes": null,
+    "real_experiment": "NOT_RUN",
+    "execution_permitted": false,
     "gate": "BLOCKED"
   }
 }

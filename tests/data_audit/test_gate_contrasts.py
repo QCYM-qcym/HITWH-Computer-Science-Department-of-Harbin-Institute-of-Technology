@@ -4,18 +4,20 @@ import json
 
 import pytest
 
+from tests.core import release_input_reference
 from tests.core.release_input_cases import documents, make_config, make_upstream, reseal
 from tools.data_audit import gate_contrasts as contrasts, gate_design
 from traffic_anomaly import release_autoencoder as ae, release_inputs as inputs
 from traffic_anomaly import release_model_inputs as pairing
 
 
-def _case(**options):
+def _case(*, test_lengths=(40, 40, 40), attack_packets=151., **options):
     # The ramp keeps the two window medians distinguishable after warm-up.
     ramp = {i: (1., float(i + 1), 1., 10., 10., 1., 0., 0., 0., 1., 1., 1., 0.) for i in range(240)}
-    raw = make_upstream(lengths=(40, 40, 40, 40, 40, 40), continuous=True,
+    ramp[150] = (1., attack_packets, *ramp[150][2:])
+    raw = make_upstream(lengths=(40, 40, 40, *test_lengths), continuous=True,
         value_overrides=ramp,
-        roles=('train', 'validation', 'calibration', 'test', 'test', 'test'),
+        roles=('train', 'validation', 'calibration') + ('test',) * len(test_lengths),
         label_overrides={150: ('attack',) * 3, 151: ('unknown', 'normal', 'attack')}, **options)
     return raw, inputs.prepare_release_inputs(raw, make_config())
 
@@ -184,3 +186,40 @@ def test_sealed_pair_helpers_cannot_exchange_joined_window_views(case, monkeypat
     monkeypatch.setattr(pairing, 'pair_release_model_inputs', swapped)
     _reject(*case)
 
+
+@pytest.mark.parametrize('lengths,gaps,restart', [
+    ((70, 50), (), None), ((70, 50), (154,), 155), ((34, 86), (), 154),
+], ids=['full-window', 'invalid-minute', 'adjacent-test-segments'])
+def test_one_attack_change_has_only_a_forward_bounded_effect_on_reloaded_inputs(lengths, gaps, restart):
+    # In the first test segment [120, ...), minute 150 is the first common
+    # endpoint. A low vs high value changes the median rank until it expires.
+    def review(packets):
+        raw, saved = _case(test_lengths=lengths, attack_packets=packets, invalid_indices=gaps)
+        loaded = inputs.decode_release_input_package(dict(inputs.encode_release_input_package(saved)))
+        report = contrasts.review_ae_contrasts(raw, loaded)
+        assert report['replay_status'] == 'MATCHED' and report['model_execution'] == 'NOT_RUN'
+        m = loaded.minutes
+        for history in m.histories:
+            # A10's independent scalar oracle uses [i-window, i) before
+            # including the attack, even for the next unknown P_U endpoint.
+            expected = release_input_reference._history(m.current_values, m.prepared_valid,
+                m.timestamps, m.segment_ordinals, history.window, loaded.context.configuration.epsilon)
+            assert asdict(history) == expected
+        return loaded, pairing.pair_release_model_inputs(raw, loaded), report
+
+    lo, first, before = review(1.)
+    hi, second, after = review(240.)
+    assert before['raw_identity'] != after['raw_identity'] and lo.identity != hi.identity
+    assert lo.preprocessing == hi.preprocessing and first.population == second.population
+    assert before['qualification_counts'] == after['qualification_counts']
+    assert before['common_mask_sha256'] == after['common_mask_sha256']
+    assert lo.labels.label_kinds[150:152] == (('attack',) * 3, ('unknown', 'normal', 'attack'))
+    assert [i for i, (a, b) in enumerate(zip(lo.minutes.current_values, hi.minutes.current_values,
+                                          strict=True)) if a != b] == [150]
+    for width, left, right in ((15, first.joined_h15, second.joined_h15),
+                               (30, first.joined_h30, second.joined_h30)):
+        stop = 151 + width if restart is None else 154
+        assert [i for i, (a, b) in enumerate(zip(left, right, strict=True)) if a != b] == list(range(150, stop))
+        if restart is not None:
+            assert all(row == (None,) * 26 for row in left[154:restart + width])
+            assert left[restart + width][14] is not None

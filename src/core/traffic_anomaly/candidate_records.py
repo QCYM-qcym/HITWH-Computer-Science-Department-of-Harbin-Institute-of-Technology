@@ -95,6 +95,22 @@ class CandidateRecordResult:
                      for i,t in enumerate(b.timestamps)])
 
 
+def _duration_seconds(records):
+    """Inclusive median and P95 with one final conversion from integer us."""
+    if not records:
+        return (0., 0., 0.)
+    ordered = sorted(r['raw']['duration_us'] for r in records)
+
+    def quantile(numerator, denominator):
+        low, remainder = divmod((len(ordered) - 1) * numerator, denominator)
+        scaled = ordered[low] * denominator
+        if remainder:
+            scaled += (ordered[low + 1] - ordered[low]) * remainder
+        return scaled / (denominator * 1_000_000)
+
+    return ordered[-1] / 1_000_000, quantile(1, 2), quantile(19, 20)
+
+
 def adapt_synthetic_records(minutes, records, *, evidence_kind='SYNTHETIC_ONLY'):
     if evidence_kind!='SYNTHETIC_ONLY' or not isinstance(minutes,(list,tuple)) or not 1<=len(minutes)<=MAX_MINUTES:
         raise ValueError('bounded_synthetic_minutes_required')
@@ -178,13 +194,9 @@ def adapt_synthetic_records(minutes, records, *, evidence_kind='SYNTHETIC_ONLY')
         good=[r for r in bucket if not r['bad']]
         if valid[i]:
             channels=Counter(r['channel'] for r in good)
-            duration=np.array([r['raw']['duration_us']/1000000 for r in good])
             sums=[sum(r['raw'][f] for r in good) for f in _COUNTS]
             features[i]=[len(good),*sums,channels['tcp'],channels['udp'],channels['known_other'],channels['unresolved'],
-                         float(duration.max()) if len(duration) else 0,
-                         float(np.quantile(duration,.5,method='linear')) if len(duration) else 0,
-                         float(np.quantile(duration,.95,method='linear')) if len(duration) else 0,
-                         sum(r['raw']['bwd_packets']==0 for r in good)]
+                         *_duration_seconds(good),sum(r['raw']['bwd_packets']==0 for r in good)]
         kinds={}
         for k,p in enumerate(POLICIES):
             observed={r['kinds'][k] for r in good}
