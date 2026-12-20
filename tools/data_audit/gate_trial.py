@@ -22,11 +22,11 @@ from traffic_anomaly._release_minutes import ReleaseSegment
 from traffic_anomaly.release_minute_contract import _same
 
 from . import gate_binding, gate_contrasts, gate_design
+from .gate_trial_statistics import RAW_MANIFEST_SHA as _RAW_MANIFEST_SHA, verify_statistics
 
 _ERROR = 'ARTIFICIAL_TRIAL_FAILED'
 _CSV_SHA = 'e11538582584118e8d0e94605d8136ee09de9485e5a9420853f1cd9b57af11da'
 _RECIPE_SHA = 'a53eb84394fce8aceee7d9a73a4d00b74afe96a5d058eb4f79fcef7456f60918'
-_RAW_MANIFEST_SHA = 'e96cc05ff014d1ea50c90a87f35d684391e0715b293e440957ab713ab4f11dbb'
 _BYTES = 47631
 _ROWS = 176
 
@@ -124,12 +124,46 @@ def _round_trip(directory, root, result, segments, design):
     config = inputs.ReleasePreparationConfig(**params)
     _require(inputs._config_sha(config) == design['preparation_sha256'])
     prepared = inputs.prepare_release_inputs(raw, config)
+    # Check a scalar reference before creating a second package. A v1
+    # derivation replay intentionally reuses the saved mean and scale.
+    _require(verify_statistics(raw, prepared) is None)
     builder._directory_check(directory, root)
     prepared_id = prepared_store.save_release_input_package(prepared, prepared_path)
     reloaded = prepared_store.load_release_input_package(prepared_path)
     _require(prepared.identity == prepared_id == reloaded.identity and prepared == reloaded)
     builder._directory_check(directory, root)
     return raw, reloaded
+
+
+def _verify_reports(derivation, contrasts, raw, prepared, design):
+    """Check the two inner claims without relabelling the v1 replay as a refit."""
+    expected = _fixed_qualifications()
+    for item, counts_key in ((derivation, 'qualifications'), (contrasts, 'qualification_counts')):
+        _require(item['gate'] == 'BLOCKED' and item['execution_permitted'] is False
+                 and item['model_common_valid_minutes'] is None and item['replay_status'] == 'MATCHED'
+                 and item['source_authentication'] == 'NOT_AUTHENTICATED'
+                 and item['registered_source_check'] == 'NOT_PERFORMED'
+                 and item['fit_parameters'] == 'NOT_REESTIMATED'
+                 and _same(item['raw_identity'], asdict(raw.identity))
+                 and _same(item['prepared_identity'], asdict(prepared.identity))
+                 and item['configuration_sha256'] == design['preparation_sha256']
+                 and _same(item['validation_full_history_normal'], dict.fromkeys(expected, 10))
+                 and _same(item[counts_key], expected)
+                 and _same((item['input_common_minutes'], item['training_count'], item['calibration_count']),
+                           (56, 18, 10)))
+    _require(derivation['scope'] == 'SAVED_PARAMETER_DERIVATION_ONLY'
+             and _same(derivation['operations'], gate_binding._status()['operations'])
+             and _same(derivation['preprocessing_count'], prepared.preprocessing.n_samples_seen))
+    labels = prepared.labels
+    selected = labels.qualification_masks[labels.policies.index(prepared.context.configuration.audit_fit_policy)]
+    _require(contrasts['schema'] == 'G13U_AE_CONTRAST_REVIEW_V1'
+             and contrasts['scope'] == 'SAVED_INPUT_AND_TEMPLATE_REVIEW_ONLY'
+             and contrasts['design_sha256'] == design['design_sha256']
+             and contrasts['status'] == 'INPUTS_REVIEWED' and contrasts['model_execution'] == 'NOT_RUN'
+             and _same(contrasts['missing_supply'], [])
+             and contrasts['common_mask_sha256'] == inputs._mask_sha(prepared.minutes.common_valid)
+             and contrasts['train_mask_sha256'] == inputs._mask_sha(selected.train_full_history_normal)
+             and contrasts['calibration_mask_sha256'] == inputs._mask_sha(selected.calibration_full_history_normal))
 
 
 def run_artificial(directory: Path) -> dict:
@@ -145,21 +179,7 @@ def run_artificial(directory: Path) -> dict:
         raw, prepared = _round_trip(directory, root, result, segments, design)
         derivation = gate_binding.verify_derivation(result, segments, raw, prepared)
         contrasts = gate_contrasts.review_ae_contrasts(raw, prepared)
-        expected = _fixed_qualifications()
-        for item, counts_key in ((derivation, 'qualifications'), (contrasts, 'qualification_counts')):
-            _require(item['gate'] == 'BLOCKED' and item['execution_permitted'] is False
-                     and item['model_common_valid_minutes'] is None and item['replay_status'] == 'MATCHED'
-                     and item['fit_parameters'] == 'NOT_REESTIMATED'
-                     and item['raw_identity'] == asdict(raw.identity)
-                     and item['prepared_identity'] == asdict(prepared.identity)
-                     and item['configuration_sha256'] == design['preparation_sha256']
-                     and _same(item['validation_full_history_normal'], dict.fromkeys(expected, 10))
-                     and _same(item[counts_key], expected)
-                     and _same((item['input_common_minutes'], item['training_count'], item['calibration_count']),
-                               (56, 18, 10)))
-        _require(contrasts['design_sha256'] == design['design_sha256']
-                 and contrasts['status'] == 'INPUTS_REVIEWED' and contrasts['model_execution'] == 'NOT_RUN'
-                 and _same(contrasts['missing_supply'], []))
+        _verify_reports(derivation, contrasts, raw, prepared, design)
         builder._directory_check(directory, root)
         _require(builder._owned_signature(source.path) == signature
                  and builder._names(directory) == {source.path.name, 'raw', 'prepared'})

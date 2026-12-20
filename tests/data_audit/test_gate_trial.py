@@ -303,3 +303,69 @@ def test_inconsistent_receipts_cannot_report_success(tmp_path, monkeypatch, fail
                             lambda *a: dict(inspect(*a), training_count=17))
     _reject(target)
     assert (target / 'artificial.csv').is_file()
+
+
+@pytest.mark.parametrize('selection', ['all_minutes', 'omit_first_training_minute'])
+def test_valid_replay_with_wrong_fit_is_rejected_before_saving_inputs(tmp_path, monkeypatch, selection):
+    """A saved-state replay alone cannot establish how the parameters were fit."""
+    import numpy as np
+
+    target = tmp_path / 'verification'
+    prepare = trial.inputs.prepare_release_inputs
+    estimate = trial.inputs._fit_statistics
+    observed = []
+
+    def wrong_fit(raw, config):
+        baseline = prepare(raw, config)
+        with monkeypatch.context() as patch:
+            def substitute(z):
+                assert z.shape == (18, 13)
+                return estimate(np.log1p(np.asarray(raw.minutes.values))
+                                if selection == 'all_minutes' else z[1:])
+
+            patch.setattr(trial.inputs, '_fit_statistics', substitute)
+            changed = prepare(raw, config)
+        state = changed.preprocessing
+        assert state.fit_rows_sha256 == baseline.preprocessing.fit_rows_sha256
+        assert state.fit_mask_sha256 == baseline.preprocessing.fit_mask_sha256
+        assert state.n_samples_seen == baseline.preprocessing.n_samples_seen == 18
+        assert changed.identity != baseline.identity
+        replay = trial.inputs.verify_release_input_derivation(raw, changed)
+        assert replay.status == 'MATCHED' and replay.checks.fit_parameters == 'NOT_REESTIMATED'
+        observed.append(selection)
+        return changed
+
+    monkeypatch.setattr(trial.inputs, 'prepare_release_inputs', wrong_fit)
+    _reject(target)
+    assert observed == [selection]
+    assert (target / 'raw').is_dir() and not (target / 'prepared').exists()
+
+
+@pytest.mark.parametrize('review,override', [
+    ('derivation', {'preprocessing_count': 17}),
+    ('derivation', {'preprocessing_count': 18.0}),
+    ('derivation', {'operations': {'real_training': 'RAN'}}),
+    ('derivation', {'source_authentication': 'AUTHENTICATED'}),
+    ('contrasts', {'source_authentication': 'AUTHENTICATED'}),
+    ('derivation', {'registered_source_check': 'PASSED'}),
+    ('contrasts', {'registered_source_check': 'PASSED'}),
+    ('derivation', {'scope': 'PRODUCTION'}),
+    ('contrasts', {'scope': 'PRODUCTION'}),
+    ('contrasts', {'common_mask_sha256': '0' * 64}),
+    ('contrasts', {'train_mask_sha256': '0' * 64}),
+    ('contrasts', {'calibration_mask_sha256': '0' * 64}),
+])
+def test_inner_reports_cannot_claim_a_different_fit_or_authorization(tmp_path, monkeypatch, review, override):
+    owner, attr = ((trial.gate_binding, 'verify_derivation') if review == 'derivation' else
+                   (trial.gate_contrasts, 'review_ae_contrasts'))
+    original = getattr(owner, attr)
+    applied = []
+
+    def changed(*args):
+        report = original(*args)
+        applied.append(report['fit_parameters'])
+        return dict(report, **override)
+
+    monkeypatch.setattr(owner, attr, changed)
+    _reject(tmp_path / 'trial')
+    assert applied == ['NOT_REESTIMATED']

@@ -14,6 +14,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
+from typing import NamedTuple
 
 from traffic_anomaly import release_if_evaluation_cli as base
 
@@ -26,6 +27,8 @@ _EXPECTED = dict(status='ARTIFICIAL_REPLAY_MATCHED', source_bytes=47_631,
                  registered_source_check='REJECTED_AS_EXPECTED')
 _EXTRA = {'pid', 'raw_manifest_sha256', 'prepared_manifest_sha256',
           'measurement', 'peak_working_set_bytes'}
+_PLATFORMS = {'win32': 'WINDOWS_PEAK_WORKING_SET', 'linux': 'LINUX_RUSAGE_SELF_KIB',
+              'darwin': 'DARWIN_RUSAGE_SELF_BYTES'}
 
 
 def _require(ok):
@@ -83,18 +86,83 @@ def _join(proc, seconds):
     _require(proc.exitcode == 0)
 
 
-def _receipt(message, pid, size, seconds):
+def _decode(payload):
+    """Do not accept the last of two conflicting declarations."""
+    from traffic_anomaly import release_minute_contract as codec
+
+    try:
+        _require(type(payload) is bytes and 0 < len(payload) <= _MAX_MESSAGE)
+        value = json.loads(payload.decode('utf-8'), object_pairs_hook=codec._json_object,
+                           parse_float=codec._json_float, parse_constant=codec._bad_constant)
+        _require(type(value) is dict)
+        return value
+    except (ValueError, RecursionError, UnicodeError):
+        raise ValueError(_FAILURE) from None
+
+
+class _Saved(NamedTuple):
+    size: int
+    raw_sha: str
+    prepared_sha: str
+
+
+def _verify_saved(root, message):
+    """Bind the receipt to the owned tree after exit, before cleanup.
+
+    The CSV has already had its one verified content read. Only its name,
+    ordinary-file metadata and size are observed here. Matching snapshots
+    are stability checks, not atomic protection against concurrent writes.
+    """
+    from traffic_anomaly import release_example_cli as builder
+    from traffic_anomaly import release_input_package as prepared_store
+    from traffic_anomaly import release_minute_package as raw_store
+    from . import gate_contrasts, gate_observer, gate_trial
+    from .gate_trial_statistics import verify_statistics
+
+    trial = root / 'trial'
+    before = gate_observer._snapshot(root)
+    size = before[0]
+    _require(gate_trial._BYTES < size <= 64*2**20 and builder._names(root) == {'trial'})
+    builder._directory_check(trial)
+    _require(builder._names(trial) == {'artificial.csv', 'raw', 'prepared'})
+    _require(builder._owned_signature(trial / 'artificial.csv')[4] == gate_trial._BYTES)
+    raw = raw_store.load_release_minute_package(trial / 'raw')
+    _require(raw.identity.manifest_sha256 == gate_trial._RAW_MANIFEST_SHA == message['raw_manifest_sha256'])
+    prepared = prepared_store.load_release_input_package(trial / 'prepared')
+    _require(prepared.identity.manifest_sha256 == message['prepared_manifest_sha256'])
+    # The replay checks derivation, masks and the proposed configuration. The
+    # separate check evaluates parameter consistency on this one fixture.
+    replay = gate_contrasts.review_ae_contrasts(raw, prepared)
+    _require(replay['status'] == 'INPUTS_REVIEWED' and replay['replay_status'] == 'MATCHED'
+             and replay['fit_parameters'] == 'NOT_REESTIMATED'
+             and all(replay[k] == message[k] for k in ('training_count', 'calibration_count', 'input_common_minutes')))
+    _require(verify_statistics(raw, prepared) is None)
+    raw_members = raw_store.encode_release_minute_package(raw.minutes, raw.segments)
+    prepared_members = prepared_store.encode_release_input_package(prepared)
+    _require(size == gate_trial._BYTES + sum(len(data) for _, data in (*raw_members, *prepared_members)))
+    _require(gate_observer._snapshot(root) == before)
+    return _Saved(size, raw.identity.manifest_sha256, prepared.identity.manifest_sha256)
+
+
+def _receipt(message, pid, saved, seconds):
+    """Format an already cross-checked parent observation after cleanup."""
+    from .gate_trial import _RAW_MANIFEST_SHA
+
     _require(type(message) is dict and message.keys() == _EXPECTED.keys() | _EXTRA)
     _require(all(type(message[k]) is type(v) and message[k] == v for k, v in _EXPECTED.items()))
     _require(type(message['pid']) is int and message['pid'] == pid and pid > 0)
+    _require(type(saved) is _Saved)
+    size = saved.size
     _require(type(size) is int and 47_631 < size <= 64*2**20)
     _require(type(seconds) is float and math.isfinite(seconds) and 0 <= seconds < _TIMEOUT)
     for name in ('raw_manifest_sha256', 'prepared_manifest_sha256'):
         _require(type(message[name]) is str and re.fullmatch('[a-f0-9]{64}', message[name]))
+    _require(message['raw_manifest_sha256'] == saved.raw_sha == _RAW_MANIFEST_SHA
+             and message['prepared_manifest_sha256'] == saved.prepared_sha != saved.raw_sha)
     measurement, peak = message['measurement'], message['peak_working_set_bytes']
-    _require(measurement in ('WINDOWS_PEAK_WORKING_SET', 'LINUX_RUSAGE_SELF_KIB',
-                             'DARWIN_RUSAGE_SELF_BYTES', 'UNAVAILABLE'))
+    _require(type(measurement) is str and (measurement == 'UNAVAILABLE' or measurement == _PLATFORMS.get(sys.platform)))
     _require(peak is None if measurement == 'UNAVAILABLE' else type(peak) is int and 0 < peak <= 2**30)
+    _require(measurement != 'LINUX_RUSAGE_SELF_KIB' or peak % 1024 == 0)
     public = {k: v for k, v in message.items() if k != 'pid'}
     return dict(public, status='ARTIFICIAL_REHEARSAL_COMPLETE', scope='FIXED_ARTIFICIAL_176_ONLY',
                 gate='BLOCKED', execution_permitted=False, observation_scope='DIRECT_CHILD_ONLY',
@@ -121,16 +189,17 @@ def rehearse():
                 writer.close()
                 _join(proc, _TIMEOUT - (monotonic() - started))
                 _require(receiver.poll(0))
-                message = json.loads(receiver.recv_bytes(_MAX_MESSAGE))
+                message = _decode(receiver.recv_bytes(_MAX_MESSAGE))
             finally:
                 writer.close()
                 receiver.close()
                 if proc.pid is not None:
                     _stop(proc)
                 proc.close()
-            size = directory_bytes(root)
+            saved = _verify_saved(root, message)
+            _require(directory_bytes(root) == saved.size)
         _require(not os.path.lexists(root))
-        return _receipt(message, pid, size, monotonic() - started)
+        return _receipt(message, pid, saved, monotonic() - started)
     except Exception:
         raise ValueError(_FAILURE) from None
 

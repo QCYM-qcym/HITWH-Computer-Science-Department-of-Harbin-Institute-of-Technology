@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　修复人工预处理与父进程复验
+
+- 前批 [a636334](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/a6363341b98abfde1054711ec9974da3550ea608) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432199)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432192)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432405)通过。仓库 13 项、契约 21 项、Python 合成 7,717 项及 291 子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- [固定样本](../research/2026-12-21-artificial-rehearsal.md)模拟使用全部 176 个分钟或漏掉首个训练分钟。两项在保存前原本没有被拒绝，修复后均拒绝。旧父端放过七项模拟故障，现均拒绝。原配方周期会掩盖部分误选，增加 11 个有区别的单点扰动。复用项目编解码、Python 标准库和已锁定的 scikit-learn 作独立对照。
+- 本批本地相关测试 2,484 项、291 个子项通过，14 项因平台限制跳过。仓库 13 项通过。连续三次人工 CLI 回执均通过双包与清理复验。只增加人工核对，不重估 v1 回放、改动协议或运行真实模型。本次远端待核。
+
 ## 2026-12-21　外部逐日联合计数与原文核对
 
 - 前批 [429f538](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/429f5383fa61d6aa37ec6cdb65bfe6678a2c5bd2) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385343)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385420)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385389)通过。仓库 13 项、契约 21 项、Python 合成 7,621 项及 268 子项通过，91 项跳过，1 个警告。前端 375 项通过。

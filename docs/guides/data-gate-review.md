@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 人工训练窗口与父端回执复核
+
+使用装有核心、开发依赖和项目锁定版 scikit-learn 的 Python 3.14 环境，在仓库根目录执行。第一条命令不接受参数，只运行固定的 176 条人工记录。第二条命令也会用真实的子进程跑一次人工样本。
+
+```bash
+python -m tools.data_audit.gate_supervisor
+python -m pytest -q tests/data_audit/test_gate_trial.py tests/data_audit/test_gate_trial_statistics.py tests/data_audit/test_gate_trial_isolation.py tests/data_audit/test_gate_observer.py tests/data_audit/test_gate_supervisor.py tests/data_audit/test_gate_supervisor_integration.py
+```
+
+[本次修复](../research/2026-12-21-artificial-rehearsal.md)保留原回执格式。检查 56 个共同输入、18 个训练分钟、10 个校准分钟、两包摘要及清理状态。独立参考只检查人工预处理统计，保存参数回放仍不重估。
+
 ## 第二份外部统计与逐日交叉表
 
 使用下文的核心环境在仓库根目录执行。最后一个文件名须尚未使用。

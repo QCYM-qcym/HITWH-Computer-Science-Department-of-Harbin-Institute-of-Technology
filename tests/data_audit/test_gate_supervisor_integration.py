@@ -1,46 +1,61 @@
-"""One supervised artificial CLI run, checked against the in-memory CSV path.
+"""One supervised artificial CLI run and simulated worker faults.
 
 No real inputs, models, subprocess instrumentation, PID polling, or time-based
 success criteria. The parent receipt deliberately exposes no process IDs.
 """
-from datetime import datetime
+import builtins
 import hashlib
+import io
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import Mock
 
+import numpy as np
 import pytest
 
-from tests.core.release_input_cases import make_config
+from tests.core.release_input_cases import documents, make_config, reseal
+from tests.data_audit.trial_cases import artificial_minutes
 from tools.data_audit import gate_supervisor
-from traffic_anomaly._release_csv import ReleaseFixtureBudget, _parse_release_csv
-from traffic_anomaly._release_minutes import ReleaseSegment, _aggregate_release_minutes
-from traffic_anomaly.release_example import build_release_example
+from traffic_anomaly import release_inputs
 from traffic_anomaly.release_inputs import encode_release_input_package, prepare_release_inputs
-from traffic_anomaly.release_minute_contract import (
-    decode_release_minute_package, encode_release_minute_package,
-)
 
 
-def _reference(directory):
-    # Reconstruct the two expected manifests without invoking the supervisor,
-    # its worker, SQLite or any disk codecs. Only artificial statistics are fit.
-    sample = dict(build_release_example(source_csv_path=directory / 'artificial.csv').members)
-    source = sample['artificial.csv']
-    assert len(source) == 47631
-    assert hashlib.sha256(source).hexdigest() == 'e11538582584118e8d0e94605d8136ee09de9485e5a9420853f1cd9b57af11da'
-    rows = json.loads(sample['recipe.json'])['segments']
-    segments = tuple(ReleaseSegment(r['id'], r['role'], datetime.fromisoformat(r['start']),
-                                    datetime.fromisoformat(r['end'])) for r in rows)
-    batch = _parse_release_csv((source,), budget=ReleaseFixtureBudget(max_rows=176))
-    minutes = _aggregate_release_minutes(batch, segments, max_minutes=176)
-    raw = dict(encode_release_minute_package(minutes, segments))
-    package = decode_release_minute_package(raw)
-    inputs = prepare_release_inputs(package, make_config(policy='P_U', epsilon=1e-6))
+def _reference(directory, *, fault=None):
+    # The real CLI test calls this without writing anything to its directory.
+    source, raw, package = artificial_minutes(directory)
+    config = make_config(policy='P_U', epsilon=1e-6)
+    if fault == 'all_minutes':
+        with pytest.MonkeyPatch.context() as worker:
+            reduce = release_inputs._fit_statistics
+            wrong = np.log1p(np.asarray(package.minutes.values))
+            worker.setattr(release_inputs, '_fit_statistics', lambda z: reduce(wrong))
+            inputs = prepare_release_inputs(package, config)
+        assert release_inputs.verify_release_input_derivation(package, inputs).status == 'MATCHED'
+    else:
+        inputs = prepare_release_inputs(package, config)
     prepared = dict(encode_release_input_package(inputs))
+    if fault == 'derived':
+        edited = documents(prepared)
+        edited['inputs.json']['current_values'][-1][0] += 1.
+        prepared = reseal(edited)
+        # The rewritten package is internally consistent, but not derived
+        # from the saved minutes. A manifest check alone misses this.
+        release_inputs.decode_release_input_package(prepared)
+    if fault is not None:
+        directory.mkdir()
+        (directory / 'artificial.csv').write_bytes(source[:-1] if fault == 'short' else source)
+        for name, members in (('raw', raw), ('prepared', prepared)):
+            (directory / name).mkdir()
+            for key, data in members.items():
+                if fault == name and key == 'manifest.json':
+                    data = b'!' + data[1:]  # unchanged file size
+                (directory / name / key).write_bytes(data)
+        if fault == 'extra':
+            (directory / 'private').touch()
     total = len(source) + sum(map(len, raw.values())) + sum(map(len, prepared.values()))
     return dict(raw_manifest_sha256=hashlib.sha256(raw['manifest.json']).hexdigest(),
                 prepared_manifest_sha256=hashlib.sha256(prepared['manifest.json']).hexdigest()), total
@@ -49,6 +64,75 @@ def _reference(directory):
 def _unique(pairs):
     assert len(dict(pairs)) == len(pairs)
     return dict(pairs)
+
+
+@pytest.mark.parametrize('fault', ['none', 'raw', 'prepared', 'extra', 'short', 'stale', 'derived', 'all_minutes'])
+def test_parent_checks_saved_objects_even_when_worker_claims_success(monkeypatch, fault):
+    # Substitute only the process boundary. Use real readers and the
+    # supervisor's own private temporary tree. Never reopen the source CSV.
+    context, receiver, writer = Mock(), Mock(), Mock()
+    context.Pipe.return_value = (receiver, writer)
+    proc = context.Process.return_value
+    proc.pid, proc.exitcode = 71, 0
+    proc.is_alive.return_value = False
+    receiver.poll.return_value = True
+    monkeypatch.setattr(gate_supervisor.multiprocessing, 'get_context', lambda _: context)
+    produced, opened = [], []
+
+    def observe(open_file):
+        def tracked(*args, **kwargs):
+            target = args[0] if args else kwargs.get('file', kwargs.get('path'))
+            if isinstance(target, (str, bytes, os.PathLike)):
+                opened.append(Path(os.fsdecode(target)))
+            return open_file(*args, **kwargs)
+        return tracked
+
+    def simulate():
+        directory, _ = context.Process.call_args.kwargs['args']
+        identities, size = _reference(directory, fault=fault)
+        if fault == 'stale':
+            identities['prepared_manifest_sha256'] = 'b' * 64
+        message = dict(pid=71, status='ARTIFICIAL_REPLAY_MATCHED', source_bytes=47631,
+                       source_rows=176, segment_count=4, input_common_minutes=56, training_count=18,
+                       calibration_count=10, registered_source_check='REJECTED_AS_EXPECTED',
+                       measurement='UNAVAILABLE', peak_working_set_bytes=None, **identities)
+        receiver.recv_bytes.return_value = json.dumps(message, separators=(',', ':')).encode()
+        produced.append((directory, size))
+        # Observe the parent only, after the worker's exclusive writes.
+        for module in (builtins, io, os):
+            monkeypatch.setattr(module, 'open', observe(module.open))
+
+    proc.start.side_effect = simulate
+    if fault == 'none':
+        receipt = gate_supervisor.rehearse()
+        assert receipt['final_directory_bytes'] == produced[0][1]
+        assert receipt['execution_permitted'] is False
+        for name in ('raw', 'prepared'):
+            assert produced[0][0] / name / 'manifest.json' in opened
+    else:
+        with pytest.raises(ValueError, match='^REHEARSAL_FAILED$'):
+            gate_supervisor.rehearse()
+    assert len(produced) == 1 and not produced[0][0].parent.exists()
+    assert all(path.name != 'artificial.csv' for path in opened)
+    receiver.recv_bytes.assert_called_once()
+    proc.close.assert_called_once()
+
+
+def test_identical_warmup_values_cannot_certify_the_actual_fit_trace(tmp_path, monkeypatch):
+    from tools.data_audit import gate_trial_statistics
+
+    _, _, package = artificial_minutes(tmp_path)
+    config = make_config()
+    expected = prepare_release_inputs(package, config)
+    assert expected.labels.fit_indices == tuple(range(30, 48))
+    rows = package.minutes.values
+    assert rows[:18] == rows[30:48]
+    reduce = release_inputs._fit_statistics
+    with monkeypatch.context() as worker:
+        worker.setattr(release_inputs, '_fit_statistics', lambda z: reduce(np.log1p(np.asarray(rows[:18]))))
+        alternate = prepare_release_inputs(package, config)
+    assert alternate.identity == expected.identity
+    assert gate_trial_statistics.verify_statistics(package, alternate) is None
 
 
 def test_spawned_artificial_run_binds_both_manifests_and_cleans_up(tmp_path):

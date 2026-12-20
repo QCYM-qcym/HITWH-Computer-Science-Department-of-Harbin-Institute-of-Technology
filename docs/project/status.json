@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 逐日核对第二份外部统计的标签、类别和字段",
+  "theme": "S2 修复固定人工演练的预处理核对与父进程回执",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 429f538 三项远端检查通过。两版审计中的区间推断仍保留各自前提。",
-    "第二个项目登记的 6 个文件与历史清单相符。43 个逐日联合计数吻合，外部报告声明的脚本摘要与提交中的脚本不同。",
-    "86 个数值列的五日异常计数已复核。两项头长负值涉及 472 至 781 条记录，直接改值可能改变全行查重。离线页第 6 节已更新。",
-    "没有作者校验或新载荷，未改变标签和研究方案。Data Gate 仍为 BLOCKED。真实模型和正式对比均未运行。本次 CI 待核。"
+    "前批 a636334 三项远端检查通过。第二份第三方统计补强了历史计数旁证，脚本版本仍未核实。",
+    "固定人工样本的 18 个训练分钟、13 列均值和尺度已独立核对。错误使用全部分钟或漏掉首个训练分钟时，在保存前拒绝。",
+    "父端复核两包及目录，七项故障均被拒绝。三次命令行演练成功且自行清理，未增加外部入口。",
+    "这些结果限定为人工检查。等值行替换仍可能具有相同参数。Data Gate 保持 BLOCKED，真实模型和正式比较未运行。本次 CI 待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G19",
-      "text": "核查包数和总长度从提取、类型转换到分钟累计的界限，区分公开极值、必要条件与实际计算。",
-      "path": "docs/research/2026-12-21-benchmark-check.md"
+      "id": "ENG-G20",
+      "text": "结合历史提取器追查末包时间、超时触发与相同流标识的计数约束，再核查累计精度。",
+      "path": "docs/research/2026-12-21-gate-source-review.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "人工预处理统计与监督回执复核",
+      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
+    },
     {
       "label": "第二份外部统计与 43 个联合计数",
       "path": "docs/research/2026-12-21-benchmark-check.md"
@@ -89,10 +93,6 @@
     {
       "label": "三份人工固定预测与五组方法状态",
       "path": "docs/research/2026-12-21-fixed-roster.md"
-    },
-    {
-      "label": "固定人工子进程与资源检查",
-      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
     },
     {
       "label": "试点预算、人工压测与 AE 接收检查",
@@ -4672,6 +4672,21 @@
     "script_matches_report": false,
     "current_files_checked": false,
     "execution_permitted": false,
+    "gate": "BLOCKED"
+  },
+  "artificial_rehearsal_checks": {
+    "scope": "FIXED_ARTIFICIAL_176_ONLY",
+    "source_rows": 176,
+    "preprocessing_rows": 18,
+    "feature_columns": 13,
+    "reference_statistics": "MATCHED",
+    "fit_trace_authentication": "NOT_ESTABLISHED",
+    "saved_parameter_replay": "NOT_REESTIMATED",
+    "parent_verified_packages": 2,
+    "successful_local_cli_repeats": 3,
+    "simulated_parent_faults_rejected": 7,
+    "execution_permitted": false,
+    "model_execution": "NOT_RUN",
     "gate": "BLOCKED"
   }
 }
