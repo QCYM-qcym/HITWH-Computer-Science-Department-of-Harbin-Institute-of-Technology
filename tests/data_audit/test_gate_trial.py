@@ -71,11 +71,68 @@ def test_one_read_fixed_recipe_roundtrips_both_packages(tmp_path, monkeypatch):
         assert summary['training_count'] == 18 and summary['calibration_count'] == 10
         assert summary['input_common_minutes'] == 56
         assert summary['replay_status'] == 'MATCHED' and summary['fit_parameters'] == 'NOT_REESTIMATED'
+        assert summary['validation_full_history_normal'] == {'P_U': 10, 'P_B': 10, 'P_A': 10}
     assert report['contrasts']['status'] == 'INPUTS_REVIEWED'
+    assert report['contrasts']['missing_supply'] == []
     assert report['contrasts']['qualification_counts'] == report['derivation']['qualifications']
+    for counts in report['derivation']['qualifications'].values():
+        assert (counts['validation_current_normal'], counts['validation_current_attack'],
+                counts['validation_current_unknown']) == (10, 0, 0)
     public = json.dumps(report, ensure_ascii=False, allow_nan=False)
     assert len(public.encode()) < 16384
     assert all(phrase not in public for phrase in (str(tmp_path), 'artificial.csv', 'ARTIFICIAL_SRC', '2026-01-'))
+
+
+@pytest.mark.parametrize('side,change', [
+    ('derivation', 'absent'), ('contrasts', 'absent'),
+    ('derivation', 'short'), ('contrasts', 'short'),
+    ('both', 'short'), ('both', 'bool'), ('both', 'float'), ('both', 'missing_policy'),
+    ('both', 'extra_policy'), ('both', 'current_false'), ('both', 'current_float'),
+    ('both', 'current_missing'), ('both', 'redistributed'), ('both', 'wrong_scope'),
+    ('both', 'test_as_primary'), ('contrasts', 'missing_supply'),
+])
+def test_validation_receipts_must_match_recipe_even_if_both_agree(tmp_path, monkeypatch, side, change):
+    applied = []
+
+    def corrupt(original, counts_key):
+        def wrapped(*args):
+            report = original(*args)
+            history = report['validation_full_history_normal']
+            current = report[counts_key]['P_B']
+            if change == 'absent':
+                del report['validation_full_history_normal']
+            elif change == 'missing_policy':
+                del history['P_A']
+            elif change == 'extra_policy':
+                history['P_X'] = 10
+            elif change == 'current_false':
+                current['validation_current_attack'] = False
+            elif change == 'current_float':
+                current['validation_current_normal'] = 10.0
+            elif change == 'current_missing':
+                del current['validation_current_unknown']
+            elif change == 'redistributed':
+                current.update(validation_current_normal=9, validation_current_unknown=1)
+            elif change == 'wrong_scope':
+                current['validation_full_history_normal'] = current.pop('validation_current_normal')
+            elif change == 'test_as_primary':
+                current.update(test_current_normal=15, test_current_unknown=2)
+            elif change == 'missing_supply':
+                report['missing_supply'] = ['validation_normal']
+            else:
+                history['P_U'] = {'short': 9, 'bool': True, 'float': 10.0}[change]
+            applied.append(counts_key)
+            return report
+        return wrapped
+
+    if side in ('derivation', 'both'):
+        monkeypatch.setattr(trial.gate_binding, 'verify_derivation',
+            corrupt(trial.gate_binding.verify_derivation, 'qualifications'))
+    if side in ('contrasts', 'both'):
+        monkeypatch.setattr(trial.gate_contrasts, 'review_ae_contrasts',
+            corrupt(trial.gate_contrasts.review_ae_contrasts, 'qualification_counts'))
+    _reject(tmp_path / 'new')
+    assert len(applied) == (2 if side == 'both' else 1)
 
 
 @pytest.mark.parametrize('kind', ['file', 'empty', 'residue', 'missing_parent', 'relative', 'parent', 'string'])

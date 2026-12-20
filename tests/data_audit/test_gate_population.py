@@ -82,6 +82,7 @@ def test_release_qualifications_match_original_audit_on_constructed_aggregate(fi
     assert u['high_completion']['unresolved_overlap']['test_high_normal_with_unresolved'] == 2
     summary = population._summarize_measured(observed)
     assert summary['P_U'] == dict(train_normal=10, validation_normal=3, calibration_normal=10,
+        validation_common=3, validation_labels=dict(normal=3, attack=0, unknown=0),
         test_common=34, test_labels=dict(normal=31, attack=1, unknown=2),
         threshold=2., test_high_normal=2, test_ordinary_normal=29)
     assert summary['P_B']['test_labels'] == dict(normal=32, attack=2, unknown=0)
@@ -114,6 +115,7 @@ def test_public_reference_summary_exposes_no_clock_or_source_rows():
     expected = population._summary(evidence[2])
     assert profile['profile_sha256'] == gate_profile.REVIEWED_PROFILE_SHA256
     assert expected['P_U'] == dict(train_normal=150, validation_normal=88, calibration_normal=148,
+        validation_common=88, validation_labels=dict(normal=88, attack=0, unknown=0),
         test_common=1831, test_labels=dict(normal=1128, attack=266, unknown=437),
         threshold=1687.8, test_high_normal=27, test_ordinary_normal=1101)
     assert expected['P_B']['test_high_normal'] == 33

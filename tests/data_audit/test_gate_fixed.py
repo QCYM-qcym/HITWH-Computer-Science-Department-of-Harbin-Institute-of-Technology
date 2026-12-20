@@ -73,6 +73,27 @@ def test_no_available_score_preserves_input_supply(demo):
     assert all(x['policies'] is None for x in r['methods'].values())
 
 
+@pytest.mark.parametrize('local,kind,missing', [
+    (8, ('attack',) * 3, []),
+    (9, ('attack',) * 3, ['validation_normal']),
+    (15, ('unknown', 'normal', 'attack'), ['validation_normal']),
+])
+def test_missing_validation_history_reaches_fixed_review(local, kind, missing):
+    from tests.core.release_input_cases import make_config, make_upstream
+    from traffic_anomaly.release_inputs import prepare_release_inputs
+
+    # The ten validation targets (30..39) are all normal. For the last target,
+    # minute 8 is outside its 30-minute past, while minute 9 is still inside.
+    raw = make_upstream(lengths=(40,) * 4, label_overrides={40 + local: kind, 150: ('attack',) * 3})
+    prepared = prepare_release_inputs(raw, make_config())
+    slots = dict.fromkeys(('if_current', 'ae_current', 'ae_h30'), 'NOT_RUN')
+    report = review_fixed_predictions(raw, prepared, slots)
+    assert report['input_common_minutes'] == 40 and report['input_test_minutes'] == 10
+    assert report['missing_supply'] == missing
+    assert report['gate'] == 'BLOCKED' and report['execution_permitted'] is False
+    assert report['model_common_valid_minutes'] is None
+
+
 @pytest.mark.parametrize('value', [None, True, 1, 'UNSUPPORTED_V1', 'VERIFIED', 'FAILED / detail', {}])
 def test_cannot_spoof_status_or_smuggle_text(demo, value):
     _reject(demo, dict(_slots(demo), ae_current=value))

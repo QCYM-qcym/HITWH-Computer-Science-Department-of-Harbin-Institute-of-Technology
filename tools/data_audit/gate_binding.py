@@ -97,27 +97,28 @@ def verify_derivation(disk_result, segments, raw, prepared):
                     preprocessing_count=replay.fit_count,
                     training_count=saved['model_population']['train_count'],
                     calibration_count=saved['model_population']['calibration_count'],
+                    validation_full_history_normal=gate_population.validation_full_history_normal(pair),
                     qualifications=saved['qualification_counts'])
     except Exception:
         raise ValueError('DERIVATION_MISMATCH') from None
 
 
-def _compare_counts(policies, qualifications):
-    _require(set(policies) == set(qualifications) == {'P_U', 'P_B', 'P_A'})
+def _compare_counts(policies, qualifications, validation_full):
+    _require(set(policies) == set(qualifications) == set(validation_full) == {'P_U', 'P_B', 'P_A'})
     for key, expected in policies.items():
         observed = qualifications[key]
         targets = dict(train_full_history_normal=expected['train_normal'],
-                       calibration_full_history_normal=expected['calibration_normal'],
-                       validation_current_normal=expected['validation_normal'],
-                       validation_current_attack=0, validation_current_unknown=0)
-        targets.update({'test_current_' + kind: expected['test_labels'][kind]
-                        for kind in ('normal', 'attack', 'unknown')})
-        _require(set(expected['test_labels']) == {'normal', 'attack', 'unknown'}
-                 and type(expected['test_common']) is int
+                       calibration_full_history_normal=expected['calibration_normal'])
+        for role in ('validation', 'test'):
+            labels, common = expected[role + '_labels'], expected[role + '_common']
+            _require(set(labels) == {'normal', 'attack', 'unknown'} and type(common) is int
+                     and all(type(n) is int and n >= 0 for n in labels.values()) and sum(labels.values()) == common)
+            targets.update({role + '_current_' + kind: n for kind, n in labels.items()})
+        _require(type(validation_full[key]) is int and type(expected['validation_normal']) is int
+                 and 0 <= validation_full[key] == expected['validation_normal'] <= targets['validation_current_normal']
                  and all(type(v) is int and v >= 0 for v in targets.values())
                  and all(type(v) is int and v >= 0 for v in observed.values())
-                 and targets == observed
-                 and sum(expected['test_labels'].values()) == expected['test_common'])
+                 and targets == observed)
 
 
 def _require_design_match(before, after, proposal):
@@ -127,7 +128,11 @@ def _require_design_match(before, after, proposal):
              and before['profile_sha256'] == proposal['profile_sha256']
              and after['configuration_sha256'] == proposal['preparation_sha256'])
     policies = before['population']['policies']
-    _compare_counts(policies, after['qualifications'])
+    _compare_counts(policies, after['qualifications'], after['validation_full_history_normal'])
+    # The registered audit has no non-normal validation windows. Do not
+    # silently relax this pinned check when accepting mixed synthetic cases.
+    validation = sum(s['h30'] for s in proposal['segments'] if s['role'] == 'validation')
+    _require(all(p['validation_normal'] == p['validation_common'] == validation for p in policies.values()))
     base = policies[proposal['preparation']['audit_fit_policy']]
     for key, value in (('preprocessing_count', base['train_normal']),
                        ('training_count', base['train_normal']),

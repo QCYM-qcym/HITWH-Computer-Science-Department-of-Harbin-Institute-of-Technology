@@ -36,6 +36,16 @@ def _require(ok):
         raise ValueError(_ERROR)
 
 
+def _fixed_qualifications():
+    # The first three segments are entirely normal. The last 18 test targets
+    # include one attack, one Attempted and one unknown source label.
+    test = {'P_U': (15, 1, 2), 'P_B': (16, 1, 1), 'P_A': (15, 2, 1)}
+    return {policy: dict(train_full_history_normal=18, calibration_full_history_normal=10,
+                         validation_current_normal=10, validation_current_attack=0, validation_current_unknown=0,
+                         test_current_normal=normal, test_current_attack=attack, test_current_unknown=unknown)
+            for policy, (normal, attack, unknown) in test.items()}
+
+
 def _fixed_example(directory):
     _require(type(directory) is type(Path()))
     prepared_store._lexical(directory)
@@ -135,18 +145,21 @@ def run_artificial(directory: Path) -> dict:
         raw, prepared = _round_trip(directory, root, result, segments, design)
         derivation = gate_binding.verify_derivation(result, segments, raw, prepared)
         contrasts = gate_contrasts.review_ae_contrasts(raw, prepared)
-        for item in (derivation, contrasts):
+        expected = _fixed_qualifications()
+        for item, counts_key in ((derivation, 'qualifications'), (contrasts, 'qualification_counts')):
             _require(item['gate'] == 'BLOCKED' and item['execution_permitted'] is False
                      and item['model_common_valid_minutes'] is None and item['replay_status'] == 'MATCHED'
                      and item['fit_parameters'] == 'NOT_REESTIMATED'
                      and item['raw_identity'] == asdict(raw.identity)
                      and item['prepared_identity'] == asdict(prepared.identity)
                      and item['configuration_sha256'] == design['preparation_sha256']
+                     and _same(item['validation_full_history_normal'], dict.fromkeys(expected, 10))
+                     and _same(item[counts_key], expected)
                      and _same((item['input_common_minutes'], item['training_count'], item['calibration_count']),
                                (56, 18, 10)))
         _require(contrasts['design_sha256'] == design['design_sha256']
                  and contrasts['status'] == 'INPUTS_REVIEWED' and contrasts['model_execution'] == 'NOT_RUN'
-                 and _same(contrasts['qualification_counts'], derivation['qualifications']))
+                 and _same(contrasts['missing_supply'], []))
         builder._directory_check(directory, root)
         _require(builder._owned_signature(source.path) == signature
                  and builder._names(directory) == {source.path.name, 'raw', 'prepared'})

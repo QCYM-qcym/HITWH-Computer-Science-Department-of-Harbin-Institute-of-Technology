@@ -17,7 +17,7 @@ from traffic_anomaly import release_inputs as inputs
 from traffic_anomaly import release_model_inputs as pairing
 from traffic_anomaly.release_minute_contract import ReleaseMinutePackage
 
-from . import gate_design
+from . import gate_design, gate_population
 
 _ERROR = 'AE_CONTRAST_MISMATCH'
 
@@ -92,11 +92,11 @@ def _check_common_inputs(pair, prepared):
             _require(np.isfinite(np.asarray([rows[i] for i in common], dtype=np.float32)).all())
 
 
-def _missing(qualification):
-    fields = dict(train_normal='train_full_history_normal', validation_normal='validation_current_normal',
-        calibration_normal='calibration_full_history_normal', test_normal='test_current_normal',
-        test_attack='test_current_attack')
-    return [name for name, key in fields.items() if not qualification[key]]
+def _missing(qualification, validation_full):
+    supply = dict(train_normal=qualification['train_full_history_normal'],
+        validation_normal=validation_full, calibration_normal=qualification['calibration_full_history_normal'],
+        test_normal=qualification['test_current_normal'], test_attack=qualification['test_current_attack'])
+    return [name for name, count in supply.items() if not count]
 
 
 def review_ae_contrasts(raw: ReleaseMinutePackage, prepared: inputs.ReleasePreparedInputs) -> dict:
@@ -122,7 +122,9 @@ def review_ae_contrasts(raw: ReleaseMinutePackage, prepared: inputs.ReleasePrepa
         _check_common_inputs(pair, prepared)
         models = {name: _inspect_model(name, design['models'][name], summary)
                   for name in ('ae_current', 'ae_h15', 'ae_h30', 'ae_capacity')}
-        missing = _missing(summary['qualification_counts'][pair.population.policy])
+        validation = gate_population.validation_full_history_normal(pair)
+        policy = pair.population.policy
+        missing = _missing(summary['qualification_counts'][policy], validation[policy])
         return dict(schema='G13U_AE_CONTRAST_REVIEW_V1',
             status='INSUFFICIENT_SUPPLY' if missing else 'INPUTS_REVIEWED', missing_supply=missing,
             scope='SAVED_INPUT_AND_TEMPLATE_REVIEW_ONLY', gate='BLOCKED', execution_permitted=False,
@@ -137,6 +139,7 @@ def review_ae_contrasts(raw: ReleaseMinutePackage, prepared: inputs.ReleasePrepa
             common_mask_sha256=inputs._mask_sha(prepared.minutes.common_valid),
             train_mask_sha256=inputs._mask_sha(pair.population.train_mask),
             calibration_mask_sha256=inputs._mask_sha(pair.population.calibration_mask),
+            validation_full_history_normal=validation,
             qualification_counts=summary['qualification_counts'], models=models)
     except Exception:
         raise ValueError(_ERROR) from None

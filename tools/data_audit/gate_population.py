@@ -119,16 +119,30 @@ def _compare(measured, source):
         _require(codec._same(high, {key: expected['high_completion'][key] for key in high}))
 
 
+def validation_full_history_normal(pair):
+    """Pilot supply on paired, replayed inputs. The v1 validation labels stay current-only."""
+    minutes, labels = pair.prepared_minutes, pair.labels.saved
+    result = {}
+    for column, policy in enumerate(labels.policies):
+        normal = tuple(row[column] == 'normal' for row in labels.label_kinds)
+        whole = release_inputs._eligible(minutes.timestamps, minutes.segment_ordinals,
+                                         minutes.prepared_valid, normal, 30)
+        result[policy] = sum(current and complete and role == 'validation'
+                             for current, complete, role in zip(minutes.common_valid, whole, pair.roles, strict=True))
+    return result
+
+
 def _summarize_measured(observed):
     summary = {}
     for name, report in observed['policies'].items():
         segments, high = report['segments'], report['high_completion']
-        test = [s for s in segments if s['role'] == 'test']
         development = {role + '_normal': sum(s['eligible_normal_supply'] for s in segments if s['role'] == role)
                        for role in ('train', 'validation', 'calibration')}
-        summary[name] = dict(**development, test_common=sum(s['common_input_valid'] for s in test),
-            test_labels={k: sum(s['common_label_counts'][k] for s in test) for k in LABEL_KINDS},
-            threshold=high['threshold'], test_high_normal=high['test_high_normal'],
+        for role in ('validation', 'test'):
+            parts = [s for s in segments if s['role'] == role]
+            development[role + '_common'] = sum(s['common_input_valid'] for s in parts)
+            development[role + '_labels'] = {k: sum(s['common_label_counts'][k] for s in parts) for k in LABEL_KINDS}
+        summary[name] = dict(**development, threshold=high['threshold'], test_high_normal=high['test_high_normal'],
             test_ordinary_normal=high['test_ordinary_normal'])
     return summary
 
@@ -140,6 +154,8 @@ def _summary(audit):
         stages, high = policy['stages'], policy['high']
         summary[name] = dict(train_normal=stages['train']['eligible_normal'],
             validation_normal=stages['validation']['eligible_normal'],
+            validation_common=stages['validation']['common'],
+            validation_labels={k: stages['validation'][k] for k in LABEL_KINDS},
             calibration_normal=stages['calibration']['eligible_normal'],
             test_common=stages['test']['common'], test_labels={k: stages['test'][k] for k in LABEL_KINDS},
             threshold=high['threshold'], test_high_normal=high['minutes'],

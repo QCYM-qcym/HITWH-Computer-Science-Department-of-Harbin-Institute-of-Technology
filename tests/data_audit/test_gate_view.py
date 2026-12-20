@@ -97,6 +97,28 @@ class SupplyPageTests(TestCase):
         self.assertIn('第 146 和 147 位', self.html)
         self.assertIn('最多 5 个', self.html)
 
+    def test_validation_normal_is_distinct_from_common_and_full_history(self):
+        self.assertEqual(self.page.tables['validation-normal'], [
+            ['验证段正常候选', '分钟数'],
+            ['只要求当前分钟正常', '88'],
+            ['当前及此前 30 分钟均正常', '88'],
+        ])
+        self.assertLess(self.html.index('id="stages"'), self.html.index('id="validation-normal"'))
+        for phrase in ('2 个分钟桶输入无效', '两种口径的计数恰好相同',
+                       '验证段没有可评价的攻击分钟', '训练与独立校准', '测试段只看当前标签',
+                       '发布包按当前标签计数', '试点草案要求当前及此前 30 分钟均正常'):
+            self.assertIn(phrase, self.html)
+
+    def test_validation_table_uses_both_counts_when_history_changes(self):
+        # An artificial warm-up label can exclude all three full windows
+        # without removing any current normal from the same common minutes.
+        stage = dict(calendar=40, input_valid=39, common=3, normal=3, full_history_normal=0)
+        block = gate_view._validation_block(stage)
+        rows = AuditHTML(block).tables['validation-normal'][1:]
+        self.assertEqual([row[1] for row in rows], ['3', '0'])
+        self.assertIn('1 个分钟桶输入无效', block)
+        self.assertNotIn('恰好相同', block)
+
     def test_decisions_are_explicit_and_source_counts_do_not_become_model_results(self):
         rows = self.page.tables['decisions'][1:]
         self.assertEqual([r[0].split()[0] for r in rows], [f'D{i}' for i in range(1, 7)])
@@ -159,6 +181,11 @@ class SupplyPageTests(TestCase):
             (('source_sha256',), 'd' * 64), (('scope',), 'OTHER'),
             (('policies', 'P_U', 'stages', 'test', 'common'), 1830),
             (('policies', 'P_U', 'stages', 'test', 'normal'), 1129),
+            (('policies', 'P_U', 'stages', 'validation', 'normal'), 87),
+            (('policies', 'P_B', 'stages', 'validation', 'full_history_normal'), 88.0),
+            (('policies', 'P_A', 'stages', 'validation', 'full_history_normal'), 0),
+            (('policies', 'P_U', 'stages', 'validation', 'eligible_normal'), 0),
+            (('policies', 'P_A', 'stages', 'validation', 'unknown'), True),
             (('policies', 'P_A', 'stages', 'test', 'unknown'), False),
             (('policies', 'P_B', 'days', 0, 'attack'), 118),
             (('policies', 'P_B', 'days', 0, 'common'), 454.0),

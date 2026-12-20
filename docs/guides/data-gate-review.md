@@ -1,5 +1,15 @@
 # 离线复查 Data Gate
 
+## 验证段的两个 88
+
+查看离线页第二节和[40 个位置的复现说明](../research/2026-12-21-validation-supply.md)。源记录汇总和试点草案要求验证窗口内 31 个标签均正常。发布包的 `validation_current_normal` 只查当前标签。审查回执的 `validation_full_history_normal` 按三种政策另给出整窗正常数。对照时先确认来源和是否共同有效，再核两个计数。
+
+```bash
+python -m pytest -q tests/data_audit/test_validation_supply.py tests/data_audit/test_gate_binding.py tests/data_audit/test_gate_binding_integration.py tests/data_audit/test_gate_population.py tests/data_audit/test_gate_trial.py tests/data_audit/test_gate_fixed.py tests/data_audit/test_gate_view.py
+```
+
+在七段样例中，验证段下标 9 至 37 的 29 种单点扰动都会让 P_U 整窗正常数为零。人工审查应报告 `validation_normal` 缺项。下标 6 是原有缺口。上述命令不需要真实文件。
+
 ## 核对人工时间轴、两个窗口与容量组
 
 在装有核心测试依赖和 CPU PyTorch 的仓库物理根目录执行。若工作树有联接点，使用其实际根目录，保留源文件加载器的保护。以下测试仅用登记的人工源和内存构造样本，输出写入隔离测试目录。

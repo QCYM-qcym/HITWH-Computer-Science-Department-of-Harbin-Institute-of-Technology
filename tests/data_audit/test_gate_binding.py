@@ -23,8 +23,20 @@ def test_published_counts_cross_check_only_and_configuration_drift():
                            test_current_attack=a, test_current_unknown=u)
     summary = dict(configuration_sha256=proposed['preparation_sha256'], raw_identity={'test': 'toy'},
                    preprocessing_count=150, training_count=150, calibration_count=148,
-                   input_common_minutes=2217, qualifications=counts)
+                   input_common_minutes=2217, qualifications=counts,
+                   validation_full_history_normal=dict.fromkeys(counts, 88))
     binding._require_design_match(source, summary, proposed)
+    for value in (87, 88., True):
+        changed = dict(summary['validation_full_history_normal'], P_B=value)
+        with pytest.raises(ValueError):
+            binding._require_design_match(source, dict(summary, validation_full_history_normal=changed), proposed)
+    # A pair of internally matching reports still must agree with the
+    # registered validation segment, including its normal history.
+    before, after = deepcopy(source), deepcopy(summary)
+    before['population']['policies']['P_A']['validation_normal'] = 87
+    after['validation_full_history_normal']['P_A'] = 87
+    with pytest.raises(ValueError):
+        binding._require_design_match(before, after, proposed)
     for key, val in [('training_count', 149), ('calibration_count', 148.0),
                      ('input_common_minutes', 1831), ('preprocessing_count', 151),
                      ('raw_identity', {'test': 'other'}), ('configuration_sha256', 'c'*64)]:

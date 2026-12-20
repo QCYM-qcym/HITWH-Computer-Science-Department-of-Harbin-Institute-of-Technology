@@ -2,12 +2,12 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已对齐两条人工分钟路径并核对两种历史和容量，真实数据准入仍阻塞",
+  "theme": "S2 已修复验证段整窗正常供给漏报，登记验证段仍为 88 个合格分钟",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 a40a5ed 三项远端检查通过，微秒边界和高组取等已修复。",
-    "修复人工时长 P95 舍入差异，同一批 144 分钟的 1,872 个原始值逐项对齐，保留两版产物身份。",
-    "四组固定网络仅核验人工算术，另用非周期样本检出窗口互换。发布 v1 仍缺 H15 与容量组。",
+    "前批 5ff33ea 三项远端检查通过，人工历史窗口和容量算术已核验。",
+    "七段人工验证中有 29 种位置使整窗正常数为零，现均能报告缺项。独立回执保留当前及整窗两种计数。",
+    "已登记验证段 120 个日历分钟中 118 个输入有效，88 个满足共同资格，两种正常计数均为 88。",
     "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
   ],
   "blockers": [
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G8",
-      "text": "核实预热期出现非正常标签时验证供应及回执的分母，分别列出当前与整窗正常计数。",
-      "path": "docs/research/2026-12-21-candidate-alignment.md"
+      "id": "ENG-G9",
+      "text": "用已登记的聚合证据核对源协议 0 在合法历史中的占用分钟数和高组重叠，分开记录证据和假设。",
+      "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "验证段 40 个单点反例及两项正常供给",
+      "path": "docs/research/2026-12-21-validation-supply.md"
+    },
     {
       "label": "两种历史与容量对照的人工输入、阈值及手算",
       "path": "docs/research/2026-12-21-candidate-alignment.md"
@@ -4433,6 +4437,23 @@
       "ae_capacity"
     ],
     "model_common_valid_minutes": null,
+    "real_experiment": "NOT_RUN",
+    "execution_permitted": false,
+    "gate": "BLOCKED"
+  },
+  "validation_supply_review": {
+    "scope": "PUBLISHED_AGGREGATES_AND_SYNTHETIC_LABEL_PERTURBATIONS",
+    "registered_validation": {
+      "calendar": 120,
+      "input_valid": 118,
+      "h15": 103,
+      "common": 88,
+      "current_normal": 88,
+      "full_history_normal": 88
+    },
+    "synthetic_positions": 40,
+    "synthetic_distinct_normal_counts": 32,
+    "synthetic_zero_full_history_detected": 29,
     "real_experiment": "NOT_RUN",
     "execution_permitted": false,
     "gate": "BLOCKED"

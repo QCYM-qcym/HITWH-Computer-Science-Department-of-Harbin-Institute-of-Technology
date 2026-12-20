@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　恢复验证供给的整窗检查
+
+- [上一批 5ff33ea](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/5ff33eaf0448bf017b2c541fc03a7038f0d9dcdd) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670644456)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670645028)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50670644446)。远端 Python 6,709 项通过、91 项跳过、1 项警告及 172 个子测试通过，前端 375 项通过。
+- W0 先复现验证计数错位和双份错误回执，再分开核对当前标签、整窗与登记限制。W1 用 NumPy 验证 40 个位置，W2 核固定 176 行配方及缺项传递，W3 更新离线页。详见[验证口径与复现](../research/2026-12-21-validation-supply.md)。
+- 本地重点回归 1,113 项通过、8 项平台限制跳过、177 个子测试通过。离线准入页在九种视口下复验 36 个键盘切换与打印组合，无外部请求。未访问真实载荷或改动发布契约，本批 CI 待远端复核。
+
 ## 2026-12-21　同一人工时间轴的窗口与容量核对
 
 - [上一批 a40a5ed](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/a40a5ede86ad1f7a108286e6f04e24cc50f5b701) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322704)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322751)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50668322732)。远端 Python 6,687 项通过、91 项跳过、1 项警告及 172 个子测试通过，前端 375 项通过。

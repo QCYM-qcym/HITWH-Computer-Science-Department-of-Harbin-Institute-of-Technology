@@ -51,6 +51,8 @@ _GATE_STYLE = """
 #decisions thead th:nth-child(2) { width: 6rem }
 #decisions td:first-of-type { font-weight: bold; color: var(--blue) }
 #decisions tr:nth-last-child(-n+2) td:first-of-type { color: #912f28 }
+#validation-normal { margin-top: 18px }
+#validation-normal th:first-child { white-space: normal }
 @media (max-width: 780px) {
   .population { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
   .population dt { font-size: .8rem }
@@ -109,6 +111,16 @@ def _stage_table(stages):
                   ('阶段', '日历', '输入有效', 'H15', '共同有效'),
                   [(title, [stages[k][field] for field in ('calendar', 'input_valid', 'h15', 'common')])
                    for k, title in _STAGES.items()])
+
+
+def _validation_block(stage):
+    invalid = stage['calendar'] - stage['input_valid']
+    current, full = stage['normal'], stage['full_history_normal']
+    table = _table('validation-normal', '验证段共同有效分钟中的正常候选',
+                   ('验证段正常候选', '分钟数'),
+                   [('只要求当前分钟正常', [current]), ('当前及此前 30 分钟均正常', [full])])
+    note = '本次审计中，两种口径的计数恰好相同。' if current == full else ''
+    return table + f'<p class="note">验证段有 {invalid:,} 个分钟桶输入无效，两种口径都不计入。{note}</p>'
 
 
 def _weekday(day):
@@ -229,6 +241,15 @@ def _review(report):
             if (day['day'] != segment['start'][:10]
                     or any(type(day[f]) is not int or day[f] != segment[s] for s, f in fields)):
                 raise ValueError('INCONSISTENT_GATE_SUPPLY')
+        # The pinned audit reports no attacks or unknowns on common validation
+        # minutes. Check both definitions independently before stating equality.
+        validation = policy['stages']['validation']
+        if (any(type(validation[k]) is not int for k in (*_KEYS, 'full_history_normal', 'eligible_normal'))
+                or validation['attack'] or validation['unknown']
+                or validation['normal'] != validation['common']
+                or validation['full_history_normal'] != validation['common']
+                or validation['eligible_normal'] != validation['full_history_normal']):
+            raise ValueError('INCONSISTENT_GATE_SUPPLY')
         # Each test minute contributes to exactly one of three label counts.
         test = policy['stages']['test']
         for row in (*policy['days'], test):
@@ -306,11 +327,15 @@ def render() -> str:
   <section class="supply">
     <h2><span>02</span>四个阶段各有多少可用分钟？</h2>
     <div class="split">
-      {_stage_table(stages)}
+      <div>
+        {_stage_table(stages)}
+        {_validation_block(stages['validation'])}
+      </div>
       <div class="notes">
-        <p><b>共同有效</b>　当前输入和此前 15 分钟有效即满足 H15。再要求此前 30 分钟也连续有效，才计入最后一列。分段和缺口处重新计时。</p>
-        <p><b>验证段只有正常候选</b>　无法比较攻击检出效果。训练与校准要求当前及所需历史均为正常候选。</p>
-        <p><b>测试段只看当前标签</b>　不按标签清除测试历史。这里统计源记录供应，未经过模型预处理。</p>
+        <p><b>共同有效</b>　当前输入和此前 15 分钟连续有效即满足 H15。此前 30 分钟也连续有效，才计入共同有效分钟。遇到分段或缺口，重新累计历史。</p>
+        <p><b>训练与独立校准</b>　当前分钟和此前 30 分钟都须为正常候选。</p>
+        <p><b>验证</b>　在共同有效分钟中，发布包按当前标签计数，试点草案要求当前及此前 30 分钟均正常。验证段没有可评价的攻击分钟，无法比较攻击检出效果。</p>
+        <p><b>测试段只看当前标签</b>　历史输入仍须连续有效，保留过去的攻击和未知分钟。这里统计源记录供应，未经过模型预处理。</p>
       </div>
     </div>
   </section>

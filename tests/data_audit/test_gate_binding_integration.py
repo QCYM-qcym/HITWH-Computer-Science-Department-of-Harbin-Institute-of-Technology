@@ -13,7 +13,7 @@ import pytest
 
 from tests.core import test_release_seven_segment_bridge as bridge
 from tests.core.release_input_cases import documents, reseal
-from tests.core.test_release_disk import encoded, row
+from tests.core.test_release_disk import HEADER, encoded, row
 from tools.data_audit import gate_binding, gate_population, gate_profile, gate_receipts
 from traffic_anomaly import release_inputs as inputs
 from traffic_anomaly._release_file_reader import ReleaseFileReceipt
@@ -160,10 +160,43 @@ def test_three_internal_checks_agree_on_one_invented_release(tmp_path):
     assert receipts['raw_identity'] == replay['raw_identity']
     assert receipts['profile_sha256'] != gate_profile.REVIEWED_PROFILE_SHA256
     assert receipts['execution_permitted'] is replay['execution_permitted'] is False
-    gate_binding._compare_counts(policies, replay['qualifications'])
+    gate_binding._compare_counts(policies, replay['qualifications'], replay['validation_full_history_normal'])
     assert replay['input_common_minutes'] == 10 + 9 + 10 + 31
     assert policies['P_U']['test_labels'] == dict(normal=28, attack=0, unknown=3)
     assert all(p['threshold'] == 1 and p['test_high_normal'] == 0 for p in policies.values())
+
+
+@pytest.mark.parametrize('offset,normal,full', [(15, 10, 0), (30, 9, 0), (39, 9, 9)])
+def test_validation_current_and_full_history_survive_disk_round_trip(tmp_path, offset, normal, full):
+    def relabel(populations, segments):
+        target = populations[0][40 + offset]
+        assert target[HEADER.index('id')] == str(40 + offset)
+        target[HEADER.index('Label')] = 'Botnet - Attempted'
+        target[HEADER.index('Attempted Category')] = '0'
+
+    chain = _chain(tmp_path, True, before_write=relabel)
+    disk, segments, raw, saved = chain
+    policies = gate_population._summarize_measured(gate_population._measure(disk.minutes, segments))
+    replay = gate_binding.verify_derivation(*chain)
+    from tools.data_audit.gate_contrasts import review_ae_contrasts
+    review = review_ae_contrasts(raw, saved)
+    counts = replay['qualifications']
+    assert counts == review['qualification_counts']
+    assert counts['P_U']['validation_current_normal'] == normal
+    assert counts['P_U']['validation_current_unknown'] == counts['P_A']['validation_current_attack'] == 10 - normal
+    assert all(p['validation_common'] == 10 for p in policies.values())
+    expected = dict(P_U=full, P_B=10, P_A=full)
+    assert replay['validation_full_history_normal'] == review['validation_full_history_normal'] == expected
+    assert review['missing_supply'] == ([] if full else ['validation_normal']) + ['test_attack']
+    gate_binding._compare_counts(policies, counts, expected)
+    for changed in (dict(expected, P_U=full + 1), dict(expected, P_B=10.), dict(P_U=full), dict(expected, P_U=False)):
+        with pytest.raises(ValueError):
+            gate_binding._compare_counts(policies, counts, changed)
+    for edited in (dict(validation_common=10.), dict(validation_common=9),
+                   dict(validation_labels=dict(normal=normal, attack=0, unknown=False))):
+        with pytest.raises(ValueError):
+            gate_binding._compare_counts(dict(policies, P_U=dict(policies['P_U'], **edited)), counts, expected)
+    assert replay['execution_permitted'] is review['execution_permitted'] is False
 
 
 def test_consistent_artificial_files_fail_before_replay(mixed, monkeypatch, capsys):
@@ -198,9 +231,12 @@ def test_policy_counts_survive_replay_without_redistributing_unknowns(mixed, cha
         'P_A': {'normal': 28, 'attack': 3, 'unknown': 0},
     }
     policies = {key: dict(train_normal=10, calibration_normal=10, validation_normal=10,
+                          validation_common=10, validation_labels=dict(normal=10, attack=0, unknown=0),
                           test_labels=kinds, test_common=31) for key, kinds in expected.items()}
-    qualifications = gate_binding.verify_derivation(*mixed)['qualifications']
-    gate_binding._compare_counts(policies, qualifications)
+    replay = gate_binding.verify_derivation(*mixed)
+    qualifications = replay['qualifications']
+    full = replay['validation_full_history_normal']
+    gate_binding._compare_counts(policies, qualifications, full)
     # Keep both the total and the normal denominator numerically unchanged.
     edited = policies['P_U']
     if change == 'substitute':
@@ -212,7 +248,7 @@ def test_policy_counts_survive_replay_without_redistributing_unknowns(mixed, cha
     else:
         edited['test_labels']['extra'] = 0
     with pytest.raises(ValueError):
-        gate_binding._compare_counts(policies, qualifications)
+        gate_binding._compare_counts(policies, qualifications, full)
 
 
 def test_label_only_change_cannot_cross_any_edge(plain, mixed):
