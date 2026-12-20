@@ -1,5 +1,13 @@
 # 离线复查 Data Gate
 
+## 核对微秒边界和高组门槛
+
+[精度差异及历史版本](../research/2026-12-21-audit-precision.md)列出输入、预期和摘要。下面只运行人工回归。先看 999,999 微秒与 1,000,000 微秒能否正确落在分段点两边，再核对训练门槛为 2 时，恰好等于 2 的测试分钟是否留在普通组。
+
+```bash
+python -m pytest -q tests/data_audit/test_c17_improved.py tests/data_audit/test_c17_payload.py tests/data_audit/test_c17_g13u.py tests/data_audit/test_precision_alignment.py
+```
+
 ## 三种人工结果如何在同一批分钟上核对
 
 先看[五组方法的状态和分母](../research/2026-12-21-fixed-roster.md)。准备仓库的核心测试环境，在根目录执行。第二条命令只向本地当前目录独占写入一份 HTML。若同名文件已存在，保留原文件，换一个新名称。

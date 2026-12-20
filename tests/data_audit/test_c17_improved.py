@@ -205,6 +205,43 @@ class ImprovedAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duration_unit'):
             self.audit([], cfg)
 
+    def test_submicrosecond_or_fractional_offset_cannot_be_a_model_boundary(self):
+        for suffix in ('.0000001', ',0000009Z', '+00:00:00.1', '-000000,9', '.0000001+00:00'):
+            with self.subTest(suffix=suffix):
+                cfg = config()
+                cfg['segments'][0]['end'] = '2017-07-03T00:40:00' + suffix
+                with self.assertRaisesRegex(ValueError, 'invalid_interval_clock'):
+                    self.audit([], cfg)
+
+    def test_duration_and_limit_do_not_depend_on_caller_precision(self):
+        from decimal import localcontext, ROUND_UP, Inexact
+        for unit, raw in (('us', '999999'), ('ms', '999.999'), ('s', '0.999999')):
+            with self.subTest(unit=unit), localcontext() as ctx:
+                cfg = config()
+                cfg['time']['duration_unit'] = unit
+                cfg['limits']['max_duration_seconds'] = .999999
+                ctx.prec, ctx.rounding = 3, ROUND_UP
+                ctx.traps[Inexact] = True
+                r = self.audit([(stamp(39, 59), raw, 'BENIGN', '')], cfg)
+                self.assertEqual(r['flows']['valid'], 1)
+                self.assertEqual(r['flow_events'].get('cross_minute', 0), 0)
+                self.assertEqual((ctx.prec, ctx.rounding, ctx.traps[Inexact]), (3, ROUND_UP, True))
+                self.assertFalse(ctx.flags[Inexact])
+
+    def test_huge_integral_durations_are_out_of_clock_range_in_every_unit(self):
+        for unit in ('us', 'ms', 's'):
+            with self.subTest(unit=unit):
+                cfg = config()
+                cfg['time']['duration_unit'] = unit
+                r = self.audit([(stamp(0), '1e999999999999999999', 'BENIGN', '')], cfg)
+                self.assertEqual(r['flows']['reasons'], {'long_flow': 1})
+
+    def test_no_rounding_of_inexact_microseconds_even_with_default_precision(self):
+        cfg = config()
+        cfg['time']['duration_unit'] = 's'
+        r = self.audit([(stamp(0), '0.99999999999999999999999999999999', 'BENIGN', '')], cfg)
+        self.assertEqual(r['flows']['reasons'], {'invalid_duration': 1})
+
     def test_unit_mismatch_fails_safe_instead_of_inventing_conversion(self):
         cfg = config()
         cfg['time']['duration_unit'] = 's'
@@ -298,6 +335,14 @@ class ImprovedAuditTests(unittest.TestCase):
         self.assertEqual(r['segments'][0]['history']['30']['valid'], 0)
         self.assertIsNone(r['high_completion']['threshold'])
         self.assertEqual(r['high_completion']['unavailable_reason'], 'NO_TRAIN_COMMON_NORMAL_MINUTES')
+
+    def test_integer_quantile_tie_stays_in_ordinary_group(self):
+        rows = [(stamp(i), 1, 'BENIGN', '') for i in range(120)]
+        for minute, count in ((39, 11), (110, 2), (111, 3)):
+            rows.extend((stamp(minute, j), 1, 'BENIGN', '') for j in range(1, count))
+        group = self.audit(rows)['high_completion']
+        self.assertEqual(group['threshold'], 2.)
+        self.assertEqual(group['test_high_normal'], 1)
 
     def test_frozen_train_linear_quantile_uses_common_normal_and_strict_test_exceedance(self):
         rows = []

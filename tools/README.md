@@ -1,5 +1,7 @@
 # 工具
 
+- C17 结构审计、G12、G13U 共用整数分位数与时长单位转换。复现历史记录时请先核[新旧工具身份和边界](../docs/research/2026-12-21-audit-precision.md)。
+
 - [固定预测复核](../docs/research/2026-12-21-fixed-roster.md)使用 `gate_fixed.review_fixed_predictions` 核对输入和结果，`fixed_view.render` 生成中文离线页。[复现步骤](../docs/guides/data-gate-review.md)仅用人工样例。
 
 - `python -m tools.data_audit.gate_supervisor` 在可信本地临时目录执行[固定 176 行人工演练](../docs/research/2026-12-21-artificial-rehearsal.md)。不接受输入路径、命令或配置，不执行检测器。

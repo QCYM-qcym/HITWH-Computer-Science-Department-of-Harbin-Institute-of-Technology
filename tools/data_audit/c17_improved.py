@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timedelta
 from decimal import Decimal, DecimalException
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -50,10 +51,41 @@ def _local_file(path):
     return path.resolve(strict=True)
 
 
+def _iso_clock_value(raw):
+    """Parse supported audit clocks without silently dropping fractional digits.
+
+    datetime.fromisoformat truncates fractions beyond microseconds and can
+    normalize a subsecond offset at zero to UTC. Reject both before parsing.
+    """
+    if (type(raw) is not str or re.search(r'[.,][0-9]{7}', raw)
+            or re.search(r'[+-][0-9]{2}(?::?[0-9]{2}){0,2}[.,][0-9]+$', raw)):
+        raise ValueError('invalid_interval_clock')
+    return datetime.fromisoformat(raw)
+
+
+def _integer_quantile(ordered, q):
+    # As in _release_minutes._features, interpolate before converting units.
+    # Use the decimal spelling of q without consulting the caller's context.
+    position = Fraction(str(q)) * (len(ordered) - 1)
+    low = int(position)
+    delta = ordered[min(low + 1, len(ordered) - 1)] - ordered[low]
+    return ordered[low] + delta * (position - low)
+
+
+def _as_microseconds(value, unit):
+    """Shift a decimal point exactly without rounding through the caller context."""
+    if not value.is_finite():
+        raise ValueError('duration')
+    if unit == 'us' or value.is_zero():
+        return value
+    sign, digits, exponent = value.as_tuple()
+    return Decimal((sign, digits, exponent + {'ms': 3, 's': 6}[unit]))
+
+
 def _clock(raw):
     """Configuration interval clocks are UTC ISO, independent of source format."""
     try:
-        value = datetime.fromisoformat(raw.replace('Z', '+00:00'))
+        value = _iso_clock_value(raw)
         if value.tzinfo is not None:
             if value.utcoffset() != timedelta(0):
                 raise ValueError('non_UTC_interval')
@@ -281,7 +313,7 @@ def audit_csv(paths, config):
     original, attempted_counts, label_anomalies = Counter(), Counter(), Counter()
     global_taint = False
     previous_end = None
-    factor = {'us': Decimal(1), 'ms': Decimal(1000), 's': Decimal(1000000)}[time['duration_unit']]
+    limit_us = _as_microseconds(Decimal(str(limits['max_duration_seconds'])), 's')
     actual_total_bytes = 0
     for file_index, path in enumerate(paths, 1):
         before = path.stat()
@@ -354,9 +386,17 @@ def audit_csv(paths, config):
                     global_taint = True
                 duration = None
                 try:
-                    duration = Decimal(row[columns['duration']]) * factor
-                    if not duration.is_finite() or duration < 0 or duration != duration.to_integral_value():
-                        raise ValueError('duration')
+                    raw_duration = Decimal(row[columns['duration']])
+                    # A positive exponent this large is already outside the
+                    # clock even in us. Never expand it or shift past MAX_EMAX.
+                    if raw_duration.is_finite() and raw_duration > 315537897599999999:
+                        record['reasons'].add('long_flow')
+                        global_taint = True
+                        duration = None
+                    else:
+                        duration = _as_microseconds(raw_duration, time['duration_unit'])
+                        if duration < 0 or duration != duration.to_integral_value():
+                            raise ValueError('duration')
                 except (DecimalException, ValueError, OverflowError):
                     record['reasons'].add('invalid_duration')
                     global_taint = True
@@ -369,7 +409,7 @@ def audit_csv(paths, config):
                         latest = end + timedelta(microseconds=time['timestamp_precision_us'] + time['duration_precision_us'] - 2)
                         record['end'] = end
                         record['possible'] = {m for m in buckets if _minute(end) <= m <= _minute(latest)}
-                        if duration > Decimal(str(limits['max_duration_seconds'])) * 1000000:
+                        if duration > limit_us:
                             record['reasons'].add('long_flow')
                         if _minute(end) != _minute(latest):
                             record['reasons'].add('precision_bucket_ambiguity')
@@ -474,10 +514,7 @@ def audit_csv(paths, config):
                         'valid_intervals': _intervals(valid, epochs)})
     threshold = None
     if train_counts:
-        values = sorted(train_counts)
-        position = (len(values) - 1) * 0.9
-        lower = int(position)
-        threshold = values[lower] + (values[min(lower + 1, len(values) - 1)] - values[lower]) * (position - lower)
+        threshold = float(_integer_quantile(sorted(train_counts), .9))
     high = [m for m in test_high_candidates if threshold is not None and len(buckets[m]['rows']) > threshold]
     high_reason = ('NO_TRAIN_COMMON_NORMAL_MINUTES' if threshold is None else
                    'NO_TEST_COMMON_VALID_NORMAL_MINUTES' if not test_normal else

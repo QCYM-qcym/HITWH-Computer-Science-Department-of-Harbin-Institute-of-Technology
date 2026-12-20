@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　按微秒核对分段、特征和高组
+
+- [上一批 e7418cf](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/e7418cf3a86f4fb096a9bbcf86aacb0b0d4d4c05) 已通过[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279615)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279717)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50667279620)。远端 Python 6,664 项通过、91 项跳过、1 项警告及 99 个子测试通过，前端 375 项通过。
+- W1 复现低精度时长及边界错误，W0 统一精确转换与整数分位数，W2 补查论文和机构记录，W3 独立核对 13 维特征和 Q90。先复现取等、低精度误差、超精度时间文本及极大指数，再修复。[前后版本与复现步骤](../research/2026-12-21-audit-precision.md)已登记。
+- 四套重点测试 123 项及 129 个子测试通过。扩展回归 2,334 项通过，10 项 Windows 权限或平台限制跳过，172 个子测试通过。补充内存抽查 512 桶 35,127 条人工记录和 4,096 组分位数，未检出差异。未访问真实载荷，未重算真实指标。本批 CI 待远端复核。
+
 ## 2026-12-21　五组方法中的三份人工结果
 
 - [上一批 0cd2354](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/0cd2354b2d7244f8a34f4ab7b32c77f149fcc4aa) 经[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294066)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294147)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50666294120)检查通过。Python 6,598 通过、91 跳过、1 警告和 99 个子测试通过，前端 375 通过。

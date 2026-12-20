@@ -10,7 +10,7 @@ import argparse
 from collections import Counter
 import csv
 from datetime import datetime, timedelta
-from decimal import Decimal, DecimalException
+from decimal import Decimal, DecimalException, localcontext
 import hashlib
 import json
 import math
@@ -146,7 +146,7 @@ def _fingerprint(values):
 def _parse_time(raw, config):
     for fmt in config['time']['formats']:
         try:
-            value = datetime.fromisoformat(raw) if fmt == 'ISO8601' else datetime.strptime(raw, fmt)
+            value = rules._iso_clock_value(raw) if fmt == 'ISO8601' else datetime.strptime(raw, fmt)
             if value.tzinfo is not None:
                 # Preserve source wall-clock aggregates; offset is not silently converted.
                 if value.utcoffset() != timedelta(0):
@@ -161,23 +161,32 @@ def _parse_time(raw, config):
 def _g12(row, config):
     bad = []
     duration_us = None
-    for key in ('duration', *rules.FEATURE_FIELDS):
-        try:
-            value = Decimal(row[config['columns'][key]])
-            if not value.is_finite() or value < 0 or value != value.to_integral_value() or key == 'protocol' and value > 255:
-                raise ValueError(key)
-            if key == 'duration':
-                factor = {'us': Decimal(1), 'ms': Decimal(1000), 's': Decimal(1000000)}[config['time']['duration_unit']]
-                value *= factor
-                if value > Decimal(str(config['limits']['max_duration_seconds'])) * 1000000:
-                    raise OverflowError('duration_cap')
-                if value != value.to_integral_value():
+    limits = config['limits']
+    # Invalid decimal spellings must not set flags on the caller's context.
+    with localcontext():
+        for key in ('duration', *rules.FEATURE_FIELDS):
+            try:
+                raw = row[config['columns'][key]]
+                if type(raw) is not str or len(raw) > limits['max_field_chars']:
                     raise ValueError(key)
-                duration_us = int(value)
-        except OverflowError as exc:
-            raise ValueError('duration_cap') from exc
-        except (ValueError, DecimalException):
-            bad.append(key)
+                value = Decimal(raw)
+                if (not value.is_finite() or value < 0 or value != value.to_integral_value()
+                        or key == 'protocol' and value > 255):
+                    raise ValueError(key)
+                if key == 'duration':
+                    # Bound before shifting exponents or expanding to an integer.
+                    # Even the largest allowed duration in us has just 11 digits.
+                    if value > 86400000000:
+                        raise OverflowError('duration_cap')
+                    micros = rules._as_microseconds(value, config['time']['duration_unit'])
+                    cap = rules._as_microseconds(Decimal(str(limits['max_duration_seconds'])), 's')
+                    if micros > cap:
+                        raise OverflowError('duration_cap')
+                    duration_us = int(micros) if micros else 0
+            except OverflowError as exc:
+                raise ValueError('duration_cap') from exc
+            except (ValueError, DecimalException):
+                bad.append(key)
     return bad, duration_us
 
 
@@ -463,10 +472,7 @@ def _conditional_policy(policy, segments, buckets):
                         'common_attack_excluded_unknown': sum(kinds[m] == 'unknown' and present(m) for m in common),
                         'common_attack_excluded_by_attempted': sum(attempted_exclusion(m) for m in common),
                         'valid_intervals': _clock_intervals(valid)})
-    threshold = None
-    if train:
-        ordered = sorted(train); position = (len(ordered) - 1) * 0.9; lower = int(position)
-        threshold = ordered[lower] + (ordered[min(lower + 1, len(ordered) - 1)] - ordered[lower]) * (position - lower)
+    threshold = float(rules._integer_quantile(sorted(train), .9)) if train else None
     high = [m for m in test_normal if threshold is not None and buckets[m]['n'] > threshold]
     days = []
     for day in sorted({m.date().isoformat() for m in buckets}):

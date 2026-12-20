@@ -2,6 +2,7 @@
 import csv
 from contextlib import closing
 from datetime import datetime, timedelta
+from decimal import Inexact, InvalidOperation, ROUND_UP, Rounded, localcontext
 import json
 from pathlib import Path
 import sqlite3
@@ -127,6 +128,81 @@ class PayloadProfileTests(unittest.TestCase):
         r = profile_csv([self.file([row(d='-1')])], config(), other)
         self.assertEqual(r['files'][0]['g12_invalid'], {'duration': 1})
 
+    def test_source_integer_is_exact_even_with_low_decimal_precision(self):
+        cfg = config()
+        with localcontext() as context:
+            context.prec = 2
+            context.rounding = ROUND_UP
+            context.traps[Inexact] = context.traps[Rounded] = True
+            context.traps[InvalidOperation] = False
+            context.clear_flags()
+            for unit, factor in (('us', 1), ('ms', 1000), ('s', 1000000)):
+                cfg['time']['duration_unit'] = unit
+                maximum = 86400000000 // factor
+                for value in (0, 12345, maximum - 1, maximum):
+                    with self.subTest(unit=unit, value=value):
+                        self.assertEqual(payload._g12(dict(zip(HEADER, row(d=str(value)))), cfg),
+                                         ([], value * factor))
+                with self.assertRaisesRegex(ValueError, '^duration_cap$'):
+                    payload._g12(dict(zip(HEADER, row(d=str(maximum + 1)))), cfg)
+                for invalid in ('-1', '0.1', 'NaN', 'Infinity', 'bad', '1e-999999999999999999'):
+                    with self.subTest(unit=unit, invalid=invalid):
+                        self.assertEqual(payload._g12(dict(zip(HEADER, row(d=invalid))), cfg),
+                                         (['duration'], None))
+            self.assertFalse(any(context.flags.values()))
+
+    def test_exact_fractional_cap_and_bounded_exponents(self):
+        cfg = config()
+        cfg['limits']['max_duration_seconds'] = .0012345
+        with localcontext() as context:
+            context.prec = 2
+            self.assertEqual(payload._g12(dict(zip(HEADER, row(d='12340e-1'))), cfg), ([], 1234))
+            for token in ('1235', '1e999999999999999999'):
+                with self.subTest(token=token), self.assertRaisesRegex(ValueError, '^duration_cap$'):
+                    payload._g12(dict(zip(HEADER, row(d=token))), cfg)
+            self.assertEqual(payload._g12(dict(zip(HEADER, row(d='0' * 2049))), cfg),
+                             (['duration'], None))
+
+    def test_all_units_bound_huge_values_before_shifting_or_expanding(self):
+        cfg = config()
+        for unit in ('us', 'ms', 's'):
+            cfg['time']['duration_unit'] = unit
+            for token in ('1e309', '1e999999999999999999'):
+                with self.subTest(unit=unit, token=token), self.assertRaisesRegex(ValueError, '^duration_cap$'):
+                    payload._g12(dict(zip(HEADER, row(d=token))), cfg)
+            for token in ('0e999999999999999999', '0e-999999999999999999'):
+                with self.subTest(unit=unit, token=token):
+                    self.assertEqual(payload._g12(dict(zip(HEADER, row(d=token))), cfg), ([], 0))
+            for token in ('1e-' + '9' * 100, '1e' + '9' * 100):
+                with self.subTest(unit=unit, token=token):
+                    self.assertEqual(payload._g12(dict(zip(HEADER, row(d=token))), cfg), (['duration'], None))
+
+    def test_iso_source_cannot_discard_submicroseconds_or_offset(self):
+        cfg = config()
+        cfg['time']['formats'] = ['ISO8601']
+        prefix = '2017-07-03T00:39:59'
+        for suffix in ('.9999999', ',9999999Z', '.0000001+00:00',
+                       '+00:00:00.001', '-00:00:00.0000001', '+00:01'):
+            with self.subTest(suffix=suffix):
+                self.assertIsNone(payload._parse_time(prefix + suffix, cfg))
+        for suffix in ('.999999', '.999999Z', '.999999+00:00'):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(payload._parse_time(prefix + suffix, cfg),
+                                 datetime(2017, 7, 3, 0, 39, 59, 999999))
+
+    def test_last_microsecond_before_boundary_is_not_a_cross_partition_flow(self):
+        rows = [row(clock(i)) for i in range(120)]
+        rows += [row('2017-07-03 00:39:59.000000', d='999999'),
+                 row('2017-07-03 00:39:59.000000', d='1000000')]
+        with localcontext() as context:
+            context.prec = 3
+            report = self.minute_audit(rows)
+        self.assertEqual(report['flow_reasons']['cross_partition'], 1)
+        train, validation, _ = report['conditional']['P_U']['segments']
+        self.assertEqual(train['eligible_completed_records'], 41)
+        self.assertEqual(validation['input_valid'], 39)
+        self.assertEqual(validation['history']['30']['input_valid'], 9)
+
     def test_index_file_is_new_and_hard_page_budget_is_enforced(self):
         cfg = config(); cfg['limits']['index_max_bytes'] = 12288
         p = self.file([row(f'2017-07-03 00:00:00.{i:06d}') for i in range(300)])
@@ -241,6 +317,23 @@ class PayloadProfileTests(unittest.TestCase):
         self.assertEqual(r['flow_reasons']['cross_partition'], 1)
         self.assertEqual(r['conditional']['P_U']['segments'][1]['input_valid'], 39)
         self.assertEqual(r['conditional']['P_U']['segments'][1]['history']['30']['input_valid'], 9)
+
+    def test_linear_training_q90_tie_is_not_a_high_completion_minute(self):
+        # The last ten train minutes have counts [1] * 9 + [11]. In the
+        # common test set, minute 110 ties Q90 and minute 111 exceeds it.
+        rows = [row(clock(i)) for i in range(120)]
+        rows.extend(row(clock(39), fp=str(i)) for i in range(2, 12))
+        rows.extend([row(clock(110), fp='2'), row(clock(111), fp='2'), row(clock(111), fp='3')])
+        report = self.minute_audit(rows)
+        for policy in ('P_U', 'P_B', 'P_A'):
+            with self.subTest(policy=policy):
+                high = report['conditional'][policy]['high_completion']
+                self.assertEqual(high['training_eligible'], 10)
+                self.assertEqual(high['threshold'], 2.)
+                self.assertIs(type(high['threshold']), float)
+                self.assertEqual((high['test_ordinary_normal'], high['test_high_normal']), (9, 1))
+                self.assertEqual(high['high_intervals'], [
+                    dict(start=clock(111), end=clock(112), minutes=1)])
 
     def test_empty_released_record_bucket_does_not_manufacture_normal(self):
         r = self.minute_audit([])

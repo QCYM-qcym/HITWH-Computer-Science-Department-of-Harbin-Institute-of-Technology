@@ -72,11 +72,7 @@ def _channel(raw):
 
 def _quantile(ordered, q):
     if all(type(v) is int for v in ordered):
-        # Integer completion counts need an exact interpolation weight. Binary
-        # 0.9 * 9 can put the result just below an integer and change strict >.
-        position = Decimal(len(ordered) - 1) * Decimal(str(q))
-        low = int(position)
-        return float(Decimal(ordered[low]) + Decimal(ordered[min(low + 1, len(ordered) - 1)] - ordered[low]) * (position - low))
+        return float(rules._integer_quantile(ordered, q))
     position = (len(ordered) - 1) * q
     low = int(position)
     return ordered[low] + (ordered[min(low + 1, len(ordered) - 1)] - ordered[low]) * (position - low)
@@ -112,13 +108,14 @@ def aggregate_candidate_records(records, max_records=10000):
         for k in ('fwd_packets', 'bwd_packets', 'fwd_length', 'bwd_length'):
             sums[k] += values[k]
         no_backward += values['bwd_packets'] == 0
-        durations.append(values['duration_us'] / 1000000)
+        durations.append(values['duration_us'])
     features = None
     if raw and eligible == raw:
         durations.sort()
         vector = [eligible, sums['fwd_packets'], sums['bwd_packets'], sums['fwd_length'], sums['bwd_length'],
                   channels['tcp'], channels['udp'], channels['known_other'], channels['unresolved'],
-                  durations[-1], _quantile(durations, 0.5), _quantile(durations, 0.95), no_backward]
+                  durations[-1] / 1_000_000, float(rules._integer_quantile(durations, 0.5) / 1_000_000),
+                  float(rules._integer_quantile(durations, 0.95) / 1_000_000), no_backward]
         features = dict(zip(FEATURE_ORDER, vector))
     return {'features': features, 'raw_records': raw, 'eligible_records': eligible,
             'excluded_records': raw - eligible, 'channels': dict(channels),
