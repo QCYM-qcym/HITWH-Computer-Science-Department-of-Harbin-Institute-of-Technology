@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　原始流率标记与校准窗口
+
+- 前批 [c9a061c](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c9a061c08c86b6fdb2d9d5291c25e753fb96d58a) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619721)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619804)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619677) 全部成功。文档 13 项、契约 21 项，合成集成 Python 6,969 项及 231 个子项通过，91 项跳过、1 个警告。前端 375 项通过。
+- [核对五个标记及人工反例](../research/2026-12-21-unused-rates.md)。旧内部核对误收原始标记错位的人工包。修复后，正确位置可通过内部比对，错位返回 `GATE_POPULATION_MISMATCH`。未改发布回执。复用滑窗、封包、历史残差和线性分位数实现。
+- 数据审计、输入、分钟和七段桥接等 1,647 项及 244 个子项通过，平台及权限限制跳过 12 项。离线浏览器核查 14 档屏宽的 98 次目录键盘跳转、56 组政策切换与打印检查，无外部请求。未执行真实模型或真实过滤。本次 CI 待远端核对。
+
 ## 2026-12-21　历史标签与共同测试分母
 
 - 前批 [12cc509](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/12cc509789afb7d62128650f06079cd4888fc9f6) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531917)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531891)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50676531882) 全部成功。文档 13 项、契约 21 项，合成集成 Python 6,907 项及 216 个子项通过，91 项跳过、1 个警告。前端 375 项及构建通过。

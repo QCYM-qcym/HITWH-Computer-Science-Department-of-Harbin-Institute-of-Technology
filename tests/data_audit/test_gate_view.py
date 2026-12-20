@@ -17,15 +17,19 @@ from tools.data_audit import gate_view
 
 
 ROOT = Path(__file__).resolve().parents[2]
+JUMPS = ('#admission', '#supply', '#policies', '#load', '#protocol', '#sources', '#history')
 
 
 class AuditHTML(HTMLParser):
     """Read table cells and controls independently of the page generator."""
 
-    def __init__(self, markup):
+    def __init__(self, markup, *, allow_directory=False):
         super().__init__()
         self.tables, self.inputs, self.unsafe = {}, [], []
         self.ids, self.labels = [], []
+        self.navs, self.links, self.headings = [], [], []
+        self.in_directory = False
+        self.allow_directory = allow_directory
         self.cell = None
         self.stacks = []
         self.feed(markup)
@@ -33,6 +37,14 @@ class AuditHTML(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'nav':
+            self.navs.append(a)
+            self.in_directory = self.allow_directory and attrs == [('aria-label', '本页目录')]
+        if tag == 'h2':
+            self.headings.append(a)
+        if (tag == 'a' and self.in_directory and len(attrs) == 1 and a.get('href') in JUMPS):
+            self.links.append(a['href'])
+            return
         if tag in ('script', 'base', 'link', 'img', 'a', 'object', 'iframe', 'form', 'embed'):
             self.unsafe.append(tag)
         self.unsafe.extend(k for k in a if k.startswith('on') or k in ('href', 'src', 'srcset'))
@@ -60,6 +72,8 @@ class AuditHTML(HTMLParser):
             self.cell.append(data)
 
     def handle_endtag(self, tag):
+        if tag == 'nav':
+            self.in_directory = False
         if tag in ('th', 'td'):
             self.rows[-1].append(''.join(self.cell).strip())
             self.cell = None
@@ -69,7 +83,31 @@ class SupplyPageTests(TestCase):
     @classmethod
     def setUpClass(cls):
         cls.html = gate_view.render()
-        cls.page = AuditHTML(cls.html)
+        cls.page = AuditHTML(cls.html, allow_directory=True)
+
+    def test_navigation_reaches_exactly_seven_headings_in_document_order(self):
+        self.assertEqual(self.page.navs, [{'aria-label': '本页目录'}])
+        self.assertEqual(self.page.links, list(JUMPS))
+        self.assertEqual(self.page.headings, [{'id': path[1:], 'tabindex': '-1'} for path in JUMPS])
+        self.assertLess(self.html.index('<nav '), self.html.index('<h2'))
+        for path in JUMPS:
+            self.assertEqual(self.page.ids.count(path[1:]), 1)
+        self.assertIn('nav a:focus-visible', self.html)
+        self.assertIn('h2:target', self.html)
+        self.assertRegex(self.html, r'@media print\s*\{\s*nav \{ display: none \}')
+        self.assertIn('break-after: avoid-page', self.html)
+
+    def test_only_exact_local_fragments_inside_the_gate_directory_are_allowed(self):
+        wrap = '<nav aria-label="本页目录"><a {}>标题</a></nav>'
+        valid = wrap.format('href="#admission"')
+        self.assertTrue(AuditHTML(valid).unsafe)  # Other offline pages allow no links.
+        self.assertTrue(AuditHTML('<a href="#admission">x</a>', allow_directory=True).unsafe)
+        for attrs in ('href="https://example.invalid"', 'href="//invalid"', 'href="file:///a"',
+                      'href="page.html#load"', 'href="#unknown"', 'href="#load?x"', 'href="#load "',
+                      'href="javascript:void(0)"', 'href="#load" onclick="x"', 'href="#load" ping="a"',
+                      'href="#load" href="#history"', 'href="#load" target="_blank"', 'href'):
+            with self.subTest(attrs=attrs):
+                self.assertTrue(AuditHTML(wrap.format(attrs), allow_directory=True).unsafe)
 
     def test_offline_static_and_explicitly_scoped(self):
         self.assertEqual(self.html, gate_view.render())

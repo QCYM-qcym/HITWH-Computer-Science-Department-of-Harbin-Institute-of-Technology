@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 未用流率和分钟标记
+
+在仓库根目录使用下文的核心 Python 环境。第一条只读四份已登记的公开 JSON，不接收参数。将输出与[已核快照](../research/2026-12-21-unused-rates.json)比对。第二条同时覆盖受污染桶、原始标记错位、人工分位数与离线页目录。
+
+```bash
+python -m tools.data_audit.gate_rate_windows
+python -m pytest -q tests/data_audit/test_gate_rate_evidence.py tests/data_audit/test_gate_population_rates.py tests/data_audit/test_gate_rate_windows.py tests/data_audit/test_gate_view.py
+```
+
+先在 `segments` 看校准和四段测试的 `current`、`h15`、`h30`。后两项都包含当前分钟。`past30_unmarked` 仅统计当前没有标记的历史相交项。`calibration_indices` 从 0 起，`calibration_ranks` 的秩从 1 起。[人工对照](../research/2026-12-21-unused-rates.md)区分涉及范围和残差变化。离线页顶端可用 Tab 和 Enter 直达七节，第三节用方向键切换政策，打印隐藏目录。
+
 ## 当前正常与此前 30 分钟的标签
 
 第一条读取固定的四份历史汇总，不接收用户输入或数据路径。输出与[机读记录](../research/2026-12-21-test-label-history.json)相同。第二条同时核对人工分钟包、完整窗口构造和离线第七节。

@@ -162,9 +162,36 @@ def _measure(minutes, segments):
         channels.append(totals)
         unresolved.append(trajectory)
         labels.append(_record_labels(minutes, segment, indices))
-    return dict(record_channels=dict(segments=channels), record_labels=dict(segments=labels),
+    issues = {s.id: {} for s in segments}
+    for t, key, b in zip(times, minutes.segment_ids, minutes.bucket_counts, strict=True):
+        if b.unused_field_issue_records:
+            issues[key][t] = (b.unused_field_issue_records, b.eligible_records, b.excluded_records)
+    return dict(record_channels=dict(segments=channels), record_labels=dict(segments=labels), issues=issues,
                 unresolved=dict(segments=unresolved), policies={
         name: _policy(minutes, groups, histories, column) for column, name in enumerate(POLICIES)})
+
+
+def _compare_issues(measured, source):
+    # In a tainted bucket raw flags only bound the eligible count. Accept
+    # this projection only when the lower bounds (including the reported
+    # occupied minutes) account for the entire historical eligible total.
+    impact = source.get('all_column_filter_impact')
+    _require(type(impact) is dict and type(impact.get('affected_intervals')) is list)
+    affected = gate_supply._minutes(impact['affected_intervals'])
+    issues = measured.get('issues')
+    _require(type(issues) is dict and issues.keys() == {s['id'] for s in measured['record_channels']['segments']})
+    ledger = {}
+    for buckets in issues.values():
+        for t, (raw, n, excluded) in buckets.items():
+            _require(all(type(v) is int and v >= 0 for v in (raw, n, excluded)) and 0 < raw <= n + excluded)
+            flagged = max(raw - excluded, int(t in affected))
+            _require(t not in ledger and flagged <= min(raw, n))
+            ledger[t] = dict(n=n, other_field_issues=flagged)
+    _require(codec._same(impact, c17_g13u.payload._filter_impact(ledger, ledger)))
+    for policy in POLICIES:
+        for row in source['policies'][policy]['segments']:
+            expected = c17_g13u.payload._filter_impact(ledger, issues[row['id']])
+            _require(codec._same(row.get('all_column_filter_impact'), expected))
 
 
 def _compare(measured, source):
@@ -186,6 +213,7 @@ def _compare(measured, source):
         expected.append({key: row[key] for key in _UNRESOLVED_FIELDS})
     _require(codec._same(measured.get('unresolved'), dict(segments=expected)))
     _require(codec._same(measured.get('record_labels'), _expected_record_labels(source, channels)))
+    _compare_issues(measured, source)
     for name in POLICIES:
         actual, expected = measured['policies'][name], source['policies'][name]
         for row, reference in zip(actual['segments'], expected['segments'], strict=True):
@@ -238,6 +266,19 @@ def _summary(audit):
     return summary
 
 
+def _check_rate_evidence(minutes, evidence):
+    # Only the pinned five-file proof identifies all raw issues as eligible
+    # and located in five distinct valid buckets. No general raw=eligible rule.
+    from . import gate_rate_evidence
+
+    stamps = gate_rate_evidence.validate(evidence[0], evidence[1], evidence[2]['actual_result'])
+    observed = tuple((t, b.unused_field_issue_records, valid)
+                     for t, b, valid in zip(minutes.timestamps, minutes.bucket_counts, minutes.source_valid, strict=True)
+                     if b.unused_field_issue_records)
+    _require(type(stamps) is tuple and len(stamps) == len(set(stamps)) == 5
+             and codec._same(observed, tuple((t, 1, True) for t in stamps)))
+
+
 def verify_population(minutes: ReleaseMinuteResult, segments: tuple[ReleaseSegment, ...]) -> dict:
     """Require a sealed raw result matching the pinned five-source, seven-segment audit."""
     try:
@@ -255,6 +296,7 @@ def verify_population(minutes: ReleaseMinuteResult, segments: tuple[ReleaseSegme
         for actual, ref in zip(decoded.segments, profile['segments'], strict=True):
             _require((actual.id, actual.role, actual.start.isoformat(), actual.end.isoformat()) ==
                      (ref['id'], ref['role'], ref['start'], ref['end']))
+        _check_rate_evidence(decoded.minutes, evidence)
         measured = _measure(decoded.minutes, decoded.segments)
         _compare(measured, audit['actual_result'])
         summary = _summarize_measured(measured)

@@ -17,7 +17,7 @@ def fixture():
     return _artificial_population()
 
 
-def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False):
+def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False, issues=()):
     # Five artificial sources. A second, independent counter ledger supplies
     # the historical G13U functions without ever opening a ZIP, CSV or database.
     parts, specs, ledger, sources = [], [], {}, [[] for _ in range(5)]
@@ -52,6 +52,8 @@ def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False):
                     slot['definite_attack'] = True
                 slot['raw'] += 1
                 slot['raw_channels'][channel] += 1
+                if (j, k, n) in issues:
+                    values.update({'Flow Packets/s': 'Infinity', 'Flow Bytes/s': 'Infinity'})
                 spec['source_labels'][values.get('Label', 'BENIGN')] += 1
                 spec['source_categories'][values.get('Attempted Category', '-1')] += 1
                 sources[max(0, j - 2)].append(values)
@@ -60,6 +62,7 @@ def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False):
                     slot['tainted'] = True
                     continue
                 slot['n'] += 1
+                slot['other_field_issues'] += 'Flow Packets/s' in values
                 slot['attempted'] += labels[0] == 'unknown'
                 slot['eligible_channels'][channel] += 1
                 for policy, kind in zip(c17_g13u.POLICIES, labels, strict=True):
@@ -78,6 +81,7 @@ def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False):
     minutes = make_result(tuple(tuple(group) for group in sources), segments)
     encode_release_minute_package(minutes, segments)
     return minutes, segments, dict(policies=reports, record_channels=dict(segments=channels),
+                                   all_column_filter_impact=c17_g13u.payload._filter_impact(ledger, ledger),
                                    unresolved=dict(segments=unresolved))
 
 

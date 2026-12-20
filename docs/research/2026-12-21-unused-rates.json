@@ -1,0 +1,138 @@
+{
+  "alarm_change": null,
+  "calibration_indices": [
+    97,
+    127,
+    142
+  ],
+  "calibration_ranks": {
+    "lower_rank": 146,
+    "max_strict_exceedances": 2,
+    "n": 148,
+    "upper_rank": 147,
+    "upper_weight": 0.53
+  },
+  "execution_permitted": false,
+  "filter_executed": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "report_sha256": "55b3aaec2d07632a2ae0b704227c189815a5d78055af550d0c399a47bc8a4962",
+  "schema": "G13U_UNUSED_RATE_WINDOWS_V1",
+  "scope": "PUBLISHED_COMMON_WINDOW_OVERLAP_ONLY",
+  "score_calibration": "NOT_RUN",
+  "segments": [
+    {
+      "common": 150,
+      "current": 0,
+      "g12_valid_marked": 0,
+      "h15": 0,
+      "h30": 0,
+      "h30_by_count": {
+        "0": 150
+      },
+      "id": "train",
+      "past30": 0,
+      "past30_unmarked": 0
+    },
+    {
+      "common": 88,
+      "current": 0,
+      "g12_valid_marked": 0,
+      "h15": 0,
+      "h30": 0,
+      "h30_by_count": {
+        "0": 88
+      },
+      "id": "validation",
+      "past30": 0,
+      "past30_unmarked": 0
+    },
+    {
+      "common": 148,
+      "current": 3,
+      "g12_valid_marked": 2,
+      "h15": 37,
+      "h30": 51,
+      "h30_by_count": {
+        "0": 97,
+        "1": 44,
+        "2": 7
+      },
+      "id": "calibration",
+      "past30": 50,
+      "past30_unmarked": 48
+    },
+    {
+      "common": 454,
+      "current": 0,
+      "g12_valid_marked": 0,
+      "h15": 0,
+      "h30": 0,
+      "h30_by_count": {
+        "0": 454
+      },
+      "id": "test_tuesday",
+      "past30": 0,
+      "past30_unmarked": 0
+    },
+    {
+      "common": 475,
+      "current": 1,
+      "g12_valid_marked": 0,
+      "h15": 16,
+      "h30": 31,
+      "h30_by_count": {
+        "0": 444,
+        "1": 31
+      },
+      "id": "test_wednesday",
+      "past30": 30,
+      "past30_unmarked": 30
+    },
+    {
+      "common": 452,
+      "current": 1,
+      "g12_valid_marked": 0,
+      "h15": 16,
+      "h30": 31,
+      "h30_by_count": {
+        "0": 421,
+        "1": 31
+      },
+      "id": "test_thursday",
+      "past30": 30,
+      "past30_unmarked": 30
+    },
+    {
+      "common": 450,
+      "current": 0,
+      "g12_valid_marked": 0,
+      "h15": 0,
+      "h30": 0,
+      "h30_by_count": {
+        "0": 450
+      },
+      "id": "test_friday",
+      "past30": 0,
+      "past30_unmarked": 0
+    }
+  ],
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "test": {
+    "common": 1831,
+    "current": 2,
+    "h15": 32,
+    "h30": 62,
+    "past30": 60,
+    "past30_unmarked": 60
+  },
+  "test_h30_high": {
+    "P_A": 0,
+    "P_B": 0,
+    "P_U": 0
+  }
+}

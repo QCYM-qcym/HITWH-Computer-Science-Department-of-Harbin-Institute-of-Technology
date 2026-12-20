@@ -37,6 +37,38 @@ _LINEAGE = {'rows': '原始记录', 'outside': '区间外', 'registered': '区�
 
 # Keep the shared stylesheet byte-stable for the saved IF report.
 _GATE_STYLE = """
+nav ol {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+nav a {
+  display: block;
+  padding: 9px 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--blue);
+  font-size: .86rem;
+  text-align: center;
+  text-underline-offset: .2em;
+}
+nav a:hover { background: #edf3fa }
+nav a:focus-visible, h2:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+@media screen {
+  h2[id] { scroll-margin-top: 2rem }
+  h2:target { color: var(--blue); text-decoration: underline; text-underline-offset: .2em }
+}
+@media screen and (max-width: 900px) {
+  nav ol { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
+@media screen and (max-width: 510px) {
+  nav ol { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  nav a { text-align: left; padding-left: 12px }
+}
 .population {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -89,6 +121,11 @@ _GATE_STYLE = """
   #lineage tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media print {
+  nav { display: none }
+  h2, h3, summary, thead { break-after: avoid-page }
+  h2:focus-visible { outline: none }
+  tr, .notes p { break-inside: avoid-page }
+  p { orphans: 2; widows: 2 }
   main > section:nth-of-type(2) { break-inside: avoid }
   main > section:nth-of-type(3) { break-inside: auto }
   .population { grid-template-columns: repeat(4, minmax(0, 1fr)) }
@@ -478,14 +515,26 @@ def render() -> str:
     <p>以上按分钟计。测试段按 P_U 划分，有 <b>{test['normal']:,} 分钟正常候选</b>、<b>{test['attack']:,} 分钟攻击</b>和 {test['unknown']:,} 分钟未知。模型共同有效分钟还需核对各方法的实际评分覆盖。</p>
   </header>
 
+  <nav aria-label="本页目录">
+    <ol>
+      <li><a href="#admission">01 准入清单</a></li>
+      <li><a href="#supply">02 分钟供应</a></li>
+      <li><a href="#policies">03 标签口径</a></li>
+      <li><a href="#load">04 高组样本</a></li>
+      <li><a href="#protocol">05 未解析记录</a></li>
+      <li><a href="#sources">06 分日来源</a></li>
+      <li><a href="#history">07 历史标签</a></li>
+    </ol>
+  </nav>
+
   <section>
-    <h2><span>01</span>试点准入清单</h2>
+    <h2 id="admission" tabindex="-1"><span>01</span>试点准入清单</h2>
     {_decisions(design)}
     <p class="note">本页核对已登记的证据和试点草案。来源与模型执行未认证，页面不授予执行权限。</p>
   </section>
 
   <section class="supply">
-    <h2><span>02</span>四个阶段各有多少可用分钟？</h2>
+    <h2 id="supply" tabindex="-1"><span>02</span>四个阶段各有多少可用分钟？</h2>
     <div class="split">
       <div>
         {_stage_table(stages)}
@@ -501,7 +550,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>03</span>如何处理 Attempted 记录？</h2>
+    <h2 id="policies" tabindex="-1"><span>03</span>如何处理 Attempted 记录？</h2>
     <div class="split">
       <fieldset>
         <legend>切换审计口径，仅改变显示</legend>
@@ -537,7 +586,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>04</span>能据此判断持续高负载吗？</h2>
+    <h2 id="load" tabindex="-1"><span>04</span>能据此判断持续高负载吗？</h2>
     <div class="split">
       <div>
         <p>训练段正常候选的每分钟完成记录数，第 90 百分位为 <b>{high['threshold']:,.1f}</b> 条。测试段正常候选须严格超过这个数才进入高组。</p>
@@ -560,7 +609,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>05</span>历史窗口能避开未解析记录吗？</h2>
+    <h2 id="protocol" tabindex="-1"><span>05</span>历史窗口能避开未解析记录吗？</h2>
     <div class="split">
       <div>
         <p>一分钟内只要有一条记录的源协议字段为 0，就记作“含 0”。共同有效的测试分钟中，含 0 的比例为 <b>{_ratio(occupancy['test_occupied'], occupancy['test_common'])}</b>。</p>
@@ -576,7 +625,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>06</span>五天的来源记录如何对应到可用分钟？</h2>
+    <h2 id="sources" tabindex="-1"><span>06</span>五天的来源记录如何对应到可用分钟？</h2>
     <p>按源文件日期核对原始记录，再按名义完成时刻判断记录是否落在登记区间内。前五项按条计，最后一项按分钟计。周一合并训练、验证和校准的计数，各段分别预热。</p>
     {_lineage_table(lineage)}
     <p class="note">从原始记录数中减去区间外记录数，得到区间内完成的记录数。再扣除开始时刻早于本段的跨界记录，得到逐行合格数。</p>
@@ -584,7 +633,7 @@ def render() -> str:
   </section>
 
   <section>
-    <h2><span>07</span>当前正常的测试分钟，过去 30 分钟也都正常吗？</h2>
+    <h2 id="history" tabindex="-1"><span>07</span>当前正常的测试分钟，过去 30 分钟也都正常吗？</h2>
     <div class="split">
       <div>
         <p>只看同时满足 H15 和 H30 的测试分钟。按 P_U，当前正常的 {pu['current']:,} 分钟中，有 <b>{pu['affected']:,} 分钟</b>的历史含有攻击或未知标签。</p>

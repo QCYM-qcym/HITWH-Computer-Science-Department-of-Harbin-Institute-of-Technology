@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已核对相同测试端点的历史标签，当前正常分母保持不变",
+  "theme": "S2 已修复未用流率标记错位，核对了校准和测试窗口",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 12cc509 三项远端检查通过。已核对五份文件、七段原始记录和时间边界。",
-    "P_U 下 1,128 个当前正常测试分钟中，有 336 个在此前 30 分钟出现过攻击或未知标签。这些分钟保留在原分母中。",
-    "周四仍有六种组合符合已核条件。用人工封包与独立滚动窗口复核了两段历史范围，未据此估算误报。",
-    "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
+    "前批 c9a061c 三项远端检查通过。已核对相同测试端点的当前标签与此前 30 分钟的历史构成。",
+    "五条记录合计十个非有限流率值，涉及 51 个校准窗口、62 个测试窗口。人工回放确认窗口相交不代表残差一定变化。",
+    "分钟包复验现逐一核对标记位置、计数和有效性。离线页面支持七节键盘跳转。",
+    "S2 仍为 BLOCKED，D1–D6 保持原状态。未过滤真实数据，真实模型和正式实验未执行。本批 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G12",
-      "text": "核对未用流率字段的非有限值与原始桶标记、逐行资格和窗口位置，区分接触范围和实际分数变化。",
-      "path": "docs/research/2026-12-21-test-label-history.md"
+      "id": "ENG-G13",
+      "text": "按作者说明小节、类别与纳秒时间常数核对标注程序，区分重复说明、时刻差异和标签差异。不得据此重标。",
+      "path": "docs/research/2026-12-21-gate-source-review.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "五条未用流率异常与校准、测试窗口",
+      "path": "docs/research/2026-12-21-unused-rates.md"
+    },
     {
       "label": "相同测试端点的历史标签与分母",
       "path": "docs/research/2026-12-21-test-label-history.md"
@@ -4517,6 +4521,19 @@
     ],
     "history_used_to_restrict_test": false,
     "scope": "PUBLISHED_NORMAL_HISTORY_COUNTS_ONLY",
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
+  },
+  "unused_rate_review": {
+    "report": "docs/research/2026-12-21-unused-rates.json",
+    "report_sha256": "55b3aaec2d07632a2ae0b704227c189815a5d78055af550d0c399a47bc8a4962",
+    "scope": "PUBLISHED_COMMON_WINDOW_OVERLAP_ONLY",
+    "marked_records": 5,
+    "calibration_h30": 51,
+    "test_h30": 62,
+    "filter_executed": false,
+    "alarm_change": null,
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null
