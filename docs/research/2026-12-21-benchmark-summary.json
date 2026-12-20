@@ -1,0 +1,1690 @@
+{
+  "scope": "THIRD_PARTY_STATISTICS_ONLY_NO_GENERATOR_BINDING",
+  "generated_at_utc": "2026-10-28T12:10:09.634056+00:00",
+  "source_commit": "8aa2f61ccb1e4878cf349d9ff10c1c010419b221",
+  "sources": [
+    {
+      "url": "https://github.com/pedro-fs-garcia/nids-xai-benchmark/blob/8aa2f61ccb1e4878cf349d9ff10c1c010419b221/scripts/inspecionar_cicids2017.py",
+      "bytes": 26351,
+      "git_blob": "2c66740f0f98cddd7293b973909d00eaa53ec1fc",
+      "sha256": "6ae0c140b208617ed768cb6dc14ff60b1ffec3a2155b36b110151d213a23c35b"
+    },
+    {
+      "url": "https://github.com/pedro-fs-garcia/nids-xai-benchmark/blob/8aa2f61ccb1e4878cf349d9ff10c1c010419b221/relatorios/inspecao-cicids2017.json",
+      "bytes": 192305,
+      "git_blob": "46211eca1167737ca41964312f3172f2d339b791",
+      "sha256": "71f928964e8842f2e2266403b975ba4e6ace85caf4f9f40fb00cf95c6e8e9d10"
+    },
+    {
+      "url": "https://github.com/pedro-fs-garcia/nids-xai-benchmark/blob/8aa2f61ccb1e4878cf349d9ff10c1c010419b221/relatorios/inspecao-cicids2017.md",
+      "bytes": 21793,
+      "git_blob": "64f674e12f9b8b12f535c8118f3574a0c9eff6c7",
+      "sha256": "b595862095e4501a2194a0007f1c3e4f5b198eb61f1cf3172388fad5b850e5a2"
+    }
+  ],
+  "reported_script_sha256": "cac17aa240f7140d91e62a988f88a848506ead5bedda2b4e11a4ce253f4a0061",
+  "script_matches_report": false,
+  "archive_entries": [
+    {
+      "file": "friday.csv",
+      "bytes": 285188226,
+      "crc32": "2acdecd2",
+      "matches": true
+    },
+    {
+      "file": "monday.csv",
+      "bytes": 207875155,
+      "crc32": "e08d4445",
+      "matches": true
+    },
+    {
+      "file": "thursday.csv",
+      "bytes": 189519159,
+      "crc32": "fe95440c",
+      "matches": true
+    },
+    {
+      "file": "tuesday.csv",
+      "bytes": 178397720,
+      "crc32": "df090cf7",
+      "matches": true
+    },
+    {
+      "file": "wednesday.csv",
+      "bytes": 291290505,
+      "crc32": "f5b1c8f4",
+      "matches": true
+    }
+  ],
+  "integrity_equal": true,
+  "integrity": [
+    {
+      "name": "monday.csv",
+      "bytes": 207875155,
+      "sha256": "51fe5dc962626efb4ae70dce0303072fb780da0932822b651202ee9c2fbc1aff",
+      "crc32": "e08d4445"
+    },
+    {
+      "name": "tuesday.csv",
+      "bytes": 178397720,
+      "sha256": "e2a0a5b631dfc6b455cc9f9a88b944110637d70a7f74171473925f76f38b6b0c",
+      "crc32": "df090cf7"
+    },
+    {
+      "name": "wednesday.csv",
+      "bytes": 291290505,
+      "sha256": "bf46c5f3c792e8817381f724511229569606918eaf07ac986d7a2592b6341bc2",
+      "crc32": "f5b1c8f4"
+    },
+    {
+      "name": "thursday.csv",
+      "bytes": 189519159,
+      "sha256": "78a4d11eaf473d099e30e71ddb01e0f38218e844c0a9cdd36602145d674af482",
+      "crc32": "fe95440c"
+    },
+    {
+      "name": "friday.csv",
+      "bytes": 285188226,
+      "sha256": "ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0",
+      "crc32": "2acdecd2"
+    },
+    {
+      "name": "CICIDS2017_improved.zip",
+      "bytes": 343549013,
+      "sha256": "97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883",
+      "crc32": "5695be9c"
+    }
+  ],
+  "header": [
+    "id",
+    "Flow ID",
+    "Src IP",
+    "Src Port",
+    "Dst IP",
+    "Dst Port",
+    "Protocol",
+    "Timestamp",
+    "Flow Duration",
+    "Total Fwd Packet",
+    "Total Bwd packets",
+    "Total Length of Fwd Packet",
+    "Total Length of Bwd Packet",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Bwd PSH Flags",
+    "Fwd URG Flags",
+    "Bwd URG Flags",
+    "Fwd RST Flags",
+    "Bwd RST Flags",
+    "Fwd Header Length",
+    "Bwd Header Length",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Packet Length Min",
+    "Packet Length Max",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "CWR Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Average Packet Size",
+    "Fwd Segment Size Avg",
+    "Bwd Segment Size Avg",
+    "Fwd Bytes/Bulk Avg",
+    "Fwd Packet/Bulk Avg",
+    "Fwd Bulk Rate Avg",
+    "Bwd Bytes/Bulk Avg",
+    "Bwd Packet/Bulk Avg",
+    "Bwd Bulk Rate Avg",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "FWD Init Win Bytes",
+    "Bwd Init Win Bytes",
+    "Fwd Act Data Pkts",
+    "Fwd Seg Size Min",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min",
+    "ICMP Code",
+    "ICMP Type",
+    "Total TCP Flow Time",
+    "Label",
+    "Attempted Category"
+  ],
+  "complete_groups": 2099976,
+  "complete_excess": 0,
+  "daily": [
+    {
+      "file": "monday.csv",
+      "records": 371624,
+      "numeric_problem_rows": 3,
+      "timestamp_min": "2017-07-03 11:55:58.598308",
+      "timestamp_max": "2017-07-03 20:01:34.352593",
+      "label_category": [
+        {
+          "label": "BENIGN",
+          "category": "-1",
+          "rows": 371624
+        }
+      ],
+      "fields": {
+        "Protocol": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 305,
+          "negative": 0,
+          "min": 0,
+          "max": 17
+        },
+        "Flow Duration": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 3,
+          "negative": 0,
+          "min": 0,
+          "max": 119999987
+        },
+        "Total Fwd Packet": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 8,
+          "negative": 0,
+          "min": 0,
+          "max": 219759
+        },
+        "Total Bwd packets": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 5217,
+          "negative": 0,
+          "min": 0,
+          "max": 291922
+        },
+        "Total Length of Fwd Packet": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 12606,
+          "negative": 0,
+          "min": 0,
+          "max": 908786
+        },
+        "Total Length of Bwd Packet": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 18162,
+          "negative": 0,
+          "min": 0,
+          "max": 655452323
+        },
+        "Fwd Header Length": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 405,
+          "negative": 46,
+          "min": -32496,
+          "max": 32652
+        },
+        "Bwd Header Length": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 5220,
+          "negative": 85,
+          "min": -32764,
+          "max": 32632
+        },
+        "Flow Bytes/s": {
+          "finite": 371621,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 3,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 11593,
+          "negative": 0,
+          "min": 0,
+          "max": 171166666.66666666
+        },
+        "Flow Packets/s": {
+          "finite": 371621,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 3,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 0.025002704459199,
+          "max": 2000000
+        },
+        "ICMP Code": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 12,
+          "negative": 371532,
+          "min": -1,
+          "max": 10
+        },
+        "ICMP Type": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 371532,
+          "min": -1,
+          "max": 11
+        },
+        "Fwd Packet Length Max": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 12606,
+          "negative": 0,
+          "min": 0.0,
+          "max": 23360.0
+        },
+        "Bwd Packet Length Max": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 18162,
+          "negative": 0,
+          "min": 0.0,
+          "max": 13140.0
+        },
+        "Fwd Packet Length Mean": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 12606,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4613.126903553298
+        },
+        "Bwd Packet Length Mean": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 18162,
+          "negative": 0,
+          "min": 0.0,
+          "max": 2976.3168807752977
+        },
+        "Fwd Segment Size Avg": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 12606,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4613.1269035533
+        },
+        "Bwd Segment Size Avg": {
+          "finite": 371624,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 18162,
+          "negative": 0,
+          "min": 0.0,
+          "max": 2976.3168807752986
+        }
+      },
+      "exceptions": {
+        "Flow Bytes/s": [
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        "Flow Packets/s": [
+          0,
+          0,
+          0,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "file": "tuesday.csv",
+      "records": 322078,
+      "numeric_problem_rows": 0,
+      "timestamp_min": "2017-07-04 11:53:44.398274",
+      "timestamp_max": "2017-07-04 20:00:30.041663",
+      "label_category": [
+        {
+          "label": "BENIGN",
+          "category": "-1",
+          "rows": 315106
+        },
+        {
+          "label": "FTP-Patator",
+          "category": "-1",
+          "rows": 3972
+        },
+        {
+          "label": "FTP-Patator - Attempted",
+          "category": "0",
+          "rows": 10
+        },
+        {
+          "label": "FTP-Patator - Attempted",
+          "category": "2",
+          "rows": 2
+        },
+        {
+          "label": "SSH-Patator",
+          "category": "-1",
+          "rows": 2961
+        },
+        {
+          "label": "SSH-Patator - Attempted",
+          "category": "3",
+          "rows": 27
+        }
+      ],
+      "fields": {
+        "Protocol": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 311,
+          "negative": 0,
+          "min": 0,
+          "max": 17
+        },
+        "Flow Duration": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 1,
+          "max": 119999977
+        },
+        "Total Fwd Packet": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 6,
+          "negative": 0,
+          "min": 0,
+          "max": 206445
+        },
+        "Total Bwd packets": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 4420,
+          "negative": 0,
+          "min": 0,
+          "max": 276073
+        },
+        "Total Length of Fwd Packet": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 14021,
+          "negative": 0,
+          "min": 0,
+          "max": 2429858
+        },
+        "Total Length of Bwd Packet": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19003,
+          "negative": 0,
+          "min": 0,
+          "max": 627039032
+        },
+        "Fwd Header Length": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 440,
+          "negative": 60,
+          "min": -32632,
+          "max": 32740
+        },
+        "Bwd Header Length": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 4420,
+          "negative": 82,
+          "min": -32444,
+          "max": 32652
+        },
+        "Flow Bytes/s": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 13260,
+          "negative": 0,
+          "min": 0,
+          "max": 169722222.2222222
+        },
+        "Flow Packets/s": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 0.0250006650176894,
+          "max": 2000000
+        },
+        "ICMP Code": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 321955,
+          "min": -1,
+          "max": 10
+        },
+        "ICMP Type": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 321955,
+          "min": -1,
+          "max": 3
+        },
+        "Fwd Packet Length Max": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 14021,
+          "negative": 0,
+          "min": 0.0,
+          "max": 24820.0
+        },
+        "Bwd Packet Length Max": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19003,
+          "negative": 0,
+          "min": 0.0,
+          "max": 13140.0
+        },
+        "Fwd Packet Length Mean": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 14021,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4080.837837837837
+        },
+        "Bwd Packet Length Mean": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19003,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3647.1686746987934
+        },
+        "Fwd Segment Size Avg": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 14021,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4080.837837837838
+        },
+        "Bwd Segment Size Avg": {
+          "finite": 322078,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19003,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3647.1686746987953
+        }
+      },
+      "exceptions": {}
+    },
+    {
+      "file": "wednesday.csv",
+      "records": 496641,
+      "numeric_problem_rows": 1,
+      "timestamp_min": "2017-07-05 11:42:42.084372",
+      "timestamp_max": "2017-07-05 20:10:14.557249",
+      "label_category": [
+        {
+          "label": "BENIGN",
+          "category": "-1",
+          "rows": 319120
+        },
+        {
+          "label": "DoS GoldenEye",
+          "category": "-1",
+          "rows": 7567
+        },
+        {
+          "label": "DoS GoldenEye - Attempted",
+          "category": "0",
+          "rows": 80
+        },
+        {
+          "label": "DoS Hulk",
+          "category": "-1",
+          "rows": 158468
+        },
+        {
+          "label": "DoS Hulk - Attempted",
+          "category": "0",
+          "rows": 579
+        },
+        {
+          "label": "DoS Hulk - Attempted",
+          "category": "4",
+          "rows": 2
+        },
+        {
+          "label": "DoS Slowhttptest",
+          "category": "-1",
+          "rows": 1740
+        },
+        {
+          "label": "DoS Slowhttptest - Attempted",
+          "category": "0",
+          "rows": 563
+        },
+        {
+          "label": "DoS Slowhttptest - Attempted",
+          "category": "4",
+          "rows": 1
+        },
+        {
+          "label": "DoS Slowhttptest - Attempted",
+          "category": "6",
+          "rows": 2804
+        },
+        {
+          "label": "DoS Slowloris",
+          "category": "-1",
+          "rows": 3859
+        },
+        {
+          "label": "DoS Slowloris - Attempted",
+          "category": "0",
+          "rows": 1705
+        },
+        {
+          "label": "DoS Slowloris - Attempted",
+          "category": "2",
+          "rows": 3
+        },
+        {
+          "label": "DoS Slowloris - Attempted",
+          "category": "4",
+          "rows": 1
+        },
+        {
+          "label": "DoS Slowloris - Attempted",
+          "category": "5",
+          "rows": 138
+        },
+        {
+          "label": "Heartbleed",
+          "category": "-1",
+          "rows": 11
+        }
+      ],
+      "fields": {
+        "Protocol": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 318,
+          "negative": 0,
+          "min": 0,
+          "max": 17
+        },
+        "Flow Duration": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 1,
+          "negative": 0,
+          "min": 0,
+          "max": 119999998
+        },
+        "Total Fwd Packet": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 14,
+          "negative": 0,
+          "min": 0,
+          "max": 203943
+        },
+        "Total Bwd packets": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 7592,
+          "negative": 0,
+          "min": 0,
+          "max": 272354
+        },
+        "Total Length of Fwd Packet": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19745,
+          "negative": 0,
+          "min": 0,
+          "max": 819734
+        },
+        "Total Length of Bwd Packet": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 27195,
+          "negative": 0,
+          "min": 0,
+          "max": 627046403
+        },
+        "Fwd Header Length": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 356,
+          "negative": 64,
+          "min": -32572,
+          "max": 32740
+        },
+        "Bwd Header Length": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 7597,
+          "negative": 88,
+          "min": -32480,
+          "max": 32584
+        },
+        "Flow Bytes/s": {
+          "finite": 496640,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 1,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 18376,
+          "negative": 0,
+          "min": 0,
+          "max": 253000000
+        },
+        "Flow Packets/s": {
+          "finite": 496640,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 1,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 0.0250043192877876,
+          "max": 2000000
+        },
+        "ICMP Code": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 8,
+          "negative": 496617,
+          "min": -1,
+          "max": 10
+        },
+        "ICMP Type": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 1,
+          "negative": 496617,
+          "min": -1,
+          "max": 8
+        },
+        "Fwd Packet Length Max": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19745,
+          "negative": 0,
+          "min": 0.0,
+          "max": 24820.0
+        },
+        "Bwd Packet Length Max": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 27195,
+          "negative": 0,
+          "min": 0.0,
+          "max": 19530.0
+        },
+        "Fwd Packet Length Mean": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19745,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4503.205882352941
+        },
+        "Bwd Packet Length Mean": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 27195,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4370.686524002315
+        },
+        "Fwd Segment Size Avg": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 19745,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4503.205882352941
+        },
+        "Bwd Segment Size Avg": {
+          "finite": 496641,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 27195,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4370.6865240023135
+        }
+      },
+      "exceptions": {
+        "Flow Bytes/s": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "Flow Packets/s": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "file": "thursday.csv",
+      "records": 362076,
+      "numeric_problem_rows": 1,
+      "timestamp_min": "2017-07-06 11:59:00.490140",
+      "timestamp_max": "2017-07-06 20:04:36.513760",
+      "label_category": [
+        {
+          "label": "BENIGN",
+          "category": "-1",
+          "rows": 288172
+        },
+        {
+          "label": "Infiltration",
+          "category": "-1",
+          "rows": 36
+        },
+        {
+          "label": "Infiltration - Attempted",
+          "category": "0",
+          "rows": 42
+        },
+        {
+          "label": "Infiltration - Attempted",
+          "category": "2",
+          "rows": 3
+        },
+        {
+          "label": "Infiltration - Portscan",
+          "category": "-1",
+          "rows": 71767
+        },
+        {
+          "label": "Web Attack - Brute Force",
+          "category": "-1",
+          "rows": 73
+        },
+        {
+          "label": "Web Attack - Brute Force - Attempted",
+          "category": "0",
+          "rows": 1214
+        },
+        {
+          "label": "Web Attack - Brute Force - Attempted",
+          "category": "2",
+          "rows": 7
+        },
+        {
+          "label": "Web Attack - Brute Force - Attempted",
+          "category": "4",
+          "rows": 71
+        },
+        {
+          "label": "Web Attack - SQL Injection",
+          "category": "-1",
+          "rows": 13
+        },
+        {
+          "label": "Web Attack - SQL Injection - Attempted",
+          "category": "0",
+          "rows": 1
+        },
+        {
+          "label": "Web Attack - SQL Injection - Attempted",
+          "category": "2",
+          "rows": 4
+        },
+        {
+          "label": "Web Attack - XSS",
+          "category": "-1",
+          "rows": 18
+        },
+        {
+          "label": "Web Attack - XSS - Attempted",
+          "category": "0",
+          "rows": 651
+        },
+        {
+          "label": "Web Attack - XSS - Attempted",
+          "category": "2",
+          "rows": 4
+        }
+      ],
+      "fields": {
+        "Protocol": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 281,
+          "negative": 0,
+          "min": 0,
+          "max": 17
+        },
+        "Flow Duration": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 1,
+          "negative": 0,
+          "min": 0,
+          "max": 119999993
+        },
+        "Total Fwd Packet": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 4,
+          "negative": 0,
+          "min": 0,
+          "max": 200754
+        },
+        "Total Bwd packets": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 34610,
+          "negative": 0,
+          "min": 0,
+          "max": 270687
+        },
+        "Total Length of Fwd Packet": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 85953,
+          "negative": 0,
+          "min": 0,
+          "max": 12870252
+        },
+        "Total Length of Bwd Packet": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 89849,
+          "negative": 0,
+          "min": 0,
+          "max": 627040563
+        },
+        "Fwd Header Length": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 474,
+          "negative": 99,
+          "min": -32544,
+          "max": 32716
+        },
+        "Bwd Header Length": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 34674,
+          "negative": 128,
+          "min": -32764,
+          "max": 32616
+        },
+        "Flow Bytes/s": {
+          "finite": 362075,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 1,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 85516,
+          "negative": 0,
+          "min": 0,
+          "max": 242000000
+        },
+        "Flow Packets/s": {
+          "finite": 362075,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 1,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 0.0250000895836543,
+          "max": 3000000
+        },
+        "ICMP Code": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 65,
+          "negative": 361887,
+          "min": -1,
+          "max": 10
+        },
+        "ICMP Type": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 39,
+          "negative": 361887,
+          "min": -1,
+          "max": 8
+        },
+        "Fwd Packet Length Max": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 85953,
+          "negative": 0,
+          "min": 0.0,
+          "max": 23360.0
+        },
+        "Bwd Packet Length Max": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 89849,
+          "negative": 0,
+          "min": 0.0,
+          "max": 13140.0
+        },
+        "Fwd Packet Length Mean": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 85953,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4213.595238095238
+        },
+        "Bwd Packet Length Mean": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 89849,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3494.9171641166663
+        },
+        "Fwd Segment Size Avg": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 85953,
+          "negative": 0,
+          "min": 0.0,
+          "max": 4213.595238095239
+        },
+        "Bwd Segment Size Avg": {
+          "finite": 362076,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 89849,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3494.9171641167127
+        }
+      },
+      "exceptions": {
+        "Flow Bytes/s": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "Flow Packets/s": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "file": "friday.csv",
+      "records": 547557,
+      "numeric_problem_rows": 0,
+      "timestamp_min": "2017-07-07 11:59:50.315195",
+      "timestamp_max": "2017-07-07 20:02:40.977798",
+      "label_category": [
+        {
+          "label": "BENIGN",
+          "category": "-1",
+          "rows": 288544
+        },
+        {
+          "label": "Botnet",
+          "category": "-1",
+          "rows": 736
+        },
+        {
+          "label": "Botnet - Attempted",
+          "category": "1",
+          "rows": 4067
+        },
+        {
+          "label": "DDoS",
+          "category": "-1",
+          "rows": 95144
+        },
+        {
+          "label": "Portscan",
+          "category": "-1",
+          "rows": 159066
+        }
+      ],
+      "fields": {
+        "Protocol": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 295,
+          "negative": 0,
+          "min": 0,
+          "max": 17
+        },
+        "Flow Duration": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 1,
+          "max": 119999993
+        },
+        "Total Fwd Packet": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 1,
+          "negative": 0,
+          "min": 0,
+          "max": 207963
+        },
+        "Total Bwd packets": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 3230,
+          "negative": 0,
+          "min": 0,
+          "max": 284603
+        },
+        "Total Length of Fwd Packet": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 174066,
+          "negative": 0,
+          "min": 0,
+          "max": 624776
+        },
+        "Total Length of Bwd Packet": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 177705,
+          "negative": 0,
+          "min": 0,
+          "max": 627039464
+        },
+        "Fwd Header Length": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 471,
+          "negative": 40,
+          "min": -32708,
+          "max": 32748
+        },
+        "Bwd Header Length": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 3263,
+          "negative": 89,
+          "min": -32568,
+          "max": 32680
+        },
+        "Flow Bytes/s": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 173503,
+          "negative": 0,
+          "min": 0,
+          "max": 178176470.5882353
+        },
+        "Flow Packets/s": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 0,
+          "negative": 0,
+          "min": 0.0250074609759821,
+          "max": 2000000
+        },
+        "ICMP Code": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 32,
+          "negative": 547382,
+          "min": -1,
+          "max": 10
+        },
+        "ICMP Type": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 1,
+          "negative": 547382,
+          "min": -1,
+          "max": 8
+        },
+        "Fwd Packet Length Max": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 174066,
+          "negative": 0,
+          "min": 0.0,
+          "max": 24820.0
+        },
+        "Bwd Packet Length Max": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 177705,
+          "negative": 0,
+          "min": 0.0,
+          "max": 13032.0
+        },
+        "Fwd Packet Length Mean": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 174066,
+          "negative": 0,
+          "min": 0.0,
+          "max": 5775.5
+        },
+        "Bwd Packet Length Mean": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 177705,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3865.0
+        },
+        "Fwd Segment Size Avg": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 174066,
+          "negative": 0,
+          "min": 0.0,
+          "max": 5775.5
+        },
+        "Bwd Segment Size Avg": {
+          "finite": 547557,
+          "missing": 0,
+          "nan": 0,
+          "positive_infinity": 0,
+          "negative_infinity": 0,
+          "non_numeric": 0,
+          "zero": 177705,
+          "negative": 0,
+          "min": 0.0,
+          "max": 3865.0
+        }
+      },
+      "exceptions": {}
+    }
+  ],
+  "numeric_columns": [
+    "id",
+    "Src Port",
+    "Dst Port",
+    "Protocol",
+    "Flow Duration",
+    "Total Fwd Packet",
+    "Total Bwd packets",
+    "Total Length of Fwd Packet",
+    "Total Length of Bwd Packet",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Bwd PSH Flags",
+    "Fwd URG Flags",
+    "Bwd URG Flags",
+    "Fwd RST Flags",
+    "Bwd RST Flags",
+    "Fwd Header Length",
+    "Bwd Header Length",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Packet Length Min",
+    "Packet Length Max",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "CWR Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Average Packet Size",
+    "Fwd Segment Size Avg",
+    "Bwd Segment Size Avg",
+    "Fwd Bytes/Bulk Avg",
+    "Fwd Packet/Bulk Avg",
+    "Fwd Bulk Rate Avg",
+    "Bwd Bytes/Bulk Avg",
+    "Bwd Packet/Bulk Avg",
+    "Bwd Bulk Rate Avg",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "FWD Init Win Bytes",
+    "Bwd Init Win Bytes",
+    "Fwd Act Data Pkts",
+    "Fwd Seg Size Min",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min",
+    "ICMP Code",
+    "ICMP Type",
+    "Total TCP Flow Time",
+    "Attempted Category"
+  ],
+  "exception_columns": [
+    "missing",
+    "non_numeric",
+    "nan",
+    "positive_infinity",
+    "negative_infinity"
+  ]
+}

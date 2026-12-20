@@ -1,0 +1,92 @@
+{
+  "archive_crc_checked": false,
+  "commit": "8aa2f61ccb1e4878cf349d9ff10c1c010419b221",
+  "complete_excess": 0,
+  "complete_groups": 2099976,
+  "counts": {
+    "attempted": 11979,
+    "category_day_entries": 17,
+    "daily_pairs": [
+      1,
+      6,
+      16,
+      15,
+      5
+    ],
+    "label_day_entries": 31,
+    "matched_daily_pairs": 43,
+    "matched_groups": 16,
+    "observed_categories": 8,
+    "observed_labels": 27,
+    "rows": 2099976,
+    "unique_pairs": 39
+  },
+  "current_files_checked": false,
+  "execution_permitted": false,
+  "fields": {
+    "affected_rows": 5,
+    "daily_header_negatives": [
+      [
+        46,
+        85
+      ],
+      [
+        60,
+        82
+      ],
+      [
+        64,
+        88
+      ],
+      [
+        99,
+        128
+      ],
+      [
+        40,
+        89
+      ]
+    ],
+    "detailed_field_days": 90,
+    "duration_ranges_checked": 5,
+    "exception_columns": 5,
+    "field_days": 430,
+    "header_columns": 91,
+    "header_negatives": [
+      309,
+      472
+    ],
+    "header_rows_bounds": [
+      472,
+      781
+    ],
+    "nonfinite_cells": 10,
+    "numeric_columns": 86,
+    "start_ranges_checked": 5
+  },
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "generated_at_utc": "2026-10-28T12:10:09.634056+00:00",
+  "generator_commit_binding": null,
+  "generator_configuration_binding": null,
+  "matched_files": 6,
+  "matched_member_crcs": 5,
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "official_checksum": null,
+  "previous_manifest_sha256": "6f2a0d0b3f0b57182932f15697449723d940bfd2303687886533834d091261aa",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "project_independence": "UNKNOWN",
+  "published_script_sha256": "6ae0c140b208617ed768cb6dc14ff60b1ffec3a2155b36b110151d213a23c35b",
+  "relabelled": false,
+  "report_sha256": "cba00405cd869063c4a0bcf529725a2df067551de7235318ed85cb6aceedd42d",
+  "reported_script_sha256": "cac17aa240f7140d91e62a988f88a848506ead5bedda2b4e11a4ce253f4a0061",
+  "schema": "G13U_BENCHMARK_CHECK_V1",
+  "scope": "PUBLISHED_AGGREGATES_ONLY",
+  "script_matches_report": false,
+  "source": "nids-xai-benchmark",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "table_sha256_lf": "20802010d29ecf567baa4b890d640d2b74964ebd1a4444e0a8be67698f2e0f28",
+  "upstream_text_read_at_runtime": false
+}

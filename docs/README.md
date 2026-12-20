@@ -1,5 +1,7 @@
 # 文档导航
 
+- [第二份外部统计和 43 个标签与类别计数](research/2026-12-21-benchmark-check.md) · [摘录](research/2026-12-21-benchmark-summary.json) · [核对结果](research/2026-12-21-benchmark-check.json) · [复核入口](guides/data-gate-review.md)
+
 - [987 个测试分钟中的协议 0 记录与混合计数](research/2026-12-21-zero-records.md) · [分段范围](research/2026-12-21-zero-records.json) · [复验命令](guides/data-gate-review.md)
 
 - [第三方文件清单与分组复核](research/2026-12-21-external-check.md) · [元信息摘录](research/2026-12-21-external-manifest.json) · [复核结果](research/2026-12-21-external-check.json) · [离线检查](guides/data-gate-review.md)

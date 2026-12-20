@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　外部逐日联合计数与原文核对
+
+- 前批 [429f538](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/429f5383fa61d6aa37ec6cdb65bfe6678a2c5bd2) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385343)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385420)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50691385389)通过。仓库 13 项、契约 21 项、Python 合成 7,621 项及 268 子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- 复用 CPython 的摘要、计数、枚举与 NumPy 类型转换。按[第二份公开统计](../research/2026-12-21-benchmark-check.md)核对 6 个文件、43 项联合计数和 430 个字段日。仅复用事实及检查方法。原文对照初次因 112 个整数极值表示不同而失败，增加整值和类型反例后比对成功。报告所列脚本摘要与提交的脚本仍不匹配。
+- 开发期间第 6 节文案变化使两个独立进程页面对照失败。定稿后完整重跑，2,381 项、291 个子项通过，14 项因平台条件跳过。仓库测试 13 项通过。断网浏览器核了 14 种宽度、56 组政策和打印状态、98 个键盘跳转，无外部请求及页面错误。
+- 仅更新离线复核和文档。没有新流量载荷、真实模型结果、生产变更或准入批准。本批远端检查待核。
+
 ## 2026-12-21　从含 0 的分钟核到合格记录数
 
 - 前批 [b117550](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/b1175509ee7688a95016bd44e29995be6f282807) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202657)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202671)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50689202668)均通过。仓库 13 项、契约 21 项、Python 合成 7,476 项及 264 个子项通过，91 项跳过，1 个警告。前端 375 项通过。

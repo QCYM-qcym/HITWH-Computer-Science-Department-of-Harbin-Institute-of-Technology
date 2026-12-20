@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 复核两版审计的混合标签、分时和协议 0 记录范围",
+  "theme": "S2 逐日核对第二份外部统计的标签、类别和字段",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 b117550 三项远端检查通过。第三方历史清单仅作为文件身份旁证。",
-    "共同测试中，987 个含协议 0 的分钟对应 1,085 至 1,111 条此类记录。七段逐行合格的 1,498 条中，有 10 至 20 条落在无效桶。",
-    "人工复验补入逐桶标签相容性、分时总数、分母及分位数。离线页第 4、5 节区分记录、分钟和标签。",
-    "这些范围来自历史汇总约束。未认证逐条记录，未读取真实载荷，真实分钟包复验及真实模型均未运行。Data Gate 仍为 BLOCKED。本次 CI 待核。"
+    "前批 429f538 三项远端检查通过。两版审计中的区间推断仍保留各自前提。",
+    "第二个项目登记的 6 个文件与历史清单相符。43 个逐日联合计数吻合，外部报告声明的脚本摘要与提交中的脚本不同。",
+    "86 个数值列的五日异常计数已复核。两项头长负值涉及 472 至 781 条记录，直接改值可能改变全行查重。离线页第 6 节已更新。",
+    "没有作者校验或新载荷，未改变标签和研究方案。Data Gate 仍为 BLOCKED。真实模型和正式对比均未运行。本次 CI 待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G18",
-      "text": "核对另一份公开统计的逐日联合表、报告与脚本摘要以及未用头长字段，保留版本差异。",
-      "path": "docs/research/2026-12-21-zero-records.md"
+      "id": "ENG-G19",
+      "text": "核查包数和总长度从提取、类型转换到分钟累计的界限，区分公开极值、必要条件与实际计算。",
+      "path": "docs/research/2026-12-21-benchmark-check.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "第二份外部统计与 43 个联合计数",
+      "path": "docs/research/2026-12-21-benchmark-check.md"
+    },
     {
       "label": "987 个测试分钟内的协议 0 记录范围",
       "path": "docs/research/2026-12-21-zero-records.md"
@@ -4656,5 +4660,18 @@
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null
+  },
+  "external_benchmark_review": {
+    "path": "docs/research/2026-12-21-benchmark-check.json",
+    "excerpt": "docs/research/2026-12-21-benchmark-summary.json",
+    "report_sha256": "cba00405cd869063c4a0bcf529725a2df067551de7235318ed85cb6aceedd42d",
+    "table_sha256_lf": "20802010d29ecf567baa4b890d640d2b74964ebd1a4444e0a8be67698f2e0f28",
+    "scope": "PUBLISHED_AGGREGATES_ONLY",
+    "matched_files": 6,
+    "matched_daily_pairs": 43,
+    "script_matches_report": false,
+    "current_files_checked": false,
+    "execution_permitted": false,
+    "gate": "BLOCKED"
   }
 }

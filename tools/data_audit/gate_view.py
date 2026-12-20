@@ -332,7 +332,8 @@ def _lineage_table(view):
 
 
 def _witness_note(report, design):
-    from tools.data_audit import gate_witness
+    from traffic_anomaly.release_minute_contract import _same
+    from tools.data_audit import gate_benchmark, gate_witness
 
     audit = _reviewed_aggregate(gate_witness, report, design,
                                 'G13U_EXTERNAL_MANIFEST_CHECK_V1', 'THIRD_PARTY_RECORDED_METADATA_ONLY')
@@ -345,9 +346,28 @@ def _witness_note(report, design):
             or audit['upstream_text_read_at_runtime'] is not False or type(projects) is not int or projects != 1
             or type(matched) is not int or matched != 6 or type(groups) is not int or groups != 16):
         raise ValueError('INCONSISTENT_GATE_WITNESS')
-    return ('<p class="note"><b>第三方元信息旁证</b>　Prohori 的代码和文档引用同一位维护者的测量。'
-            f'与本项目历史清单相比，{matched} / 6 个文件（1 个 ZIP、5 个 CSV）的名称、字节数和校验值均一致。'
-            '已查材料中未找到数据集作者公布的校验值。本次比对未复查当前文件。</p>')
+    second = _reviewed_aggregate(gate_benchmark, report, design,
+                                 'G13U_BENCHMARK_CHECK_V1', 'PUBLISHED_AGGREGATES_ONLY')
+    counts, fields = second['counts'], second['fields']
+    days, unique = counts['daily_pairs'], counts['unique_pairs']
+    negatives, affected = fields['header_negatives'], fields['header_rows_bounds']
+    if (second['source'] != 'nids-xai-benchmark' or second['project_independence'] != 'UNKNOWN'
+            or second['previous_manifest_sha256'] != audit['report_sha256'] or second['relabelled'] is not False
+            or second['official_checksum'] is not None or second['current_files_checked'] is not False
+            or second['script_matches_report'] is not False or not _same(second['matched_files'], matched)
+            or second['reported_script_sha256'] == second['published_script_sha256']
+            or not _same(days, [1, 6, 16, 15, 5]) or not _same(unique, 39)
+            or not _same(counts['matched_daily_pairs'], sum(days)) or not _same(counts['matched_groups'], groups)
+            or not _same(negatives, [309, 472]) or not _same(affected, [max(negatives), sum(negatives)])):
+        raise ValueError('INCONSISTENT_GATE_BENCHMARK')
+    return ('<p class="note"><b>第三方元信息旁证</b>　Prohori 和 nids-xai-benchmark 两个项目记录的 '
+            f'{matched} / 6 个文件（1 个 ZIP、5 个 CSV）与本项目历史清单的名称、字节数和校验值均一致。'
+            '前者的代码和文档引用同一位维护者的测量。两份清单不能证明有两次独立采集。</p>'
+            f'<p><b>第二份报告</b>　按日核对的 {sum(days)} 组标签与尝试类别计数一致，跨日合并后有 {unique} 种组合。'
+            '报告声明的脚本摘要与该提交中的脚本摘要不符，无法确认实际运行的版本。</p>'
+            f'<p class="note">该报告列出的正向和反向头长负值分别为 {negatives[0]} 和 {negatives[1]} 个，'
+            f'可能涉及 {affected[0]}–{affected[1]} 条记录。这两列未直接用于构造特征，但全行查重时会计入，改值可能改变查重结果。</p>'
+            '<p class="note">已查材料中未找到数据集作者公布的校验值。本次比对未复查当前文件。</p>')
 
 
 def _history_view(report, design):

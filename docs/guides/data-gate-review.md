@@ -1,5 +1,17 @@
 # 离线复查 Data Gate
 
+## 第二份外部统计与逐日交叉表
+
+使用下文的核心环境在仓库根目录执行。最后一个文件名须尚未使用。
+
+```bash
+python -m tools.data_audit.gate_benchmark
+python -m pytest -q tests/data_audit/test_gate_benchmark.py tests/data_audit/test_gate_benchmark_text.py tests/data_audit/test_gate_benchmark_counts.py tests/data_audit/test_gate_benchmark_fields.py tests/data_audit/test_gate_view.py
+python -m tools.data_audit.gate_view --output gate-benchmark.html
+```
+
+对照[复验结果](../research/2026-12-21-benchmark-check.json)与[计算方法](../research/2026-12-21-benchmark-check.md)。预期 `script_matches_report=false` 和 `gate=BLOCKED`。离线检查只读登记的汇总。若另行核对来源，[原文核对函数](../../tools/data_audit/gate_benchmark_text.py)按[摘录](../research/2026-12-21-benchmark-summary.json)的 sources 顺序接收脚本、JSON 和说明三个固定 Git 原文字节串，不读路径，不导入对方程序。不能传入 ZIP 或 CSV。
+
 ## 逐桶标签、分时和占比复核
 
 从仓库根目录使用下文的核心 Python 环境。第一条是无参数离线检查。最后一条需要尚不存在的文件名。

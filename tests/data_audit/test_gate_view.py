@@ -417,13 +417,43 @@ class SupplyPageTests(TestCase):
             self.assertIn(phrase, source)
         self.assertNotRegex(source, r'[a-f0-9]{40}|https?://|@|\.zip|\.csv')
 
-    def test_external_witness_rejects_unreviewed_and_inapplicable_claims(self):
-        from tools.data_audit import gate_profile, gate_witness
+    def test_benchmark_distinguishes_object_matches_from_script_identity(self):
+        source = self.html.split('id="sources"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(self.html.count('nids-xai-benchmark'), 1)
+        self.assertEqual(source.count('6 / 6'), 1)
+        for phrase in ('两个项目', '不能证明有两次独立采集', '43 组', '标签与尝试类别',
+                       '跨日合并后有 39 种组合', '报告声明的脚本摘要与该提交中的脚本摘要不符',
+                       '309', '472', '472–781 条记录', '未直接用于构造特征', '全行查重'):
+            self.assertIn(phrase, source)
+        self.assertNotIn('脚本已验证', source)
 
-        original = gate_witness.load_report()
-        report = dict(source_sha256=original['supply_sha256'])
-        design = dict(profile_sha256=original['profile_sha256'])
-        for path, value in (
+    def test_benchmark_rejects_inconsistent_claims_even_when_test_digest_matches(self):
+        from tools.data_audit import gate_benchmark
+        self._check_witness_rejections(gate_benchmark, (
+            (('source',), 'private-example'), (('previous_manifest_sha256',), '0' * 64),
+            (('project_independence',), 'YES'), (('relabelled',), True),
+            (('counts', 'matched_daily_pairs'), 42), (('counts', 'matched_groups'), 15),
+            (('script_matches_report',), True), (('script_matches_report',), 0),
+            (('official_checksum',), 'private-example'), (('current_files_checked',), True),
+            (('matched_files',), 5), (('matched_files',), 6.0),
+            (('counts', 'daily_pairs'), [1, 6, 15, 16, 5]), (('counts', 'daily_pairs', 0), True),
+            (('counts', 'unique_pairs'), 39.0), (('fields', 'header_negatives'), [472, 309]),
+            (('fields', 'header_rows_bounds'), [781, 781]), (('source_authentication',), 'AUTHENTICATED'),
+            (('gate',), 'PASS'), (('scope',), 'OFFICIAL'), (('schema',), 'OTHER'),
+            (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
+        ))
+
+    def test_missing_benchmark_evidence_does_not_create_a_partial_report(self):
+        from tools.data_audit import gate_benchmark
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_benchmark, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
+    def test_external_witness_rejects_unreviewed_and_inapplicable_claims(self):
+        from tools.data_audit import gate_witness
+        self._check_witness_rejections(gate_witness, (
             (('source',), 'private-example'), (('official_checksum',), 'private-example'),
             (('current_files_checked',), 0), (('generator_commit_binding',), 'private-example'),
             (('generator_configuration_binding',), 'private-example'), (('relabelled',), True),
@@ -434,7 +464,14 @@ class SupplyPageTests(TestCase):
             (('source_authentication',), 'AUTHENTICATED'), (('execution_permitted',), True),
             (('gate',), 'PASS'), (('scope',), 'OFFICIAL'), (('schema',), 'OTHER'),
             (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
-        ):
+        ))
+
+    def _check_witness_rejections(self, module, changes):
+        from tools.data_audit import gate_profile
+        original = module.load_report()
+        report = dict(source_sha256=original['supply_sha256'])
+        design = dict(profile_sha256=original['profile_sha256'])
+        for path, value in changes:
             with self.subTest(path=path, value=value):
                 changed = deepcopy(original)
                 target = changed
@@ -445,8 +482,8 @@ class SupplyPageTests(TestCase):
                 changed.pop('report_sha256')
                 digest = gate_profile._profile_digest(changed)
                 changed['report_sha256'] = digest
-                with patch.object(gate_witness, 'load_report', return_value=changed), \
-                        patch.object(gate_witness, 'REVIEWED_SHA256', digest):
+                with patch.object(module, 'load_report', return_value=changed), \
+                        patch.object(module, 'REVIEWED_SHA256', digest):
                     with self.assertRaises(ValueError):
                         gate_view._witness_note(report, design)
 
