@@ -320,6 +320,25 @@ def _lineage_table(view):
     return _table('lineage', '每日来源记录条数及共同有效分钟数', ('日期', *_LINEAGE.values()), rows)
 
 
+def _witness_note(report, design):
+    from tools.data_audit import gate_witness
+
+    audit = _reviewed_aggregate(gate_witness, report, design,
+                                'G13U_EXTERNAL_MANIFEST_CHECK_V1', 'THIRD_PARTY_RECORDED_METADATA_ONLY')
+    projects = audit['distinct_third_party_projects']
+    matched = audit['files']['matched']
+    groups = audit['counts']['matched_groups']
+    if (audit['source'] != 'Prohori' or audit['official_checksum'] is not None
+            or audit['current_files_checked'] is not False or audit['generator_commit_binding'] is not None
+            or audit['generator_configuration_binding'] is not None or audit['relabelled'] is not False
+            or audit['upstream_text_read_at_runtime'] is not False or type(projects) is not int or projects != 1
+            or type(matched) is not int or matched != 6 or type(groups) is not int or groups != 16):
+        raise ValueError('INCONSISTENT_GATE_WITNESS')
+    return ('<p class="note"><b>第三方元信息旁证</b>　Prohori 的代码和文档引用同一位维护者的测量。'
+            f'与本项目历史清单相比，{matched} / 6 个文件（1 个 ZIP、5 个 CSV）的名称、字节数和校验值均一致。'
+            '已查材料中未找到数据集作者公布的校验值。本次比对未复查当前文件。</p>')
+
+
 def _history_view(report, design):
     from tools.data_audit import gate_history
 
@@ -645,6 +664,7 @@ def render() -> str:
     {_lineage_table(lineage)}
     <p class="note">从原始记录数中减去区间外记录数，得到区间内完成的记录数。再扣除开始时刻早于本段的跨界记录，得到逐行合格数。</p>
     <p class="note">逐行合格不保证整分钟有效。同一分钟内有跨界记录，整个分钟桶都无效。最后一列还要求连续历史有效。分日总数相符不能证明记录逐行对应，也不能据此确认实际导出时刻或采集完整性。</p>
+    {_witness_note(report, design)}
   </section>
 
   <section>

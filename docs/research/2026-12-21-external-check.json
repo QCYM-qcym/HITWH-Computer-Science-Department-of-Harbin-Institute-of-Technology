@@ -1,0 +1,77 @@
+{
+  "acquisition_date": "2026-10-23",
+  "checked_date": "2026-10-30",
+  "commit": "a7333e602bb615f5ea727d17cd3d0866cc014f6b",
+  "counts": {
+    "affected_rows": 5,
+    "attempted": 11979,
+    "daily": [
+      {
+        "affected_rows": 3,
+        "attempted": 0,
+        "day": "monday",
+        "nonfinite_cells": 6,
+        "rows": 371624
+      },
+      {
+        "affected_rows": 0,
+        "attempted": 39,
+        "day": "tuesday",
+        "nonfinite_cells": 0,
+        "rows": 322078
+      },
+      {
+        "affected_rows": 1,
+        "attempted": 5876,
+        "day": "wednesday",
+        "nonfinite_cells": 2,
+        "rows": 496641
+      },
+      {
+        "affected_rows": 1,
+        "attempted": 1997,
+        "day": "thursday",
+        "nonfinite_cells": 2,
+        "rows": 362076
+      },
+      {
+        "affected_rows": 0,
+        "attempted": 4067,
+        "day": "friday",
+        "nonfinite_cells": 0,
+        "rows": 547557
+      }
+    ],
+    "grouped_benign": 1594545,
+    "matched_groups": 16,
+    "nonfinite_cells": 10,
+    "observed_labels": 27,
+    "original_benign": 1582566,
+    "rows": 2099976
+  },
+  "current_files_checked": false,
+  "distinct_third_party_projects": 1,
+  "execution_permitted": false,
+  "files": {
+    "archive_bytes": 343549013,
+    "matched": 6,
+    "member_bytes": 1152270765
+  },
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "generator_commit_binding": null,
+  "generator_configuration_binding": null,
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "official_checksum": null,
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "relabelled": false,
+  "report_sha256": "6f2a0d0b3f0b57182932f15697449723d940bfd2303687886533834d091261aa",
+  "schema": "G13U_EXTERNAL_MANIFEST_CHECK_V1",
+  "scope": "THIRD_PARTY_RECORDED_METADATA_ONLY",
+  "source": "Prohori",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "table_sha256_lf": "877518329df2917b0036af8df2f48341dbd85c4a4b9263622982d50557b7eda8",
+  "upstream_text_read_at_runtime": false
+}

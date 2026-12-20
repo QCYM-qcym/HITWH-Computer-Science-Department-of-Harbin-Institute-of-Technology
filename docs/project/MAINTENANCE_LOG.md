@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　复核外部公开清单与清洗前计数
+
+- 前批 [c2f879b](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c2f879b7c18c443dd90b2b6fc96265daf501b639) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084212)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084238)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50687084284)均通过。仓库 13 项、契约 21 项、合成集成 Python 7,328 项和 244 个子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- [Prohori 公开清单](../research/2026-12-21-external-check.md)补充 C1 旁证。复用项目既有摘要、来源、标签配对、未用流率和离线页，核对 6 个对象和 16 组清洗前行数。原始文字由固定对象和字节摘要核实，未执行上游程序或打开数据集。复验时发现反斜线重名和列表类型替代缺少拒绝检查，已修复。过长测试用例名改为固定短名。
+- 本地外部对照专项 145 项通过。含专项的数据审计、输入、桥接及磁盘适配 2,140 项和 264 个子项通过，14 项因平台权限及系统差异跳过。三份 CLI 报告与快照相同。离线页 14 档宽度、98 次键盘跳转、56 组显示和打印检查通过。S2 仍阻塞，远端 CI 待核。
+
 ## 2026-12-21　复验原始分钟包的合格标签与预热交叉
 
 - 前批 [0bbb558](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/0bbb558433fde4fcbca75e5a70de4e63069e8839) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050742)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050840)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50685050771)均通过。仓库 13 项、契约 21 项、合成集成 Python 7,251 项和 244 个子项通过，91 项跳过，1 个警告。前端 375 项通过。

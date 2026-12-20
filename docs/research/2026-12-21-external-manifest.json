@@ -1,0 +1,95 @@
+{
+  "scope": "THIRD_PARTY_MAINTAINER_DECLARED_NOT_AUTHOR_CHECKSUM",
+  "source": "UtshaBasak/Prohori",
+  "commit": "a7333e602bb615f5ea727d17cd3d0866cc014f6b",
+  "checked": "2026-10-30",
+  "access_date": "2026-12-21",
+  "files": [
+    {
+      "path": "src/prohori/ml/registry.py",
+      "sha": "a9fbe6614c753046a1313273cdc5eddf7d08f34c",
+      "url": "https://github.com/UtshaBasak/Prohori/blob/a7333e602bb615f5ea727d17cd3d0866cc014f6b/src/prohori/ml/registry.py"
+    },
+    {
+      "path": "docs/DATASETS.md",
+      "sha": "b794202b265a0ca0f571a2f600a4588e7dd206cb",
+      "url": "https://github.com/UtshaBasak/Prohori/blob/a7333e602bb615f5ea727d17cd3d0866cc014f6b/docs/DATASETS.md"
+    },
+    {
+      "path": "scripts/download_datasets.py",
+      "sha": "5df5cda83ba46b69fdee371295be4003c8121f9e",
+      "url": "https://github.com/UtshaBasak/Prohori/blob/a7333e602bb615f5ea727d17cd3d0866cc014f6b/scripts/download_datasets.py"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "5a633f083788ff874e621efd6433e4707207d514",
+      "url": "https://github.com/UtshaBasak/Prohori/blob/a7333e602bb615f5ea727d17cd3d0866cc014f6b/LICENSE"
+    }
+  ],
+  "registry_lines": [
+    144,
+    195
+  ],
+  "manifest_lines": [
+    95,
+    106
+  ],
+  "published_summary_lines": [
+    219,
+    249
+  ],
+  "distributor_url": "https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip",
+  "objects": [
+    {
+      "name": "CICIDS2017_improved.zip",
+      "bytes": 343549013,
+      "sha256": "97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883"
+    },
+    {
+      "name": "monday.csv",
+      "bytes": 207875155,
+      "sha256": "51fe5dc962626efb4ae70dce0303072fb780da0932822b651202ee9c2fbc1aff"
+    },
+    {
+      "name": "tuesday.csv",
+      "bytes": 178397720,
+      "sha256": "e2a0a5b631dfc6b455cc9f9a88b944110637d70a7f74171473925f76f38b6b0c"
+    },
+    {
+      "name": "wednesday.csv",
+      "bytes": 291290505,
+      "sha256": "bf46c5f3c792e8817381f724511229569606918eaf07ac986d7a2592b6341bc2"
+    },
+    {
+      "name": "thursday.csv",
+      "bytes": 189519159,
+      "sha256": "78a4d11eaf473d099e30e71ddb01e0f38218e844c0a9cdd36602145d674af482"
+    },
+    {
+      "name": "friday.csv",
+      "bytes": 285188226,
+      "sha256": "ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0"
+    }
+  ],
+  "rows": 2099976,
+  "attempted_to_benign": 11979,
+  "nonfinite_cells": 10,
+  "classes": {
+    "BENIGN_WITH_ATTEMPTED": 1594545,
+    "DoS Hulk": 158468,
+    "Portscan": 159066,
+    "DDoS": 95144,
+    "Infiltration - Portscan": 71767,
+    "DoS GoldenEye": 7567,
+    "FTP-Patator": 3972,
+    "DoS Slowloris": 3859,
+    "SSH-Patator": 2961,
+    "DoS Slowhttptest": 1740,
+    "Botnet": 736,
+    "Web Attack - Brute Force": 73,
+    "Infiltration": 36,
+    "Web Attack - XSS": 18,
+    "Web Attack - SQL Injection": 13,
+    "Heartbleed": 11
+  }
+}

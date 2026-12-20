@@ -1,5 +1,17 @@
 # 离线复查 Data Gate
 
+## 第三方文件清单与分组复核
+
+从仓库根目录在下文的核心 Python 环境中执行。第一条命令只接受固定聚合和摘录，不接受额外参数。离线页面使用尚不存在的输出路径。
+
+```bash
+python -m tools.data_audit.gate_witness
+python -m pytest -q --tb=short tests/data_audit/test_gate_witness.py tests/data_audit/test_gate_witness_text.py tests/data_audit/test_gate_witness_counts.py tests/data_audit/test_gate_witness_files.py
+python -m tools.data_audit.gate_view --output gate-sources.html
+```
+
+按[第三方清单对照](../research/2026-12-21-external-check.md)核对[固定结果](../research/2026-12-21-external-check.json)。`files.matched` 是文件个数，`counts.matched_groups` 是清洗前的分组个数，`counts.daily` 是内部逐日复验。第 6 节只列外部文件核对和限度。另行核对上游文字只需两个固定版本的文字文件，不能把数据包作为输入。
+
 ## 原始分钟包的人工复验
 
 在下文的核心 Python 环境中，从仓库根目录执行。无需数据文件。首条检查两个计数反例和校验顺序，第二条检查已有回执和保存前的关联约束。

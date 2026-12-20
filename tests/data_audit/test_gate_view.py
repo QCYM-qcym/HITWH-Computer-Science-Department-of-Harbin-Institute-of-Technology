@@ -374,6 +374,58 @@ class SupplyPageTests(TestCase):
         self.assertEqual(table[1], ['07-03 周一', '23', '3', '20', '1', '19', '7'])
         self.assertEqual(table[2][1:], table[1][1:])
 
+    def test_external_witness_stays_in_the_source_section_as_metadata_only(self):
+        source = self.html.split('id="sources"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(self.html.count('Prohori'), 1)
+        for phrase in ('Prohori', '同一位维护者', '6 / 6', '1 个 ZIP', '5 个 CSV',
+                       '名称、字节数和校验值', '元信息旁证', '已查材料中未找到数据集作者公布的校验值',
+                       '未复查当前文件'):
+            self.assertIn(phrase, source)
+        self.assertNotRegex(source, r'[a-f0-9]{40}|https?://|@|\.zip|\.csv')
+
+    def test_external_witness_rejects_unreviewed_and_inapplicable_claims(self):
+        from tools.data_audit import gate_profile, gate_witness
+
+        original = gate_witness.load_report()
+        report = dict(source_sha256=original['supply_sha256'])
+        design = dict(profile_sha256=original['profile_sha256'])
+        for path, value in (
+            (('source',), 'private-example'), (('official_checksum',), 'private-example'),
+            (('current_files_checked',), 0), (('generator_commit_binding',), 'private-example'),
+            (('generator_configuration_binding',), 'private-example'), (('relabelled',), True),
+            (('distinct_third_party_projects',), True), (('distinct_third_party_projects',), 2),
+            (('upstream_text_read_at_runtime',), True),
+            (('files', 'matched'), 5), (('files', 'matched'), 6.0),
+            (('counts', 'matched_groups'), 0), (('counts', 'matched_groups'), 16.0),
+            (('source_authentication',), 'AUTHENTICATED'), (('execution_permitted',), True),
+            (('gate',), 'PASS'), (('scope',), 'OFFICIAL'), (('schema',), 'OTHER'),
+            (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
+        ):
+            with self.subTest(path=path, value=value):
+                changed = deepcopy(original)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                # Exercise scope and count checks even with a matching test digest.
+                changed.pop('report_sha256')
+                digest = gate_profile._profile_digest(changed)
+                changed['report_sha256'] = digest
+                with patch.object(gate_witness, 'load_report', return_value=changed), \
+                        patch.object(gate_witness, 'REVIEWED_SHA256', digest):
+                    with self.assertRaises(ValueError):
+                        gate_view._witness_note(report, design)
+
+    def test_stale_witness_fails_before_creating_an_output(self):
+        from tools.data_audit import gate_witness
+        changed = deepcopy(gate_witness.load_report())
+        changed['report_sha256'] = '0' * 64
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_witness, 'load_report', return_value=changed):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_lineage_rejects_identity_or_day_drift(self):
         from tools.data_audit import gate_lineage
         original = gate_lineage.load_report()
