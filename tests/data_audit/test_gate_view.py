@@ -311,6 +311,61 @@ class SupplyPageTests(TestCase):
         for row in AuditHTML(block).tables['occupancy'][1:]:
             self.assertEqual(row[1:], ['2 / 5', '4 / 13', '3 / 3'])
 
+    def test_daily_lineage_preserves_record_units_and_separate_minute_endpoints(self):
+        self.assertEqual(self.page.tables['lineage'], [
+            ['日期', '原始记录', '区间外', '区间内完成', '跨界', '逐行合格', '共同有效分钟'],
+            ['07-03 周一', '371,624', '3,650', '367,974', '409', '367,565', '386'],
+            ['07-04 周二', '322,078', '176', '321,902', '1', '321,901', '454'],
+            ['07-05 周三', '496,641', '113', '496,528', '38', '496,490', '475'],
+            ['07-06 周四', '362,076', '35', '362,041', '4', '362,037', '452'],
+            ['07-07 周五', '547,557', '159', '547,398', '2', '547,396', '450'],
+            ['合计', '2,099,976', '4,133', '2,095,843', '454', '2,095,389', '2,217'],
+        ])
+        self.assertLess(self.html.index('id="occupancy"'), self.html.index('id="lineage"'))
+        for phrase in ('<span>06</span>', '名义完成时刻', '周一合并训练、验证和校准',
+                       '逐行合格不保证整分钟有效', '不能据此确认实际导出时刻', '逐行对应'):
+            self.assertIn(phrase, self.html)
+        for column, name in enumerate(self.page.tables['lineage'][0][1:], 1):
+            self.assertIn(f'#lineage td:nth-of-type({column})::before {{ content: "{name}" }}', self.html)
+
+    def test_daily_lineage_follows_the_supplied_counts(self):
+        day = dict(day='2017-07-03', rows=23, outside=3, registered=20, cross_partition=1, eligible=19, common=7)
+        block = gate_view._lineage_table({**day, 'days': [day]})
+        table = AuditHTML(block).tables['lineage']
+        self.assertEqual(table[1], ['07-03 周一', '23', '3', '20', '1', '19', '7'])
+        self.assertEqual(table[2][1:], table[1][1:])
+
+    def test_lineage_rejects_identity_or_day_drift(self):
+        from tools.data_audit import gate_lineage
+        original = gate_lineage.load_report()
+        for path, value in (
+            (('scope',), 'unsupported'), (('schema',), 'unknown'), (('gate',), 'PASS'),
+            (('execution_permitted',), 0), (('model_common_valid_minutes',), 2217),
+            (('report_sha256',), 'e' * 64), (('profile_sha256',), 'e' * 64),
+            (('supply_sha256',), 'e' * 64), (('source_authentication',), 'VERIFIED'),
+            (('view', 'rows'), 2099975), (('view', 'common'), 1831),
+            (('view', 'days', 0, 'day'), '2017-07-04'), (('view', 'days', 0, 'common'), 385),
+            (('view', 'days', 1, 'cross_partition'), True), (('view', 'days', 2, 'registered'), 496528.0),
+            (('view', 'days', 3, 'eligible'), 'private-example'), (('view', 'days', 4, 'outside'), 0),
+        ):
+            with self.subTest(path=path):
+                changed = deepcopy(original)
+                target = changed
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                with patch.object(gate_lineage, 'load_report', return_value=changed):
+                    with self.assertRaises(ValueError):
+                        gate_view.render()
+
+    def test_lineage_aggregate_failure_does_not_leave_a_partial_report(self):
+        from tools.data_audit import gate_lineage
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_lineage, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_history_loss_and_label_exclusions_are_sequential(self):
         self.assertIn('<details>', self.html)
         self.assertEqual(self.page.tables['attack-path'][1:], [

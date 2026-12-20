@@ -1,4 +1,5 @@
 """Invented CSV rows and aggregate-only public evidence. No file ingestion or fit."""
+from collections import Counter
 from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timedelta
@@ -16,10 +17,10 @@ def fixture():
     return _artificial_population()
 
 
-def _artificial_population(*, extra_attempted=None, tainted=False):
+def _artificial_population(*, extra_attempted=None, tainted=False, mixed=False):
     # Five artificial sources. A second, independent counter ledger supplies
     # the historical G13U functions without ever opening a ZIP, CSV or database.
-    parts, ledger, sources = [], {}, [[] for _ in range(5)]
+    parts, specs, ledger, sources = [], [], {}, [[] for _ in range(5)]
     first = datetime(2026, 1, 1)
     minute = timedelta(minutes=1)
     roles = ('train', 'validation', 'calibration', 'test', 'test', 'test', 'test')
@@ -27,6 +28,8 @@ def _artificial_population(*, extra_attempted=None, tainted=False):
         start = first + (j * 40 * minute if j < 3 else timedelta(days=j - 2))
         segment = ReleaseSegment(f'invented-{j}', role, start, start + 40 * minute)
         parts.append(segment)
+        spec = dict(id=segment.id, role=role, source_labels=Counter(), source_categories=Counter())
+        specs.append(spec)
         for k in range(40):
             stamp = start + k * minute
             slot = ledger[stamp] = c17_g13u._new_bucket(segment.id)
@@ -39,26 +42,28 @@ def _artificial_population(*, extra_attempted=None, tainted=False):
                 channel = 'unresolved' if k in (32, 34) else 'tcp'
                 values['Protocol'] = '0' if channel == 'unresolved' else '6'
                 labels = ('normal',) * 3
-                if (j, k, n) in ((3, 32, 0), (5, 34, 0), extra_attempted):
+                if ((j, k, n) in ((3, 32, 0), (5, 34, 0), extra_attempted)
+                        or mixed and (j, k, n) in ((3, 32, 1), (6, 32, 0))):
                     values.update({'Label': 'Botnet - Attempted', 'Attempted Category': '0'})
                     labels = ('unknown', 'normal', 'attack')
-                    slot['attempted'] += 1
                 if (j, k, n) in ((3, 36, 0), (5, 34, 1)):
                     values['Label'] = 'Portscan'
                     labels = ('attack',) * 3
                     slot['definite_attack'] = True
                 slot['raw'] += 1
                 slot['raw_channels'][channel] += 1
+                spec['source_labels'][values.get('Label', 'BENIGN')] += 1
+                spec['source_categories'][values.get('Attempted Category', '-1')] += 1
                 sources[max(0, j - 2)].append(values)
                 if tainted and j == 6 and (k == 34 or (k == 32 and n == 0)):
                     values['Total Fwd Packet'] = '0.5'
                     slot['tainted'] = True
                     continue
                 slot['n'] += 1
+                slot['attempted'] += labels[0] == 'unknown'
                 slot['eligible_channels'][channel] += 1
                 for policy, kind in zip(c17_g13u.POLICIES, labels, strict=True):
                     slot['policies'][policy][kind] += 1
-    specs = [dict(id=s.id, role=s.role, source_labels={}, source_categories={}) for s in parts]
     reports = {p: c17_g13u._policy_report(p, specs, ledger) for p in c17_g13u.POLICIES}
     channels, unresolved = [], []
     for s in parts:
@@ -99,6 +104,89 @@ def test_release_qualifications_match_original_audit_on_constructed_aggregate(fi
         threshold=2., test_high_normal=2, test_ordinary_normal=29)
     assert summary['P_B']['test_labels'] == dict(normal=32, attack=2, unknown=0)
     assert summary['P_A']['test_labels'] == dict(normal=31, attack=3, unknown=0)
+
+
+def test_raw_label_mixture_cannot_move_between_identically_classified_minutes():
+    original, segments, source = _artificial_population(mixed=True)
+    assert original.label_kind_counts[0] == (294, 2, 4)
+    buckets = list(original.bucket_counts)
+    assert buckets[152].label_kind_counts[0] == (1, 0, 2)
+    assert buckets[272].label_kind_counts[0] == (2, 0, 1)
+    buckets[152], buckets[272] = buckets[272], buckets[152]
+    moved = replace(original, bucket_counts=tuple(buckets))
+    assert moved.source_sha256 == original.source_sha256 and moved.label_kinds == original.label_kinds
+    assert encode_release_minute_package(original, segments) != encode_release_minute_package(moved, segments)
+    before, after = (population._measure(m, segments) for m in (original, moved))
+    for key in ('record_channels', 'unresolved', 'policies'):
+        assert before[key] == after[key]
+    population._compare(before, source)
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(after, source)
+
+
+def test_excluded_attempted_row_still_counts_as_raw_source_label():
+    minutes, segments, reference = _artificial_population(tainted=True, extra_attempted=(6, 34, 0))
+    assert not minutes.source_valid[-6] and minutes.bucket_counts[-6].eligible_records == 0
+    measured = population._measure(minutes, segments)
+    population._compare(measured, reference)
+    counts = measured['record_labels']['segments'][-1]['label_kind_counts']
+    assert counts == ((42, 0, 1), (43, 0, 0), (42, 1, 0))
+    for row in reference['policies'].values():
+        row['segments'][-1].update(source_labels={'BENIGN': 43}, source_attempted_categories={'-1': 43})
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(measured, reference)
+
+
+@pytest.mark.parametrize('change', [
+    'missing', 'empty', 'float', 'bool', 'unknown_label', 'unknown_category', 'inconsistent_category',
+    'other_policy', 'wrong_total', 'missing_measurement', 'wrong_axis', 'attempted_as_attack',
+    'short', 'missing_category', 'nonpositive', 'secondary_float', 'observed_bool',
+])
+def test_segment_record_labels_require_consistent_source_marginals(fixture, change):
+    minutes, segments, original = fixture
+    measured = population._measure(minutes, segments)
+    source = deepcopy(original)
+    rows = [policy['segments'][3] for policy in source['policies'].values()]
+    for row in rows:
+        if change == 'missing':
+            del row['source_labels']
+        elif change == 'empty':
+            row['source_labels'] = {}
+        elif change == 'missing_category':
+            del row['source_attempted_categories']
+        elif change == 'nonpositive':
+            row['source_attempted_categories']['1'] = 0
+        elif change == 'float':
+            row['source_labels']['Portscan'] = 1.0
+        elif change == 'bool':
+            row['source_attempted_categories']['0'] = True
+        elif change == 'unknown_label':
+            row['source_labels']['unknown'] = row['source_labels'].pop('BENIGN')
+        elif change == 'unknown_category':
+            row['source_attempted_categories']['99'] = row['source_attempted_categories'].pop('0')
+        elif change == 'inconsistent_category':
+            row['source_attempted_categories'] = {'-1': 43}
+        elif change == 'wrong_total':
+            row['raw_completed_records'] = 42
+        elif change == 'attempted_as_attack':
+            row['source_labels'] = {'BENIGN': 41, 'Portscan': 2}
+            row['source_attempted_categories'] = {'-1': 43}
+    if change == 'other_policy':
+        rows[2]['source_labels']['DDoS'] = rows[2]['source_labels'].pop('Portscan')
+    elif change == 'missing_measurement':
+        measured.pop('record_labels', None)
+    elif change == 'wrong_axis':
+        rows[0]['role'] = 'train'
+    elif change == 'short':
+        source['policies']['P_B']['segments'].pop()
+    elif change == 'secondary_float':
+        rows[1]['source_attempted_categories']['0'] = 1.0
+    elif change == 'observed_bool':
+        row = measured['record_labels']['segments'][3]
+        pu, pb, pa = row['label_kind_counts']
+        row['label_kind_counts'] = (pu, (42, True, 0), pa)
+    with pytest.raises(ValueError, match='^GATE_POPULATION_MISMATCH$'):
+        population._compare(measured, source)
 
 
 def test_moved_unresolved_bucket_rejected_despite_matching_totals_and_labels(fixture):

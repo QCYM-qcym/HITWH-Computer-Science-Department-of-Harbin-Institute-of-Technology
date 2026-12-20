@@ -1,0 +1,228 @@
+{
+  "coverage": "UNKNOWN_NOT_CERTIFIED",
+  "days": [
+    {
+      "attempted": 0,
+      "cross_partition": 409,
+      "day": "2017-07-03",
+      "eligible": 367565,
+      "outside": 3650,
+      "outside_benign": 3650,
+      "outside_channels": {
+        "known_other": 0,
+        "tcp": 1403,
+        "udp": 2243,
+        "unresolved": 4
+      },
+      "registered": 367974,
+      "rows": 371624
+    },
+    {
+      "attempted": 39,
+      "cross_partition": 1,
+      "day": "2017-07-04",
+      "eligible": 321901,
+      "outside": 176,
+      "outside_benign": 176,
+      "outside_channels": {
+        "known_other": 0,
+        "tcp": 110,
+        "udp": 65,
+        "unresolved": 1
+      },
+      "registered": 321902,
+      "rows": 322078
+    },
+    {
+      "attempted": 5876,
+      "cross_partition": 38,
+      "day": "2017-07-05",
+      "eligible": 496490,
+      "outside": 113,
+      "outside_benign": 113,
+      "outside_channels": {
+        "known_other": 0,
+        "tcp": 15,
+        "udp": 98,
+        "unresolved": 0
+      },
+      "registered": 496528,
+      "rows": 496641
+    },
+    {
+      "attempted": 1997,
+      "cross_partition": 4,
+      "day": "2017-07-06",
+      "eligible": 362037,
+      "outside": 35,
+      "outside_benign": 35,
+      "outside_channels": {
+        "known_other": 0,
+        "tcp": 16,
+        "udp": 17,
+        "unresolved": 2
+      },
+      "registered": 362041,
+      "rows": 362076
+    },
+    {
+      "attempted": 4067,
+      "cross_partition": 2,
+      "day": "2017-07-07",
+      "eligible": 547396,
+      "outside": 159,
+      "outside_benign": 159,
+      "outside_channels": {
+        "known_other": 0,
+        "tcp": 104,
+        "udp": 54,
+        "unresolved": 1
+      },
+      "registered": 547398,
+      "rows": 547557
+    }
+  ],
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "reconciliation": {
+    "boundary_invalid_minutes": 10,
+    "empty_minutes": 0,
+    "g12_common_minutes": 0,
+    "g12_eligible_rows": 2093891,
+    "g12_valid_minutes": 1108,
+    "g13u_added_eligible_rows": 1498,
+    "g13u_added_valid_minutes": 1321,
+    "g13u_common_minutes": 2217,
+    "g13u_valid_minutes": 2429,
+    "monday_unused_full_minutes": 5
+  },
+  "report_sha256": "d06acc76ce7d695b7b775aad0bc07a97394b43897e4619091737a1b78284d0a6",
+  "schema": "G13U_DAILY_LINEAGE_V1",
+  "scope": "PUBLISHED_SOURCE_AND_SEGMENT_AGGREGATES_ONLY",
+  "segments": [
+    {
+      "added_eligible_rows": 120,
+      "added_valid_minutes": 102,
+      "boundary_invalid_minutes": 0,
+      "common": 150,
+      "day": "2017-07-03",
+      "id": "train",
+      "old_valid_minutes": 78
+    },
+    {
+      "added_eligible_rows": 74,
+      "added_valid_minutes": 66,
+      "boundary_invalid_minutes": 2,
+      "common": 88,
+      "day": "2017-07-03",
+      "id": "validation",
+      "old_valid_minutes": 52
+    },
+    {
+      "added_eligible_rows": 105,
+      "added_valid_minutes": 95,
+      "boundary_invalid_minutes": 2,
+      "common": 148,
+      "day": "2017-07-03",
+      "id": "calibration",
+      "old_valid_minutes": 83
+    },
+    {
+      "added_eligible_rows": 310,
+      "added_valid_minutes": 268,
+      "boundary_invalid_minutes": 1,
+      "common": 454,
+      "day": "2017-07-04",
+      "id": "test_tuesday",
+      "old_valid_minutes": 217
+    },
+    {
+      "added_eligible_rows": 317,
+      "added_valid_minutes": 281,
+      "boundary_invalid_minutes": 2,
+      "common": 475,
+      "day": "2017-07-05",
+      "id": "test_wednesday",
+      "old_valid_minutes": 224
+    },
+    {
+      "added_eligible_rows": 278,
+      "added_valid_minutes": 251,
+      "boundary_invalid_minutes": 2,
+      "common": 452,
+      "day": "2017-07-06",
+      "id": "test_thursday",
+      "old_valid_minutes": 231
+    },
+    {
+      "added_eligible_rows": 294,
+      "added_valid_minutes": 258,
+      "boundary_invalid_minutes": 1,
+      "common": 450,
+      "day": "2017-07-07",
+      "id": "test_friday",
+      "old_valid_minutes": 223
+    }
+  ],
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "view": {
+    "common": 2217,
+    "cross_partition": 454,
+    "days": [
+      {
+        "common": 386,
+        "cross_partition": 409,
+        "day": "2017-07-03",
+        "eligible": 367565,
+        "outside": 3650,
+        "registered": 367974,
+        "rows": 371624
+      },
+      {
+        "common": 454,
+        "cross_partition": 1,
+        "day": "2017-07-04",
+        "eligible": 321901,
+        "outside": 176,
+        "registered": 321902,
+        "rows": 322078
+      },
+      {
+        "common": 475,
+        "cross_partition": 38,
+        "day": "2017-07-05",
+        "eligible": 496490,
+        "outside": 113,
+        "registered": 496528,
+        "rows": 496641
+      },
+      {
+        "common": 452,
+        "cross_partition": 4,
+        "day": "2017-07-06",
+        "eligible": 362037,
+        "outside": 35,
+        "registered": 362041,
+        "rows": 362076
+      },
+      {
+        "common": 450,
+        "cross_partition": 2,
+        "day": "2017-07-07",
+        "eligible": 547396,
+        "outside": 159,
+        "registered": 547398,
+        "rows": 547557
+      }
+    ],
+    "eligible": 2095389,
+    "outside": 4133,
+    "registered": 2095843,
+    "rows": 2099976
+  }
+}

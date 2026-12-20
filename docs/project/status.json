@@ -2,12 +2,12 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已核对协议码 0 的分钟位置，全部共同测试窗口都含这类历史记录",
+  "theme": "S2 已将五日发布记录与七个登记区段对齐，复核了 G12 和 G13U 的窗口差异",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 07a29d3 三项远端检查通过。验证段两种正常供给仍均为 88 分钟。",
-    "七段共同端点 2,217 个，当前含码 0 的为 1,196 个。已修复分段总量相同却漏检记录错位的问题。",
-    "测试共同端点 1,831 个，其中 987 个当前含码 0。此前 30 分钟中有 14 至 19 分钟含码 0。P_U 不能分清攻击与未知的全部交叉数。",
+    "前批 f14ff0d 三项远端检查通过。未解析协议在全部共同测试窗口的历史中出现。",
+    "五文件 2,099,976 条记录扣除 4,133 条区间外和 454 条跨段记录，逐行合格 2,095,389 条。修复两处跨段类别错位漏检。",
+    "重算七段边界并逐分钟对照。G13U 比 G12 新增 1,321 个有效分钟，预热后共 2,217 个共同端点，其中测试 1,831 个。",
     "Data Gate 仍为 BLOCKED，D1–D6 均未变更，真实模型及正式实验未运行。本批 CI 待远端复核。"
   ],
   "blockers": [
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G10",
-      "text": "检查五份登记文件的标签边际能否与逐日来源和七段统计交叉核对，区分可验证项与未知项。",
-      "path": "docs/research/2026-12-21-unresolved-occupancy.md"
+      "id": "ENG-G11",
+      "text": "在相同测试端点上核对当前正常与此前 15、30 分钟标签的关系，分开报告确定值和计数范围。",
+      "path": "docs/research/2026-12-21-daily-lineage.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "五日来源、七段标签计数与窗口差异",
+      "path": "docs/research/2026-12-21-daily-lineage.md"
+    },
     {
       "label": "未解析协议的历史交叉计数与人工反例",
       "path": "docs/research/2026-12-21-unresolved-occupancy.md"
@@ -4475,5 +4479,21 @@
     "pu_unknown_occupied": null,
     "execution_permitted": false,
     "gate": "BLOCKED"
+  },
+  "daily_lineage_review": {
+    "report": "docs/research/2026-12-21-daily-lineage.json",
+    "report_sha256": "d06acc76ce7d695b7b775aad0bc07a97394b43897e4619091737a1b78284d0a6",
+    "source_rows": 2099976,
+    "outside_records": 4133,
+    "registered_records": 2095843,
+    "cross_partition": 454,
+    "eligible_records": 2095389,
+    "additional_valid_minutes": 1321,
+    "invalid_minutes": 10,
+    "common_minutes": 2217,
+    "scope": "PUBLISHED_SOURCE_AND_SEGMENT_AGGREGATES_ONLY",
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
   }
 }

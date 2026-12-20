@@ -32,6 +32,8 @@ _POLICIES = {
     'P_A': ('攻击', 'Attempted 记录按攻击计。这里的攻击包括相关尝试，不能推断攻击成功。'),
 }
 _KEYS = ('normal', 'attack', 'unknown')
+_LINEAGE = {'rows': '原始记录', 'outside': '区间外', 'registered': '区间内完成',
+            'cross_partition': '跨界', 'eligible': '逐行合格', 'common': '共同有效分钟'}
 
 # Keep the shared stylesheet byte-stable for the saved IF report.
 _GATE_STYLE = """
@@ -54,6 +56,16 @@ _GATE_STYLE = """
 #validation-normal { margin-top: 18px }
 #validation-normal th:first-child { white-space: normal }
 #occupancy thead th { white-space: normal; vertical-align: bottom }
+#lineage tbody tr:last-child { background: var(--paper); font-weight: bold }
+#lineage td:last-child { color: var(--blue); font-weight: bold }
+@media screen and (max-width: 780px) {
+  #lineage, #lineage tbody { display: block }
+  #lineage thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  #lineage tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  #lineage tbody th { grid-column: 1 / -1; background: var(--paper) }
+  #lineage td { text-align: left; padding: 7px 8px }
+  #lineage td::before { display: block; font-size: .76rem; font-weight: normal; color: var(--muted) }
+}
 @media (max-width: 780px) {
   .population { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
   .population dt { font-size: .8rem }
@@ -68,6 +80,9 @@ _GATE_STYLE = """
   #decisions td, #decisions th { padding: 9px 3px }
   #decisions td:last-child { overflow-wrap: anywhere }
 }
+@media screen and (max-width: 480px) {
+  #lineage tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 @media print {
   main > section:nth-of-type(2) { break-inside: avoid }
   main > section:nth-of-type(3) { break-inside: auto }
@@ -76,6 +91,10 @@ _GATE_STYLE = """
   #decisions thead th:nth-child(2) { width: 6rem }
 }
 """
+# Repeat the column names above their values in the narrow-screen layout.
+_GATE_STYLE += '@media screen and (max-width: 780px) {\n' + ''.join(
+    f'#lineage td:nth-of-type({i})::before {{ content: "{name}" }}\n'
+    for i, name in enumerate(_LINEAGE.values(), 1)) + '}\n'
 
 
 def _cells(items, tag='td'):
@@ -167,22 +186,30 @@ def _ratio(part, whole):
     return f'{part:,} / {whole:,}'
 
 
-def _occupancy_view(report, design):
-    from tools.data_audit import gate_profile, gate_unresolved
+def _reviewed_aggregate(module, report, design, schema, scope):
+    from tools.data_audit import gate_profile
 
-    audit = gate_unresolved.load_report()
+    audit = module.load_report()
     body = {k: v for k, v in audit.items() if k != 'report_sha256'}
-    if (audit.get('report_sha256') != gate_unresolved.REVIEWED_SHA256
-            or gate_profile._profile_digest(body) != gate_unresolved.REVIEWED_SHA256
-            or audit['schema'] != 'G13U_UNRESOLVED_OCCUPANCY_V1'
-            or audit['scope'] != 'PUBLISHED_MINUTE_AGGREGATES_ONLY'
+    if (audit.get('report_sha256') != module.REVIEWED_SHA256
+            or gate_profile._profile_digest(body) != module.REVIEWED_SHA256
+            or audit['schema'] != schema or audit['scope'] != scope
             or audit['profile_sha256'] != design['profile_sha256']
             or audit['supply_sha256'] != report['source_sha256']
             or audit['gate'] != 'BLOCKED' or audit['execution_permitted'] is not False
             or audit['model_common_valid_minutes'] is not None
             or audit['model_execution'] != 'NOT_RUN' or audit['formal_experiments'] != 'NOT_RUN'
-            or audit['source_authentication'] != 'NOT_AUTHENTICATED'
-            or audit['physical_protocol'] != 'UNRESOLVED'):
+            or audit['source_authentication'] != 'NOT_AUTHENTICATED'):
+        raise ValueError('INCONSISTENT_GATE_AGGREGATE')
+    return audit
+
+
+def _occupancy_view(report, design):
+    from tools.data_audit import gate_unresolved
+
+    audit = _reviewed_aggregate(gate_unresolved, report, design,
+                                'G13U_UNRESOLVED_OCCUPANCY_V1', 'PUBLISHED_MINUTE_AGGREGATES_ONLY')
+    if audit['physical_protocol'] != 'UNRESOLVED':
         raise ValueError('INCONSISTENT_GATE_OCCUPANCY')
     view = audit['view']
     common, occupied = view['test_common'], view['test_occupied']
@@ -218,6 +245,37 @@ def _occupancy_table(view):
                            _ratio(row['high_clear_with_prior'], row['high_clear'])]))
     return _table('occupancy', '测试正常候选中源协议字段为 0 的分钟与各自分母',
                   ('口径', '高组当前含 0', '普通组当前含 0', '高组当前无 0 但 H30 含 0'), rows)
+
+
+def _lineage_view(report, design):
+    from tools.data_audit import gate_lineage
+
+    audit = _reviewed_aggregate(gate_lineage, report, design,
+                                'G13U_DAILY_LINEAGE_V1', 'PUBLISHED_SOURCE_AND_SEGMENT_AGGREGATES_ONLY')
+    view = audit['view']
+    # Monday contributes three independent segments. The four test dates
+    # remain separate and cannot borrow history from the preceding day.
+    common = {}
+    for segment in design['segments']:
+        day = segment['start'][:10]
+        common[day] = common.get(day, 0) + segment['h30']
+    days = view['days']
+    if [row['day'] for row in days] != list(common):
+        raise ValueError('INCONSISTENT_GATE_LINEAGE')
+    for row in days:
+        if (row['rows'] != row['outside'] + row['registered']
+                or row['registered'] != row['cross_partition'] + row['eligible']
+                or row['common'] != common[row['day']]):
+            raise ValueError('INCONSISTENT_GATE_LINEAGE')
+    if any(view[k] != sum(row[k] for row in days) for k in _LINEAGE):
+        raise ValueError('INCONSISTENT_GATE_LINEAGE')
+    return view
+
+
+def _lineage_table(view):
+    rows = [(day['day'][5:] + ' ' + _weekday(day), [day[k] for k in _LINEAGE]) for day in view['days']]
+    rows.append(('合计', [view[k] for k in _LINEAGE]))
+    return _table('lineage', '每日来源记录条数及共同有效分钟数', ('日期', *_LINEAGE.values()), rows)
 
 
 def _exclusion_tables(policies, exclusions):
@@ -337,6 +395,7 @@ def render() -> str:
         raise ValueError('UNSUPPORTED_GATE_REPORT')
     design = _review(report)
     occupancy = _occupancy_view(report, design)
+    lineage = _lineage_view(report, design)
     h15, h30 = occupancy['past_15'], occupancy['past_30']
     policies = report['policies']
     unknown = policies['P_U']
@@ -469,6 +528,14 @@ def render() -> str:
         <p>这些测试窗口的历史中都出现过此类记录。缺少完全不含它的对照，不能判断它对误报或漏报的影响。</p>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2><span>06</span>五天的来源记录如何对应到可用分钟？</h2>
+    <p>按源文件日期核对原始记录，再按名义完成时刻判断记录是否落在登记区间内。前五项按条计，最后一项按分钟计。周一合并训练、验证和校准的计数，各段分别预热。</p>
+    {_lineage_table(lineage)}
+    <p class="note">从原始记录数中减去区间外记录数，得到区间内完成的记录数。再扣除开始时刻早于本段的跨界记录，得到逐行合格数。</p>
+    <p class="note">逐行合格不保证整分钟有效。同一分钟内有跨界记录，整个分钟桶都无效。最后一列还要求连续历史有效。分日总数相符不能证明记录逐行对应，也不能据此确认实际导出时刻或采集完整性。</p>
   </section>
 
   <footer>

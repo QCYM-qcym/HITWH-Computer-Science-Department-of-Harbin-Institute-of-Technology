@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 文件记录怎样对应到共同端点
+
+在仓库根目录沿用下述已配置的核心 Python 环境，执行下列命令。第一条不接受参数，仅读固定的四份公开 JSON，输出与[已核结果](../research/2026-12-21-daily-lineage.json)一致。第二条含人工混合标签调换、日期错位和早期时间记录核对。
+
+```bash
+python -m tools.data_audit.gate_lineage
+python -m pytest -q tests/data_audit/test_gate_days.py tests/data_audit/test_gate_lineage.py tests/data_audit/test_gate_population.py tests/data_audit/test_gate_view.py
+```
+
+参照[五日计数和时间边界](../research/2026-12-21-daily-lineage.md)或离线页第六节。先核对 2,099,976 减去 4,133 再减 454 得到 2,095,389 条逐行合格记录。再单独核查 2,439 个日历分钟扣除 10 个跨界无效桶后，2,429 个输入有效分钟中有 2,217 个共同端点。程序成功只表示历史聚合可复核。
+
 ## 当前不含未解析记录，历史是否也不含
 
 在仓库根目录运行下列命令。不接受数据路径或额外参数。第一条只读登记的公开汇总，成功时输出[机读报告](../research/2026-12-21-unresolved-occupancy.json)，退出码 0 仅说明复查成功。第二条含人工错位、无效段首、窗口及显示测试。

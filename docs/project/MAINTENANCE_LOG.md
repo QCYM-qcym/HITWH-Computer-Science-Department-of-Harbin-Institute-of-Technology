@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　逐日来源与七段复验
+
+- 前批 [f14ff0d](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/f14ff0d2634af3d7bf79fe40a17b9b02795bef3a) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579060)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579059)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50674579044) 都已通过。文档 13 项、契约 21 项，合成集成 Python 6,833 项及 199 个子项通过、91 项跳过、1 个警告。前端 375 项及构建通过。
+- [本批证据](../research/2026-12-21-daily-lineage.md)记录跨日类别相互抵消、同标签分钟内不同记录数调换两个反例。复用现有协议映射、标签词汇、审计时间解析、有效区间和标准库带符号计数。修复后拒绝错误副本。保持原静态适配摘要和历史输入。
+- 本地数据审计、分钟、输入与七段桥接 1,496 项及 216 个子项通过，12 项受平台和权限限制跳过。离线页从 320 到 1,920 像素共 11 档宽度，三种政策及打印 44 组通过。未重读真实载荷，未训练模型。本次远端验证另记。
+
 ## 2026-12-21　未解析协议记录的窗口与来源交叉复查
 
 - 前批 [07a29d3](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/07a29d33349c662f4297fa2ae04b33261eaa658f) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241277)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241314)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50672241315) 均通过。合成集成 Python 6,773 项通过、91 项跳过、177 个子项通过、1 个警告，前端 375 项通过。

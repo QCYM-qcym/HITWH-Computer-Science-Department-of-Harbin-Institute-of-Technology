@@ -18,6 +18,7 @@ from traffic_anomaly import _release_minutes as minutes
 from traffic_anomaly import release_inputs as inputs
 from traffic_anomaly import release_minute_cli as cli
 from traffic_anomaly import release_minute_contract as raw
+from tools.data_audit import gate_days
 from tools.data_audit.c17_improved import _local_file
 from traffic_anomaly.candidate_inputs import G13U_FEATURE_NAMES
 
@@ -329,6 +330,10 @@ def _check(old, config, audit, author):
     _columns(old, config, result)
     pairs, classes = _vocabulary(config, result)
     segments = _segments(config, result, resources)
+    try:
+        gate_days.summarize(old, config, result)
+    except ValueError:
+        raise ProfileError("GATE_DAY_MISMATCH") from None
     summary = dict(
         schema="g13u-static-adapter-preflight-v1",
         scope="PUBLISHED_METADATA_AND_SYNTHETIC_PARSER_PROBES_ONLY",

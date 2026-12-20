@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import asdict
 
-from traffic_anomaly import release_inputs, release_minute_contract as codec
+from traffic_anomaly import _release_csv as csv, release_inputs, release_minute_contract as codec
 from traffic_anomaly._release_minutes import LABEL_KINDS, POLICIES, ReleaseMinuteResult, ReleaseSegment
 
 from . import c17_g13u, gate_profile, gate_supply
@@ -48,6 +48,49 @@ def _channels(minutes, segment, indices):
 
 def _intervals(minutes, indices):
     return c17_g13u.payload._clock_intervals([minutes.timestamps[i] for i in indices])
+
+
+def _record_labels(minutes, segment, indices):
+    # Row counts precede validity and minute-label reduction. Even a wholly
+    # excluded bucket may carry source labels that belong to this segment.
+    counts = tuple(tuple(sum(minutes.bucket_counts[i].label_kind_counts[p][k] for i in indices)
+                         for k in range(len(LABEL_KINDS))) for p in range(len(POLICIES)))
+    return dict(id=segment.id, role=segment.role, label_kind_counts=counts)
+
+
+def _expected_record_labels(source, channels):
+    # This release has no label anomalies. The two published marginals
+    # identify three record classes, not individual label/category pairs.
+    def marginal(values, vocabulary, total):
+        _require(type(values) is dict and values and all(
+            type(key) is str and key in vocabulary and type(n) is int and n > 0 for key, n in values.items()))
+        _require(sum(values.values()) == total)
+        return values
+
+    expected = []
+    policies = source.get('policies')
+    _require(type(policies) is dict and policies.keys() == set(POLICIES)
+             and all(type(p) is dict and type(p.get('segments')) is list
+                     and len(p['segments']) == len(channels) for p in policies.values()))
+    axes = [policies[policy]['segments'] for policy in POLICIES]
+    for totals, *rows in zip(channels, *axes, strict=True):
+        _require(all(type(row) is dict for row in rows))
+        total = totals['raw_completed_records']
+        labels = marginal(rows[0].get('source_labels'),
+                          csv._NORMAL_LABELS + csv._ATTACK_LABELS + csv._ATTEMPTED_LABELS, total)
+        categories = marginal(rows[0].get('source_attempted_categories'),
+                              csv._EMPTY_CATEGORIES + csv._ATTEMPTED_CATEGORIES, total)
+        for row in rows:
+            _require(codec._same(row.get('source_labels'), labels)
+                     and codec._same(row.get('source_attempted_categories'), categories)
+                     and codec._same(row.get('raw_completed_records'), total)
+                     and (row.get('id'), row.get('role')) == (totals['id'], totals['role']))
+        normal, attack, attempted = (sum(labels.get(label, 0) for label in group)
+            for group in (csv._NORMAL_LABELS, csv._ATTACK_LABELS, csv._ATTEMPTED_LABELS))
+        _require(attempted == sum(categories.get(k, 0) for k in csv._ATTEMPTED_CATEGORIES))
+        counts = ((normal, attack, attempted), (normal + attempted, attack, 0), (normal, attack + attempted, 0))
+        expected.append(dict(id=totals['id'], role=totals['role'], label_kind_counts=counts))
+    return dict(segments=expected)
 
 
 def _policy(minutes, groups, histories, column):
@@ -110,7 +153,7 @@ def _measure(minutes, segments):
         return {h: release_inputs._eligible(times, ordinals, minutes.source_valid, mask, h) for h in (15, 30)}
 
     valid = histories((True,) * len(times))
-    groups, channels, unresolved = [], [], []
+    groups, channels, unresolved, labels = [], [], [], []
     for j, segment in enumerate(segments):
         indices = [i for i, owner in enumerate(ordinals) if owner == j]
         selected = {h: [i for i in indices if mask[i]] for h, mask in valid.items()}
@@ -118,14 +161,15 @@ def _measure(minutes, segments):
         totals, trajectory = _channels(minutes, segment, indices)
         channels.append(totals)
         unresolved.append(trajectory)
-    return dict(record_channels=dict(segments=channels), unresolved=dict(segments=unresolved), policies={
+        labels.append(_record_labels(minutes, segment, indices))
+    return dict(record_channels=dict(segments=channels), record_labels=dict(segments=labels),
+                unresolved=dict(segments=unresolved), policies={
         name: _policy(minutes, groups, histories, column) for column, name in enumerate(POLICIES)})
 
 
 def _compare(measured, source):
-    # The minute package retains all assigned label counts, while the earlier
-    # audit counted eligible labels in a tainted bucket. Reconstruct only the
-    # endpoint fields defined above. Never infer raw words or discarded rows.
+    # Compare the assigned source-label marginals separately from the
+    # historical policy endpoints, which use eligible labels in tainted buckets.
     _require(codec._same(measured['record_channels'], source['record_channels']))
     # The published intervals locate raw protocol-0 occupancy only. The
     # all-source calendar includes minutes outside these registered segments.
@@ -141,6 +185,7 @@ def _compare(measured, source):
                  and row['eligible_record_count'] == totals['eligible_protocol_channels']['unresolved'])
         expected.append({key: row[key] for key in _UNRESOLVED_FIELDS})
     _require(codec._same(measured.get('unresolved'), dict(segments=expected)))
+    _require(codec._same(measured.get('record_labels'), _expected_record_labels(source, channels)))
     for name in POLICIES:
         actual, expected = measured['policies'][name], source['policies'][name]
         for row, reference in zip(actual['segments'], expected['segments'], strict=True):

@@ -1,5 +1,7 @@
 # 文档导航
 
+- [为什么相同五份文件在 G12 上没有共同历史，在 G13U 上有 2,217 分钟](research/2026-12-21-daily-lineage.md) · [机读报告](research/2026-12-21-daily-lineage.json) · [离线核对](guides/data-gate-review.md)
+
 - [为什么 844 个当前不含源协议 0 的测试分钟仍无法充当无此类记录的历史对照](research/2026-12-21-unresolved-occupancy.md) · [重算与人工反例](guides/data-gate-review.md) · [聚合结果](research/2026-12-21-unresolved-occupancy.json)
 
 - [为什么验证段当前正常和整窗正常要分开](research/2026-12-21-validation-supply.md)列出单点反例、两个 88 的含义和保存回放步骤。
