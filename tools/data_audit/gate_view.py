@@ -476,8 +476,21 @@ def render() -> str:
     design = _review(report)
     occupancy = _occupancy_view(report, design)
     lineage = _lineage_view(report, design)
-    history = _history_view(report, design)
-    pu = history['P_U']
+    from tools.data_audit import gate_cross
+
+    prior = _history_view(report, design)
+    cross = _reviewed_aggregate(gate_cross, report, design,
+                                'G13U_JOINT_MINUTES_V1', 'TWO_PUBLISHED_AGGREGATES_LOCAL_CONSTRAINTS')
+    history = cross['view']
+    pu, pb = history['P_U'], history['P_B']
+    extra_high = cross['high']['friday']
+    attack_min, unknown_max = cross['pu_pairs'][0]
+    attack_max, unknown_min = cross['pu_pairs'][-1]
+    if (cross['author_clock_assumed'] is not False or cross['history_used_to_restrict_test'] is not False
+            or cross['attack_occupied'] is not None or cross['unknown_occupied'] is not None
+            or any(history[k]['affected'] != prior[k]['affected'] for k in _POLICIES)
+            or pu['near'][0] != pu['near'][1] or pu['far_only'][0] != pu['far_only'][1]):
+        raise ValueError('INCONSISTENT_GATE_CROSS')
     h15, h30 = occupancy['past_15'], occupancy['past_30']
     policies = report['policies']
     unknown = policies['P_U']
@@ -592,6 +605,7 @@ def render() -> str:
         <p>训练段正常候选的每分钟完成记录数，第 90 百分位为 <b>{high['threshold']:,.1f}</b> 条。测试段正常候选须严格超过这个数才进入高组。</p>
         {_high_table(policies)}
         <p class="note">“含未解析”指高组中至少出现一条未解析记录的分钟数。最长片段只有 {high['longest_run']} 分钟，无法代表持续业务高负载。</p>
+        <p>P_B 比 P_U 多出的 {extra_high['added_high']} 个高组分钟都在周五。它们合计至少 {extra_high['rows_min']:,} 条记录，其中至少 {extra_high['benign_min']:,} 条标为 BENIGN。</p>
       </div>
       <div class="notes">
         <p><b>分母很小</b>　以 P_U 的 {high['minutes']} 分钟为例，若多报一分钟，比例就会变动约 {high['one_minute_pp']:.2f} 个百分点。此处只说明分辨率。</p>
@@ -618,7 +632,8 @@ def render() -> str:
       </div>
       <div class="notes">
         <p><b>历史不含当前分钟</b>　逐一检查共同有效的测试分钟，此前 15 分钟中有 {h15[0]}–{h15[1]} 分钟含 0，此前 30 分钟中有 {h30[0]}–{h30[1]} 分钟含 0。</p>
-        <p><b>解释范围</b>　0 是源文件中的编码，实际协议尚未确认。现有汇总无法分别核对 P_U 的攻击分钟和未知分钟各有多少含 0。</p>
+        <p><b>当前含 0 的分钟</b>　按相同口径逐日对齐两次审计的有效区间后，P_U 有 {attack_min}–{attack_max} 个攻击分钟、{unknown_min}–{unknown_max} 个未知分钟含 0。两项合计 {attack_min+unknown_max}，例如 {attack_min} 和 {unknown_max} 配对。具体值仍未知。</p>
+        <p>0 是源文件中的编码，实际协议尚未确认。计数说的是记录同处一分钟，无法认定含 0 的那条记录就是攻击来源。</p>
         <p>这些测试窗口的历史中都出现过此类记录。缺少完全不含它的对照，不能判断它对误报或漏报的影响。</p>
       </div>
     </div>
@@ -641,8 +656,8 @@ def render() -> str:
         <p class="note">最后两行细分“历史含攻击或未知”。两个时段都有时只计入前 1–15 分钟。每个当前分钟只计一次。</p>
       </div>
       <div class="notes">
-        <p><b>如何读区间</b>　按已登记的有效区间、连续正常分钟数和政策间的包含关系推算两组的计数范围，不能作为置信区间。两组合计固定，因此一行的下限与另一行的上限配对。不同政策的范围也不能任意组合。</p>
-        <p>以 P_U 为例，{pu['near'][0]} + {pu['far_only'][1]} = {pu['affected']}，或 {pu['near'][1]} + {pu['far_only'][0]} = {pu['affected']}。</p>
+        <p><b>能确定哪些数</b>　结合连续正常分钟数和政策间的包含关系，再核对预热期含 0 的分钟数，P_U 的两组计数可以确定为 {pu['near'][0]} + {pu['far_only'][1]} = {pu['affected']}。</p>
+        <p><b>如何读区间</b>　P_B 仍有多种可能。一行的下限与另一行的上限配对。例如 {pb['near'][0]} + {pb['far_only'][1]} = {pb['affected']}，或 {pb['near'][1]} + {pb['far_only'][0]} = {pb['affected']}。这是计数范围，不能作为置信区间。</p>
         <p><b>保留历史</b>　历史标签只用于说明样本构成。评价仍按当前标签判断，不缩减测试分母，也不能据此解释误报。</p>
       </div>
     </div>
@@ -656,6 +671,8 @@ def render() -> str:
     聚合 JSON 的 SHA-256（LF） <code>{escape(report['source_sha256'])}</code></p>
     <p>试点草案 {escape(design['status'])}　·　2026-12-21-pilot-design.json<br>
     草案内容的 SHA-256（不含摘要字段） <code>{escape(design['design_sha256'])}</code></p>
+    <p>两次审计的交叉核算　·　2026-12-21-joint-minute-counts.json<br>
+    结果内容的 SHA-256（不含摘要字段） <code>{escape(cross['report_sha256'])}</code></p>
   </footer>
 </main>
 </body>

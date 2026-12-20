@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　有效差集、共同攻击分钟与预热交集
+
+- 前批 [9848dd0](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/9848dd00490d24f7d737e065633073f4f0edad90) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682910925)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682910955)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50682911003)均通过。文档 13 项、契约 21 项，合成集成 Python 7,155 项、244 个子项通过，91 项跳过、1 个警告。前端 375 项通过。
+- [新复核](../research/2026-12-21-joint-minute-counts.md)验证两份配置的 13 项共同字段、有效与预热位置、分日配对和周五高组记录数边界。复用旧版身份与区间复验、Counter、组合计数和离线页。修复周五高组和周五全日变量重名。补入历史配置校验、更新固定摘要后重新生成并复验。
+- 本地数据审计、分钟、输入、桥接等 1,840 项及 244 个子项通过，12 项因平台或权限限制跳过。六份 JSON 与 CLI 重算一致。离线浏览器核查 14 档宽度、98 次键盘跳转、56 组检查，无外部请求和页面错误。本次远端 CI 待核。
+
 ## 2026-12-21　复核两版作者规则、网页和分日类别
 
 - 前批 [f93d968](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/f93d968b2ae92ab71352abd5db6935fccb5cdcd7) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658266)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658324)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658298)全部成功。文档 13 项、契约 21 项，合成集成 Python 7,058 项及 244 个子项通过，91 项跳过、1 个警告。前端 375 项通过。

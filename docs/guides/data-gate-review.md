@@ -1,5 +1,17 @@
 # 离线复查 Data Gate
 
+## 复验两次审计的共同测试分钟
+
+在下文的核心 Python 环境执行。第一条用固定证据和首次配置做交叉核算，不接收路径。第二条检查分日预热组合、跨日计数、周五新增高组和离线页。第三条须使用尚不存在的输出文件。
+
+```bash
+python -m tools.data_audit.gate_cross
+python -m pytest -q tests/data_audit/test_gate_cross.py tests/data_audit/test_gate_cross_days.py tests/data_audit/test_gate_cross_warm.py tests/data_audit/test_gate_cross_high.py tests/data_audit/test_gate_view.py
+python -m tools.data_audit.gate_view --output gate-cross.html
+```
+
+按[复核说明](../research/2026-12-21-joint-minute-counts.md)核对[已核结果](../research/2026-12-21-joint-minute-counts.json)。`pu_pairs` 每行按 P_U 攻击、未知顺序表示**当前含协议 0** 的共同分钟数，两列不能独立取值。`view` 是当前正常候选的历史分组。`high.friday` 是六个新增高组分钟的合计边界。离线页第 4、5、7 节已采用这些结果。下文原有 `gate_history`、`gate_unresolved` 分别只用部分约束，保留各自的快照和当时的范围。
+
 ## 复核逐日联合类别、网页与两版程序
 
 在仓库根目录使用下文的核心 Python 环境。以下入口不接收文件参数，不执行上游代码，也无需网络或数据集。仅使用已经登记的五份公开 JSON。

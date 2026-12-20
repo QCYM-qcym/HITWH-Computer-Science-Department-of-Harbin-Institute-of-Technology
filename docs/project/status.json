@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已核对两版标注程序、网页时刻与逐日标签类别，定位三种口径的主要分母差异",
+  "theme": "S2 核对两次审计的测试分母，明确 336 个正常分钟的历史分组",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 f93d968 三项远端检查通过。五个未用字段异常的原始位置及历史窗口已核对。",
-    "修订版 45 种非正常组合中实际观察到 38 种。直接父版缺少周三已观察到的类别 5 组合，共 138 行。",
-    "1,831 个共同测试分钟中有 293 个含尝试且无明确攻击，其中 276 个在周五。保留网页差异，未据此重标。",
-    "Data Gate 保持 BLOCKED。D1–D6 未变，未读取真实载荷，真实模型与正式实验未执行。本次 CI 待远端核对。"
+    "前批 9848dd0 三项远端检查通过。已核两版作者程序和发布联合类别。",
+    "核对两份审计配置的 13 个相同字段和四日有效分钟差集。共同测试中，P_U 攻击分钟含源协议 0 的数量从 66–210 收紧到 133–135。",
+    "P_U 的 1,128 个正常候选中，有 336 个的历史含攻击或未知。其中 231 个在前 15 分钟出现过，105 个仅在前 16–30 分钟出现过。离线页已同步。",
+    "数据准入保持 BLOCKED。研究决定不变，未使用作者时窗重标，未读取真实载荷，真实模型与正式实验仍未执行。本次 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G14",
-      "text": "独立标明假设，核查开始时间、每日时长上界与分段计数能否同时成立，保留不依赖程序版本的既有结果。",
-      "path": "docs/research/2026-12-21-rule-compatibility.md"
+      "id": "ENG-G15",
+      "text": "独立检查作者程序调用时刻的取整、同日生成与完成时刻假设，不改变既有不依赖作者时窗的计数。",
+      "path": "docs/research/2026-12-21-joint-minute-counts.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "共同测试分钟中的未解析协议、标签与历史",
+      "path": "docs/research/2026-12-21-joint-minute-counts.md"
+    },
     {
       "label": "三种标签口径的分母差异与作者程序对照",
       "path": "docs/research/2026-12-21-rule-compatibility.md"
@@ -4563,5 +4567,31 @@
     "execution_permitted": false,
     "model_execution": "NOT_RUN",
     "formal_experiments": "NOT_RUN"
+  },
+  "joint_minute_review": {
+    "report": "docs/research/2026-12-21-joint-minute-counts.json",
+    "report_sha256": "42a52176a1e54f9ed8479c55be900ac7b6e0aa57843676b6899493b361701818",
+    "i1_config_sha256_lf": "377cb2758b41d8c65ed58f4d3808824fbad172e47e9c9c9885586e2f62ce7c2d",
+    "shared_config_fields": 13,
+    "pu_occupied_attack_unknown_pairs": [
+      [
+        133,
+        234
+      ],
+      [
+        134,
+        233
+      ],
+      [
+        135,
+        232
+      ]
+    ],
+    "pu_history_near": 231,
+    "pu_history_far_only": 105,
+    "author_clock_assumed": false,
+    "gate": "BLOCKED",
+    "execution_permitted": false,
+    "model_common_valid_minutes": null
   }
 }

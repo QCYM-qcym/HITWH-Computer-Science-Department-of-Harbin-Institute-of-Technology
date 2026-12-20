@@ -1,0 +1,304 @@
+{
+  "attack_occupied": null,
+  "author_clock_assumed": false,
+  "class_order": [
+    "N",
+    "A",
+    "T",
+    "X"
+  ],
+  "common_occupied": [
+    [
+      620,
+      133,
+      157,
+      77
+    ],
+    [
+      620,
+      134,
+      157,
+      76
+    ],
+    [
+      620,
+      135,
+      157,
+      75
+    ]
+  ],
+  "days": [
+    {
+      "common_occupied": [
+        [
+          184,
+          61,
+          0,
+          4
+        ],
+        [
+          184,
+          62,
+          0,
+          3
+        ],
+        [
+          184,
+          63,
+          0,
+          2
+        ]
+      ],
+      "day": "2017-07-04",
+      "valid_occupied": [
+        198,
+        65,
+        1,
+        4
+      ],
+      "warm_options": [
+        [
+          14,
+          2,
+          1,
+          2,
+          6,
+          8,
+          6
+        ],
+        [
+          14,
+          3,
+          1,
+          1,
+          6,
+          8,
+          12
+        ],
+        [
+          14,
+          4,
+          1,
+          0,
+          6,
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "common_occupied": [
+        [
+          223,
+          14,
+          4,
+          23
+        ]
+      ],
+      "day": "2017-07-05",
+      "valid_occupied": [
+        240,
+        14,
+        4,
+        23
+      ],
+      "warm_options": [
+        [
+          17,
+          0,
+          0,
+          0,
+          15,
+          15,
+          1
+        ]
+      ]
+    },
+    {
+      "common_occupied": [
+        [
+          178,
+          23,
+          5,
+          28
+        ]
+      ],
+      "day": "2017-07-06",
+      "valid_occupied": [
+        188,
+        23,
+        5,
+        35
+      ],
+      "warm_options": [
+        [
+          10,
+          0,
+          0,
+          7,
+          0,
+          0,
+          1764
+        ],
+        [
+          10,
+          0,
+          0,
+          7,
+          0,
+          1,
+          180
+        ],
+        [
+          10,
+          0,
+          0,
+          7,
+          0,
+          2,
+          72
+        ]
+      ]
+    },
+    {
+      "common_occupied": [
+        [
+          35,
+          35,
+          148,
+          22
+        ]
+      ],
+      "day": "2017-07-07",
+      "valid_occupied": [
+        53,
+        35,
+        148,
+        22
+      ],
+      "warm_options": [
+        [
+          18,
+          0,
+          0,
+          0,
+          15,
+          15,
+          1
+        ]
+      ]
+    }
+  ],
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "high": {
+    "friday": {
+      "added_high": 6,
+      "added_occupied": 2,
+      "attempted_category": "1",
+      "attempted_label": "Botnet - Attempted",
+      "attempted_max": 3757,
+      "attempted_minutes": 316,
+      "attempted_rows": 4067,
+      "benign_min": 6371,
+      "minimum_per_minute": 1688,
+      "rows_min": 10128,
+      "threshold": 1687.8
+    },
+    "p_a_mixed_attack_minutes": [
+      127,
+      86,
+      129,
+      383
+    ]
+  },
+  "history_used_to_restrict_test": false,
+  "i1_config_sha256_lf": "377cb2758b41d8c65ed58f4d3808824fbad172e47e9c9c9885586e2f62ce7c2d",
+  "inputs": {
+    "history": "d637d36595153d6ab07444e096b36f2be8faf63738d28625ad6b392d7c81f685",
+    "lineage": "d06acc76ce7d695b7b775aad0bc07a97394b43897e4619091737a1b78284d0a6",
+    "occupancy": "2a19ff6a23917f4007505c297a5de05efed060cfd3cab8d50721250ee3a130ad"
+  },
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "pu_order": [
+    "attack",
+    "unknown"
+  ],
+  "pu_pairs": [
+    [
+      133,
+      234
+    ],
+    [
+      134,
+      233
+    ],
+    [
+      135,
+      232
+    ]
+  ],
+  "report_sha256": "42a52176a1e54f9ed8479c55be900ac7b6e0aa57843676b6899493b361701818",
+  "scenarios": 9,
+  "schema": "G13U_JOINT_MINUTES_V1",
+  "scope": "TWO_PUBLISHED_AGGREGATES_LOCAL_CONSTRAINTS",
+  "shared_config_fields": 13,
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "unknown_occupied": null,
+  "view": {
+    "P_A": {
+      "affected": 336,
+      "current": 1128,
+      "far_only": [
+        105,
+        105
+      ],
+      "full": 792,
+      "near": [
+        231,
+        231
+      ]
+    },
+    "P_B": {
+      "affected": 465,
+      "current": 1421,
+      "far_only": [
+        169,
+        171
+      ],
+      "full": 956,
+      "near": [
+        294,
+        296
+      ]
+    },
+    "P_U": {
+      "affected": 336,
+      "current": 1128,
+      "far_only": [
+        105,
+        105
+      ],
+      "full": 792,
+      "near": [
+        231,
+        231
+      ]
+    }
+  },
+  "warm_attempted_only_occupied": 1,
+  "warm_columns": [
+    "N",
+    "A",
+    "T",
+    "X",
+    "y_u",
+    "y_b",
+    "local_count"
+  ],
+  "warm_normal_occupied": 59
+}
