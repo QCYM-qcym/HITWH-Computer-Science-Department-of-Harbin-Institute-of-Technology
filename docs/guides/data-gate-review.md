@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 核对哪些记录可能来不及进入本分钟
+
+在项目核心和测试依赖已就绪的仓库根目录执行。第一条不接收外部输入。第二条另用小型人工时钟、独立动态规划和离线页面进行验证。
+
+```bash
+python -m tools.data_audit.gate_timing
+python -m pytest -q tests/data_audit/test_gate_timeout.py tests/data_audit/test_gate_crossing.py tests/data_audit/test_gate_timing.py tests/data_audit/test_gate_view.py
+```
+
+对照[机读结果](../research/2026-12-21-release-timing.json)与[假设及计算](../research/2026-12-21-release-timing.md)。同一超时前提下，`crossing.daily_h30_min` 为 2、4、3、5。`export_delay_us` 和 `score_changes` 必须为空。单独放宽为每日可用不同超时的测试结果不写回报告。离线页第 6 节展开人工示例可查看两个相差 2 秒的时间线。
+
 ## 人工训练窗口与父端回执复核
 
 使用装有核心、开发依赖和项目锁定版 scikit-learn 的 Python 3.14 环境，在仓库根目录执行。第一条命令不接受参数，只运行固定的 176 条人工记录。第二条命令也会用真实的子进程跑一次人工样本。

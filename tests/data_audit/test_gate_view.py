@@ -408,6 +408,42 @@ class SupplyPageTests(TestCase):
         self.assertEqual(table[1], ['07-03 周一', '23', '3', '20', '1', '19', '7'])
         self.assertEqual(table[2][1:], table[1][1:])
 
+    def test_timing_bounds_distinguish_record_trigger_and_minute_crossing(self):
+        source = self.html.split('id="sources"', 1)[1].split('</section>', 1)[0]
+        for phrase in ('名义完成时刻等于开始时刻加流时长', '最后处理的包', '乱序',
+                       '1,510 条', '至少 1,454 条', '同键', '文件尾',
+                       '1,831 个共同测试分钟', '至少 14 个分钟', '周二至周五分别至少为 2、4、3、5 个分钟',
+                       '跨分钟', '逐日单文件', '不重置', '精确保留', 'DEFAULT',
+                       '不早于下一分钟', '实际写出时刻', '评分是否改变', '人工示例', '同一分钟'):
+            self.assertIn(phrase, source)
+        self.assertIn('<details>', source)
+        self.assertNotIn('必须修改分数', source)
+
+    def test_timing_rejects_inconsistent_counts_and_claims(self):
+        from tools.data_audit import gate_timing
+        self._check_witness_rejections(gate_timing, (
+            (('unresolved_rows',), 1510.0), (('timeout', 'later_trigger_min'), 1454.0),
+            (('timeout', 'later_trigger_min'), 1511), (('common_test_minutes',), 1830),
+            (('crossing', 'h30_min'), 14.0), (('crossing', 'h30_min'), 15),
+            (('crossing', 'daily_h30_min'), [2, 4, 8]),
+            (('crossing', 'daily_h30_min'), [2, 4, 3, 5.0]),
+            (('crossing', 'daily_h30_min'), [-1, 7, 3, 5]),
+            (('export_delay_us',), 0), (('score_changes',), 0), (('affected_minute_ids',), []),
+            (('generator_commit_binding',), 'known'), (('generator_configuration_binding',), 'known'),
+            (('physical_protocol',), 'CONFIRMED'), (('assumptions',), []),
+            (('source_authentication',), 'AUTHENTICATED'), (('execution_permitted',), True),
+            (('gate',), 'PASS'), (('scope',), 'ACTUAL_DELAY'), (('schema',), 'OTHER'),
+            (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
+        ), note=gate_view._timing_note)
+
+    def test_missing_timing_proof_does_not_create_a_partial_report(self):
+        from tools.data_audit import gate_timing
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_timing, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_external_witness_stays_in_the_source_section_as_metadata_only(self):
         source = self.html.split('id="sources"', 1)[1].split('</section>', 1)[0]
         self.assertEqual(self.html.count('Prohori'), 1)
@@ -466,11 +502,12 @@ class SupplyPageTests(TestCase):
             (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
         ))
 
-    def _check_witness_rejections(self, module, changes):
+    def _check_witness_rejections(self, module, changes, *, note=gate_view._witness_note):
         from tools.data_audit import gate_profile
         original = module.load_report()
         report = dict(source_sha256=original['supply_sha256'])
         design = dict(profile_sha256=original['profile_sha256'])
+        design['segments'] = [dict(role='test', h30=n) for n in (454, 475, 452, 450)]
         for path, value in changes:
             with self.subTest(path=path, value=value):
                 changed = deepcopy(original)
@@ -485,7 +522,7 @@ class SupplyPageTests(TestCase):
                 with patch.object(module, 'load_report', return_value=changed), \
                         patch.object(module, 'REVIEWED_SHA256', digest):
                     with self.assertRaises(ValueError):
-                        gate_view._witness_note(report, design)
+                        note(report, design)
 
     def test_stale_witness_fails_before_creating_an_output(self):
         from tools.data_audit import gate_witness

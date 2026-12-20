@@ -331,6 +331,42 @@ def _lineage_table(view):
     return _table('lineage', '每日来源记录条数及共同有效分钟数', ('日期', *_LINEAGE.values()), rows)
 
 
+def _timing_note(report, design):
+    from tools.data_audit import gate_timing
+
+    audit = _reviewed_aggregate(gate_timing, report, design,
+                                'G13U_RELEASE_TIMING_V1', 'CONDITIONAL_PACKET_CLOCK_ONLY')
+    records, later = audit['unresolved_rows'], audit['timeout']['later_trigger_min']
+    common, crossing = audit['common_test_minutes'], audit['crossing']
+    floor, days = crossing['h30_min'], crossing['daily_h30_min']
+    totals = [s['h30'] for s in design['segments'] if s['role'] == 'test']
+    if (audit['physical_protocol'] != 'UNRESOLVED' or audit['assumptions'] != list(gate_timing._ASSUMPTIONS)
+            or any(audit[k] is not None for k in ('generator_commit_binding', 'generator_configuration_binding',
+                                                 'export_delay_us', 'affected_minute_ids', 'score_changes'))
+            or any(type(n) is not int for n in (records, later, common, floor))
+            or not 0 < later <= records or not 0 < floor <= common == sum(totals)
+            or type(days) is not list or len(days) != 4 or len(totals) != 4
+            or any(type(n) is not int or not 0 <= n <= cap for n, cap in zip(days, totals, strict=True))
+            or sum(days) != floor):
+        raise ValueError('INCONSISTENT_GATE_TIMING')
+    daily = '、'.join(map(str, days))
+    return f"""<p><b>按包时间推算</b>　若满足下列生成条件，{common:,} 个共同测试分钟中，
+      <b>至少 {floor} 个分钟</b>含有跨分钟释放的协议字段为 0 的记录。流的最后一个包在本分钟，释放不早于下一分钟的起点。
+      周二至周五分别至少为 {daily} 个分钟。无法据此确定具体分钟、实际写出时刻或评分是否改变。</p>
+    <details>
+      <summary>为什么等到后续包才释放，仍可能不跨分钟？</summary>
+      <div class="split">
+        <p><b>推算条件</b>　假设逐日单文件、按包时间顺序处理，每天只用一个流生成器且不重置。
+          源协议字段为 0 的记录走所查 IPv4 实现的 DEFAULT 分支，流标识和双向键关系不变。
+          五天共用同一整数微秒超时值，起点和时长精确保留，流记录不重复写出。实际生成版本和配置未确认。</p>
+        <p>后续同键包与首包的时间差严格大于超时值时，生成器才释放前一条流记录。其余流在文件尾释放。
+          五天源协议字段为 0 的 {records:,} 条记录中，至少 {later:,} 条由后续同键包触发。</p>
+      </div>
+      <p class="note"><b>人工示例</b>　假设超时值为 120 秒。首包恰在整分钟，末包在首包后 119 秒，
+        触发包在首包后 120 秒零 1 微秒，两包跨分钟。整条时间线后移 2 秒，末包和触发包就落在同一分钟内。</p>
+    </details>"""
+
+
 def _witness_note(report, design):
     from traffic_anomaly.release_minute_contract import _same
     from tools.data_audit import gate_benchmark, gate_witness
@@ -697,10 +733,12 @@ def render() -> str:
 
   <section>
     <h2 id="sources" tabindex="-1"><span>06</span>五天的来源记录如何对应到可用分钟？</h2>
+    <p>名义完成时刻等于开始时刻加流时长，用于离线按分钟归桶。按所查实现，它对应最后处理的包。若包乱序，这个包的时间可能早于此前的包。</p>
     <p>按源文件日期核对原始记录，再按名义完成时刻判断记录是否落在登记区间内。前五项按条计，最后一项按分钟计。周一合并训练、验证和校准的计数，各段分别预热。</p>
     {_lineage_table(lineage)}
     <p class="note">从原始记录数中减去区间外记录数，得到区间内完成的记录数。再扣除开始时刻早于本段的跨界记录，得到逐行合格数。</p>
     <p class="note">逐行合格不保证整分钟有效。同一分钟内有跨界记录，整个分钟桶都无效。最后一列还要求连续历史有效。分日总数相符不能证明记录逐行对应，也不能据此确认实际导出时刻或采集完整性。</p>
+    {_timing_note(report, design)}
     {_witness_note(report, design)}
   </section>
 

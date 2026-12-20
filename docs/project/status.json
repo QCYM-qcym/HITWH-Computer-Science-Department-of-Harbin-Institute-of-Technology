@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 修复固定人工演练的预处理核对与父进程回执",
+  "theme": "S2 核对末包归桶与流记录的可用时刻",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 a636334 三项远端检查通过。第二份第三方统计补强了历史计数旁证，脚本版本仍未核实。",
-    "固定人工样本的 18 个训练分钟、13 列均值和尺度已独立核对。错误使用全部分钟或漏掉首个训练分钟时，在保存前拒绝。",
-    "父端复核两包及目录，七项故障均被拒绝。三次命令行演练成功且自行清理，未增加外部入口。",
-    "这些结果限定为人工检查。等值行替换仍可能具有相同参数。Data Gate 保持 BLOCKED，真实模型和正式比较未运行。本次 CI 待核。"
+    "前批 dccae94 三项远端检查通过，人工预处理及父端复验已同步。",
+    "核对作者提取器的同键超时与文件尾处理。在同一整数超时等假设下，1,831 个共同测试分钟至少 14 个含跨分钟释放的记录。",
+    "四日下界依次为 2、4、3、5。若允许每天单独设置超时，按同一方法只能保证至少 4 个。两项推导均未测量实际延迟或评分变化。",
+    "离线页第 6 节补充人工例与推算条件。Data Gate 保持 BLOCKED，真实模型与正式比较均未运行。本次 CI 待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G20",
-      "text": "结合历史提取器追查末包时间、超时触发与相同流标识的计数约束，再核查累计精度。",
-      "path": "docs/research/2026-12-21-gate-source-review.md"
+      "id": "ENG-G21",
+      "text": "复核提取器到分钟输入的分方向总长度、整数累计和浮点转换，保留证据不足的项目。",
+      "path": "docs/research/2026-12-21-benchmark-check.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "从末包到释放的条件下界与复验",
+      "path": "docs/research/2026-12-21-release-timing.md"
+    },
     {
       "label": "人工预处理统计与监督回执复核",
       "path": "docs/research/2026-12-21-artificial-rehearsal.md"
@@ -4688,5 +4692,17 @@
     "execution_permitted": false,
     "model_execution": "NOT_RUN",
     "gate": "BLOCKED"
+  },
+  "release_timing_audit": {
+    "scope": "CONDITIONAL_PACKET_CLOCK_ONLY",
+    "reviewed_report": "docs/research/2026-12-21-release-timing.json",
+    "report_sha256": "653062aa3b08bd28f614bc47cc94a238af761366f748aa621efbeaf2c4841dd3",
+    "common_test_minutes": 1831,
+    "shared_timeout_crossing_min": 14,
+    "independent_daily_timeout_control_min": 4,
+    "export_delay_us": null,
+    "score_changes": null,
+    "gate": "BLOCKED",
+    "real_execution": "NOT_RUN"
   }
 }

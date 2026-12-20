@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　核对同键触发与末包跨分钟下界
+
+- 前批 [dccae94](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/dccae94f47cca34e1418babb4aa127c3c006a8d1) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300803)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300865)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300794)通过。仓库 13 项、契约 21 项、Python 7,820 项和 291 子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- 复核作者提交中 9 份源码和 Java 事件派发文档，复用聚合检查、分钟范围及报告摘要核对。新增[条件时间复验](../research/2026-12-21-release-timing.md)。最初只用起点跨度，后引入末个协议 0 占用桶，收紧超时必要上界。动态规划对照首次未扣段外数，H30 只能推到 12，补入相同约束后与贪心逐日相符。补测不一致的日期、计数、文件与时间声明，修正误收，去除对 120 秒默认值的依赖。
+- 本地相关回归 2,573 项及 314 子项通过，14 项因平台跳过。新增每日单独超时的敏感性对照后，三组时间测试复跑 87 项通过，两次数字不累加。仓库 13 项通过。断网浏览器核验 14 种宽度、56 组政策与打印状态、98 次键盘定位及时间说明展开，无外发或脚本错误。
+- 仅凭汇总不能确定真实参数或实际接收时刻。未访问真实载荷或索引，未运行模型、重划分钟或放行。远端检查待核。
+
 ## 2026-12-21　修复人工预处理与父进程复验
 
 - 前批 [a636334](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/a6363341b98abfde1054711ec9974da3550ea608) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432199)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432192)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50693432405)通过。仓库 13 项、契约 21 项、Python 合成 7,717 项及 291 子项通过，91 项跳过，1 个警告。前端 375 项通过。

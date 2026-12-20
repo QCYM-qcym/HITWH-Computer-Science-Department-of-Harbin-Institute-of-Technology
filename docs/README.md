@@ -1,5 +1,7 @@
 # 文档导航
 
+- [末包时间与记录释放时间的区别](research/2026-12-21-release-timing.md) · [条件下界](research/2026-12-21-release-timing.json) · [复验](guides/data-gate-review.md)
+
 - [人工预处理的 18 个训练分钟和两包回执](research/2026-12-21-artificial-rehearsal.md) · [复验命令](guides/data-gate-review.md)
 
 - [第二份外部统计和 43 个标签与类别计数](research/2026-12-21-benchmark-check.md) · [摘录](research/2026-12-21-benchmark-summary.json) · [核对结果](research/2026-12-21-benchmark-check.json) · [复核入口](guides/data-gate-review.md)
