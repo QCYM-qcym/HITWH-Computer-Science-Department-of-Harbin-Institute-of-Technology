@@ -47,21 +47,23 @@ def _require(condition, code):
         raise ProfileError(code)
 
 
+def _read_pinned(name, digest):
+    """Internal constants only. Do not accept a path or hash from the CLI."""
+    path = ROOT / name
+    try:
+        path = _local_file(path)
+    except (OSError, ValueError):
+        raise ProfileError("MISSING_EVIDENCE") from None
+    with path.open("rb") as source:
+        data = source.read(_MAX_BYTES + 1)
+    _require(len(data) <= _MAX_BYTES, "DOCUMENT_LIMIT")
+    data = data.replace(b"\r\n", b"\n")
+    _require(hashlib.sha256(data).hexdigest() == digest, "CHANGED_EVIDENCE")
+    return json.loads(data.decode("utf-8"))
+
+
 def read_evidence():
-    records = []
-    for name, digest in PINS.items():
-        path = ROOT / name
-        try:
-            path = _local_file(path)
-        except (OSError, ValueError):
-            raise ProfileError("MISSING_EVIDENCE") from None
-        with path.open("rb") as source:
-            data = source.read(_MAX_BYTES + 1)
-        _require(len(data) <= _MAX_BYTES, "DOCUMENT_LIMIT")
-        data = data.replace(b"\r\n", b"\n")
-        _require(hashlib.sha256(data).hexdigest() == digest, "CHANGED_EVIDENCE")
-        records.append(json.loads(data.decode("utf-8")))
-    return tuple(records)
+    return tuple(_read_pinned(name, digest) for name, digest in PINS.items())
 
 
 def minute(stamp):

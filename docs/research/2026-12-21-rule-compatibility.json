@@ -1,0 +1,378 @@
+{
+  "absent_in_previous": [
+    {
+      "category": "5",
+      "label": "DoS Slowloris - Attempted",
+      "rows": 138
+    }
+  ],
+  "archive_to_generator_binding": "UNVERIFIED",
+  "changed_call_rows": {
+    "current_only": 6,
+    "previous_only": 5,
+    "shared": 45
+  },
+  "current": {
+    "clock": {
+      "disagree": 9,
+      "endpoints": 104,
+      "exact": 92,
+      "inverted_pairs": 2,
+      "malformed": 3
+    },
+    "pairs": {
+      "call_distinct": 26,
+      "call_only": 4,
+      "calls": 51,
+      "common": 47,
+      "common_distinct": 24,
+      "web": 52,
+      "web_distinct": 26,
+      "web_only": 5
+    },
+    "rules": {
+      "call_only": 8,
+      "common": 43,
+      "web_only": 9
+    },
+    "sections": {
+      "11.3": {
+        "duplicate_rows": [
+          43
+        ],
+        "malformed": [
+          42,
+          43,
+          45
+        ],
+        "pair_unmatched": [
+          43
+        ],
+        "rule_unmatched": [
+          43,
+          46,
+          47
+        ]
+      },
+      "12": {
+        "pair_unmatched": [
+          50
+        ],
+        "rule_unmatched": [
+          50
+        ]
+      },
+      "3": {
+        "disagree": [
+          7,
+          8
+        ],
+        "inverted_pairs": [
+          7,
+          8
+        ],
+        "pair_unmatched": [
+          7,
+          8
+        ],
+        "rule_unmatched": [
+          7,
+          8
+        ]
+      },
+      "4": {
+        "disagree": [
+          12,
+          13
+        ]
+      },
+      "5": {
+        "disagree": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "6": {
+        "rule_unmatched": [
+          22,
+          23
+        ]
+      },
+      "8": {
+        "pair_unmatched": [
+          29
+        ],
+        "rule_unmatched": [
+          29
+        ]
+      }
+    }
+  },
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "previous": {
+    "clock": {
+      "disagree": 9,
+      "endpoints": 104,
+      "exact": 92,
+      "inverted_pairs": 2,
+      "malformed": 3
+    },
+    "pairs": {
+      "call_distinct": 25,
+      "call_only": 9,
+      "calls": 50,
+      "common": 41,
+      "common_distinct": 22,
+      "web": 52,
+      "web_distinct": 26,
+      "web_only": 11
+    },
+    "rules": {
+      "call_only": 13,
+      "common": 37,
+      "web_only": 15
+    },
+    "sections": {
+      "11.3": {
+        "duplicate_rows": [
+          43
+        ],
+        "malformed": [
+          42,
+          43,
+          45
+        ],
+        "pair_unmatched": [
+          43
+        ],
+        "rule_unmatched": [
+          43,
+          46,
+          47
+        ]
+      },
+      "12": {
+        "pair_unmatched": [
+          50
+        ],
+        "rule_unmatched": [
+          50
+        ]
+      },
+      "3": {
+        "disagree": [
+          7,
+          8
+        ],
+        "inverted_pairs": [
+          7,
+          8
+        ],
+        "pair_unmatched": [
+          7,
+          8
+        ],
+        "rule_unmatched": [
+          7,
+          8
+        ]
+      },
+      "4": {
+        "disagree": [
+          12,
+          13
+        ]
+      },
+      "5": {
+        "disagree": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "pair_unmatched": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "rule_unmatched": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "6": {
+        "rule_unmatched": [
+          22,
+          23
+        ]
+      },
+      "8": {
+        "pair_unmatched": [
+          29
+        ],
+        "rule_unmatched": [
+          29
+        ]
+      }
+    }
+  },
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "published": {
+    "days": [
+      {
+        "attempted_pairs": 0,
+        "attempted_rows": 0,
+        "calls": 0,
+        "common": null,
+        "day": "2017-07-03",
+        "observed_rule_pairs": 0,
+        "rows": 371624,
+        "rule_pairs": 0,
+        "weekday": "monday"
+      },
+      {
+        "attempted_pairs": 3,
+        "attempted_rows": 39,
+        "calls": 6,
+        "common": {
+          "both": 6,
+          "only_attempted": 0,
+          "u_attack": 113,
+          "u_normal": 335
+        },
+        "day": "2017-07-04",
+        "observed_rule_pairs": 5,
+        "rows": 322078,
+        "rule_pairs": 6,
+        "weekday": "tuesday"
+      },
+      {
+        "attempted_pairs": 10,
+        "attempted_rows": 5876,
+        "calls": 20,
+        "common": {
+          "both": 48,
+          "only_attempted": 6,
+          "u_attack": 32,
+          "u_normal": 389
+        },
+        "day": "2017-07-05",
+        "observed_rule_pairs": 15,
+        "rows": 496641,
+        "rule_pairs": 19,
+        "weekday": "wednesday"
+      },
+      {
+        "attempted_pairs": 9,
+        "attempted_rows": 1997,
+        "calls": 18,
+        "common": {
+          "both": 50,
+          "only_attempted": 11,
+          "u_attack": 54,
+          "u_normal": 337
+        },
+        "day": "2017-07-06",
+        "observed_rule_pairs": 14,
+        "rows": 362076,
+        "rule_pairs": 14,
+        "weekday": "thursday"
+      },
+      {
+        "attempted_pairs": 1,
+        "attempted_rows": 4067,
+        "calls": 7,
+        "common": {
+          "both": 40,
+          "only_attempted": 276,
+          "u_attack": 67,
+          "u_normal": 67
+        },
+        "day": "2017-07-07",
+        "observed_rule_pairs": 4,
+        "rows": 547557,
+        "rule_pairs": 6,
+        "weekday": "friday"
+      }
+    ],
+    "friday_attempted": {
+      "category": "1",
+      "label": "Botnet - Attempted",
+      "rows": 4067
+    },
+    "totals": {
+      "attempted_pairs": 23,
+      "attempted_rows": 11979,
+      "calls": 51,
+      "common": {
+        "both": 144,
+        "only_attempted": 293,
+        "u_attack": 266,
+        "u_normal": 1128
+      },
+      "observed_pairs": 39,
+      "observed_rule_pairs": 38,
+      "rows": 2099976,
+      "rule_pairs": 45
+    },
+    "unobserved": [
+      [
+        "tuesday",
+        "SSH-Patator - Attempted",
+        "0"
+      ],
+      [
+        "wednesday",
+        "DoS Hulk - Attempted",
+        "3"
+      ],
+      [
+        "wednesday",
+        "DoS Slowhttptest - Attempted",
+        "2"
+      ],
+      [
+        "wednesday",
+        "DoS Slowloris - Attempted",
+        "6"
+      ],
+      [
+        "wednesday",
+        "Heartbleed - Attempted",
+        "0"
+      ],
+      [
+        "friday",
+        "Botnet - Attempted",
+        "0"
+      ],
+      [
+        "friday",
+        "DDoS - Attempted",
+        "0"
+      ]
+    ]
+  },
+  "relabelled": false,
+  "report_sha256": "939c8a6c0af835ed293e2c8bf9d85c11a8e681dda13a3bf3ef56294642669ff2",
+  "row_level_equivalence": "NOT_CHECKED",
+  "schema": "G13U_AUTHOR_RULE_COMPATIBILITY_V1",
+  "scope": "STATIC_AUTHOR_RULE_COMPATIBILITY_ONLY",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "table_sha256_lf": "1688e79a96d98e0305a5362feab52dcc0f3d229ccd5ad1b6a669c71e8ff0b686"
+}

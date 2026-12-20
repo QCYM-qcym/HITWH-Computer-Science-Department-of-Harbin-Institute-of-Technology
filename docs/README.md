@@ -1,5 +1,7 @@
 # 文档导航
 
+- [三种口径的分母差异与标注程序对照](research/2026-12-21-rule-compatibility.md) · [来源字段](research/2026-12-21-author-rule-fields.json) · [核查结果](research/2026-12-21-rule-compatibility.json) · [复验](guides/data-gate-review.md)
+
 - [五条未用流率异常涉及哪些窗口](research/2026-12-21-unused-rates.md) · [逐段计数](research/2026-12-21-unused-rates.json) · [复验命令](guides/data-gate-review.md)
 
 - [为什么当前正常的 1,128 个分钟里有 336 个含攻击或未知历史](research/2026-12-21-test-label-history.md) · [三政策分日记录](research/2026-12-21-test-label-history.json) · [独立复验](guides/data-gate-review.md)

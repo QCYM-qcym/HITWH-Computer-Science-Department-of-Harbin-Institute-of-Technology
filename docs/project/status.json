@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 已修复未用流率标记错位，核对了校准和测试窗口",
+  "theme": "S2 已核对两版标注程序、网页时刻与逐日标签类别，定位三种口径的主要分母差异",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 c9a061c 三项远端检查通过。已核对相同测试端点的当前标签与此前 30 分钟的历史构成。",
-    "五条记录合计十个非有限流率值，涉及 51 个校准窗口、62 个测试窗口。人工回放确认窗口相交不代表残差一定变化。",
-    "分钟包复验现逐一核对标记位置、计数和有效性。离线页面支持七节键盘跳转。",
-    "S2 仍为 BLOCKED，D1–D6 保持原状态。未过滤真实数据，真实模型和正式实验未执行。本批 CI 待远端核对。"
+    "前批 f93d968 三项远端检查通过。五个未用字段异常的原始位置及历史窗口已核对。",
+    "修订版 45 种非正常组合中实际观察到 38 种。直接父版缺少周三已观察到的类别 5 组合，共 138 行。",
+    "1,831 个共同测试分钟中有 293 个含尝试且无明确攻击，其中 276 个在周五。保留网页差异，未据此重标。",
+    "Data Gate 保持 BLOCKED。D1–D6 未变，未读取真实载荷，真实模型与正式实验未执行。本次 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G13",
-      "text": "按作者说明小节、类别与纳秒时间常数核对标注程序，区分重复说明、时刻差异和标签差异。不得据此重标。",
-      "path": "docs/research/2026-12-21-gate-source-review.md"
+      "id": "ENG-G14",
+      "text": "独立标明假设，核查开始时间、每日时长上界与分段计数能否同时成立，保留不依赖程序版本的既有结果。",
+      "path": "docs/research/2026-12-21-rule-compatibility.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "三种标签口径的分母差异与作者程序对照",
+      "path": "docs/research/2026-12-21-rule-compatibility.md"
+    },
     {
       "label": "五条未用流率异常与校准、测试窗口",
       "path": "docs/research/2026-12-21-unused-rates.md"
@@ -4537,5 +4541,27 @@
     "gate": "BLOCKED",
     "execution_permitted": false,
     "model_common_valid_minutes": null
+  },
+  "author_rule_review": {
+    "report": "docs/research/2026-12-21-rule-compatibility.json",
+    "report_sha256": "939c8a6c0af835ed293e2c8bf9d85c11a8e681dda13a3bf3ef56294642669ff2",
+    "source": "docs/research/2026-12-21-author-rule-fields.json",
+    "source_sha256_lf": "1688e79a96d98e0305a5362feab52dcc0f3d229ccd5ad1b6a669c71e8ff0b686",
+    "call_counts": {
+      "corrected": 51,
+      "parent": 50
+    },
+    "observed_non_benign_pairs": 38,
+    "corrected_rule_pairs": 45,
+    "attempted_without_definite_attack": {
+      "common_test_minutes": 293,
+      "friday": 276
+    },
+    "gate": "BLOCKED",
+    "archive_to_generator_binding": "UNVERIFIED",
+    "relabelled": false,
+    "execution_permitted": false,
+    "model_execution": "NOT_RUN",
+    "formal_experiments": "NOT_RUN"
   }
 }

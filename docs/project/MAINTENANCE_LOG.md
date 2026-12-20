@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　复核两版作者规则、网页和分日类别
+
+- 前批 [f93d968](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/f93d968b2ae92ab71352abd5db6935fccb5cdcd7) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658266)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658324)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50680658298)全部成功。文档 13 项、契约 21 项，合成集成 Python 7,058 项及 244 个子项通过，91 项跳过、1 个警告。前端 375 项通过。
+- [静态字段复核](../research/2026-12-21-rule-compatibility.md)使用 Python AST、Counter 和精确十进制换算，直接沿用项目的词表、文件识别、分日校验和报告封装。两版固定代码提取的 51、50 条记录均逐项相符。旧内部摘要不能区分边际守恒的人工调换，新检查会拒绝。
+- 本地数据审计、输入、分钟和桥接等 1,744 项及 244 个子项通过，平台与权限限制跳过 12 项。新旧五份报告与快照一致。未读取真实载荷或执行上游程序，研究决定和生产接口不变。本次 CI 待核对。
+
 ## 2026-12-21　原始流率标记与校准窗口
 
 - 前批 [c9a061c](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c9a061c08c86b6fdb2d9d5291c25e753fb96d58a) 的 [文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619721)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619804)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50678619677) 全部成功。文档 13 项、契约 21 项，合成集成 Python 6,969 项及 231 个子项通过，91 项跳过、1 个警告。前端 375 项通过。

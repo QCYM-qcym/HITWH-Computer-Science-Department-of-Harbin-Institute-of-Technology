@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 复核逐日联合类别、网页与两版程序
+
+在仓库根目录使用下文的核心 Python 环境。以下入口不接收文件参数，不执行上游代码，也无需网络或数据集。仅使用已经登记的五份公开 JSON。
+
+```bash
+python -m tools.data_audit.gate_rules
+python -m pytest -q tests/data_audit/test_gate_rules.py tests/data_audit/test_gate_rule_calls.py tests/data_audit/test_gate_rule_pairs.py tests/data_audit/test_gate_rule_clocks.py
+```
+
+输出与[快照](../research/2026-12-21-rule-compatibility.json)核对。`published.days` 的行数对应整日文件，`common` 对应共同测试端点。`current.sections` 的序号指[网页摘录](../research/2026-12-21-author-rule-fields.json)中从 1 开始的行。`previous` 使用直接父版。读取证据成功不代表研究获准。查看[核查方法及限制](../research/2026-12-21-rule-compatibility.md)可独立复查这两版公开代码。
+
 ## 未用流率和分钟标记
 
 在仓库根目录使用下文的核心 Python 环境。第一条只读四份已登记的公开 JSON，不接收参数。将输出与[已核快照](../research/2026-12-21-unused-rates.json)比对。第二条同时覆盖受污染桶、原始标记错位、人工分位数与离线页目录。
