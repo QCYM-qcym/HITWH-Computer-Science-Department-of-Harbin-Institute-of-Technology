@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-21　固定人工子进程与资源观察
+
+- 前批 [31d5115](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/31d5115c53c4e4febc2e69a5c7e6d5a1c95222d2) 经[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238566)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238558)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50665238631)三项检查通过。远端 Python 6,514 通过、90 跳过、1 警告和 99 个子测试通过，前端 375 通过。本批新提交待远端复核。
+- W0 用标准库 spawn 核对 PID、超时回收、固定消息和结束状态，W1 复用原生成器和两份包，W2 核工作集与稳定目录元数据，W3 以独立内存路径核两包摘要和目录字节。先记录缺模块，增加残留拒用、异值同计数、错进程和未知参数反例。详见[本轮人工演练记录](../research/2026-12-21-artificial-rehearsal.md)。
+- Python 3.14 本地回归 1,949 通过，10 跳过和 99 个子测试通过。包含上轮选定检查及 release_example_cli。跳过涉及符号链接、POSIX FIFO、打开对象替换等系统能力。没有把对应模拟检查写成真实权限通过。固定人工演练未运行检测器或读取真实载荷。既有模型回归只使用人工输入。
+
 ## 2026-12-21　人工压力证据、候选预算和 AE 接收条件
 
 - 前批 [faee3cf](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/faee3cf1443e9ce8fe45355f57f7be3fa8f330fe) 已在开发分支确认，[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196398)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196486)和[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50664196421)均成功。集成日志记录 Python 6,392 通过、90 跳过、1 警告及 80 个子测试通过，前端 375 通过。本批新提交待核对。

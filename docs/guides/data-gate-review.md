@@ -1,5 +1,9 @@
 # 离线复查 Data Gate
 
+## 在独立子进程中复验人工链路
+
+在仓库根目录用 Python 3.14 和核心依赖执行 `python -m tools.data_audit.gate_supervisor`。使用系统的可信本地临时目录。不得传入参数。命令只处理既有生成器产生的 176 行人工记录，输出一份有界回执，回收直接子进程，清理自行创建的临时目录。先核对 `pid_matched`、`reaped`、`cleanup` 和 `registered_source_check`。最后一项应为 REJECTED_AS_EXPECTED，说明人工文件不能充当真实来源。详见[独立验算与异常检查](../research/2026-12-21-artificial-rehearsal.md)。
+
 ## 从页面读出还差什么
 
 在安装项目核心依赖的 Python 3.14 环境中执行 `python -m tools.data_audit.gate_view --output gate-decisions.html`。页面读取固定聚合、已发布的设计 JSON 和 `gate_design.review()`。基准漂移时拒绝生成。顶部列出研究端点、离线范围、输入、配置、执行和迁移六项待决事项。四阶段源历史共同资格 2,217 分钟，其中测试 1,831。P_U 可判定 1,394 分钟，含 1,128 个正常和 266 个攻击。该示例固定为 P_U，下方切换只改变三口径分日明细。真实模型共同分钟仍为“尚未运行”。
