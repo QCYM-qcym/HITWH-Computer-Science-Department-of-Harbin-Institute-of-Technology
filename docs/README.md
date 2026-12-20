@@ -1,5 +1,7 @@
 # 文档导航
 
+- [有限试点配置与人工验算](research/2026-12-21-pilot-design.md) · [固定预测分日与片段审计](guides/data-gate-review.md)。含 H15、容量对照的实现差异，未授权执行。
+
 ## 2026-12-21　Data Gate 审计与复查
 
 [研究准入条件](research/2026-12-21-gate-readiness.md) · [作者版本和时间证据](research/2026-12-21-gate-source-review.md) · [生成离线审计页与核查程序](guides/data-gate-review.md) · [开发计划](superpowers/plans/2026-12-21-data-gate.md)。当前 S2 仍为 BLOCKED。

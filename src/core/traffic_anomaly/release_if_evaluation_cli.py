@@ -153,8 +153,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _cli_entrypoint():
+    return _finish_process(main())
+
+
+def _finish_process(status):
     """Preserve the owned process exit when final buffered-stream flush fails."""
-    status = main()
     if status != 0:
         for stream in (sys.stdout, sys.stderr):
             try:

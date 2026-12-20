@@ -1,5 +1,27 @@
 # 离线复查 Data Gate
 
+## 复查参数草案与分日固定预测
+
+[试点设置、开源依据、分组和三日人工算例](../research/2026-12-21-pilot-design.md)对应第二批工具。运行 `python -m tools.data_audit.gate_design` 仅核对模板、已审聚合和[草案摘要](../research/2026-12-21-pilot-design.json)。输出 PROPOSED_NOT_FROZEN 与 BLOCKED，真实运行和正式结论仍为 NOT_RUN。
+
+复现本轮只需仓库的人工用例。在根目录执行以下命令。第二条只生成三日人工演示页，在可信本地目录独占创建文件，已有同名文件时不会覆盖。
+
+```bash
+python -m pytest -q tests/core/test_release_if_breakdown.py tests/core/test_release_if_breakdown_oracle.py tests/data_audit/test_gate_design.py tests/data_audit/test_if_breakdown_cli.py tests/data_audit/test_if_breakdown_view.py
+python -c "from tests.core.test_release_if_breakdown_oracle import multi_day_case as sample; from tools.data_audit.if_breakdown_view import render; c=sample(); html=render(c.package,c.pair); f=open('demo-three-days.html','x',encoding='utf8',newline='\n'); f.write(html); f.close()"
+```
+
+已有人工分钟包、准备包和 IF 结果包时，可使用 [if_breakdown_cli](../../tools/data_audit/if_breakdown_cli.py)。与旧评价共用绝对目录校验和加载器，额外用保存的预处理参数复算数值、历史、掩码，再核对绑定。不会重新估计训练统计或执行模型。以下两个命令分别向标准输出写 UTF-8 JSON 和 HTML，均不接受输出路径。将大写占位替换为独立人工包的本机绝对目录，路径有空格时加引号。
+
+```bash
+python -m tools.data_audit.if_breakdown_cli json --raw-package RAW_DIR --prepared-package PREPARED_DIR --result-package RESULT_DIR
+python -m tools.data_audit.if_breakdown_cli html --raw-package RAW_DIR --prepared-package PREPARED_DIR --result-package RESULT_DIR
+```
+
+先检查退出码。成功为 0，JSON 上限 131,072 字节，HTML 上限 524,288 字节。用页面底部字节数与摘要核对 JSON 中的 `evaluation_byte_count` 和 `evaluation_sha256`，两者指向同一份原版 v1 评价。不能用扩展 JSON 或 HTML 自身的哈希替代。失败为 2，不使用残缺输出。错配时先核对输入来源，关闭输出管道的异常只保留安全错误码。
+
+请勿向这些命令提供真实载荷或未获准处理的产物。完整回放仅说明保存的上游输入、参数和派生值相符，无法认证原始数据或实际模型执行。
+
 2026-12-21。适用对象为已发布的 [C17-I1 审计](../research/2026-10-23-c17-i1-payload-audit.json)、[G13U 审计和配置](../research/2026-10-24-c17-g13u-audit.md)及[作者输出核对](../research/2026-12-21-gate-source-review.md)。研究解释和条件见[研究准入复核](../research/2026-12-21-gate-readiness.md)。以下命令不需要数据集、模型、服务器或网络。
 
 ## 快速查看

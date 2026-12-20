@@ -1,0 +1,345 @@
+{
+  "calibration": {
+    "alarm": "STRICT_GREATER",
+    "method": "linear",
+    "quantile": 0.99,
+    "scope": "SEPARATE_NORMAL_COMMON_PER_METHOD"
+  },
+  "decisions": {
+    "D1": "PROPOSED",
+    "D2": "PROPOSED",
+    "D3": "PROPOSED",
+    "D4": "PROPOSED",
+    "D5": "NOT_APPROVED",
+    "D6": "NOT_APPROVED"
+  },
+  "design_sha256": "ad6f8431e61935a888783ac4eb527484ce5ec31774f96d742b96e2fb6e954799",
+  "evaluation": {
+    "comparison": "INTERSECTION_OF_REGISTERED_METHODS",
+    "high_group": "TRAIN_NORMAL_COMMON_COMPLETIONS_LINEAR_Q90_STRICT_GREATER",
+    "point_adjust": false,
+    "predictions": "FIXED_WITHIN_METHOD",
+    "primary": "P_U",
+    "sensitivity": [
+      "P_B",
+      "P_A"
+    ],
+    "unit": "minute"
+  },
+  "execution_permitted": false,
+  "gate": "BLOCKED",
+  "input_rule": "LOG1P_TRAIN_POPULATION_STD_CONSTANT_SCALE_ONE_PRIOR_WINDOW_MEDIAN_MAD",
+  "interval": "LEFT_CLOSED_RIGHT_OPEN",
+  "model_common_valid_minutes": null,
+  "models": {
+    "ae_capacity": {
+      "configuration": {
+        "activation": "RELU_HIDDEN_LINEAR_OUTPUT",
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "adam_epsilon": 1e-08,
+        "alarm_comparison": "STRICT_GREATER",
+        "amsgrad": false,
+        "architecture": [
+          13,
+          14,
+          3,
+          14,
+          13
+        ],
+        "batch_strategy": "FULL_BATCH",
+        "calibration_scope": "CALIBRATION_NORMAL_COMMON",
+        "device": "cpu",
+        "epochs": 5,
+        "fit_scope": "TRAIN_NORMAL_COMMON",
+        "history_window": null,
+        "input_width": 13,
+        "learning_rate": 0.001,
+        "method": "current_ae",
+        "model_profile_id": "c17-i1-g13u-ae-current-capacity492-synthetic-v1",
+        "optimizer": "Adam",
+        "optimizer_cpu_guard": "INSTANCE_LOCAL_HEALTH_CHECK_V1",
+        "optimizer_healthcheck_api": "_accelerator_graph_capture_health_check",
+        "parameter_count": 492,
+        "parameter_status": "ENGINEERING_TOY_ONLY",
+        "preprocessing_fit_provenance": "NOT_REESTIMATED",
+        "quantile": 0.99,
+        "quantile_method": "linear",
+        "random_state": 42,
+        "score_dtype": "float64",
+        "score_rule": "FLOAT64_CHANNEL_MSE_EQUAL_WEIGHT",
+        "shuffle": false,
+        "training_dtype": "float32",
+        "weight_decay": 0.0
+      },
+      "release_view": null
+    },
+    "ae_current": {
+      "configuration": {
+        "activation": "RELU_HIDDEN_LINEAR_OUTPUT",
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "adam_epsilon": 1e-08,
+        "alarm_comparison": "STRICT_GREATER",
+        "amsgrad": false,
+        "architecture": [
+          13,
+          8,
+          3,
+          8,
+          13
+        ],
+        "batch_strategy": "FULL_BATCH",
+        "calibration_scope": "CALIBRATION_NORMAL_COMMON",
+        "device": "cpu",
+        "epochs": 5,
+        "fit_scope": "TRAIN_NORMAL_COMMON",
+        "history_window": null,
+        "input_width": 13,
+        "learning_rate": 0.001,
+        "method": "current_ae",
+        "model_profile_id": "c17-i1-g13u-ae-synthetic-v1",
+        "optimizer": "Adam",
+        "optimizer_cpu_guard": "INSTANCE_LOCAL_HEALTH_CHECK_V1",
+        "optimizer_healthcheck_api": "_accelerator_graph_capture_health_check",
+        "parameter_count": 288,
+        "parameter_status": "ENGINEERING_TOY_ONLY",
+        "preprocessing_fit_provenance": "NOT_REESTIMATED",
+        "quantile": 0.99,
+        "quantile_method": "linear",
+        "random_state": 42,
+        "score_dtype": "float64",
+        "score_rule": "FLOAT64_CHANNEL_MSE_EQUAL_WEIGHT",
+        "shuffle": false,
+        "training_dtype": "float32",
+        "weight_decay": 0.0
+      },
+      "release_view": "current13"
+    },
+    "ae_h15": {
+      "configuration": {
+        "activation": "RELU_HIDDEN_LINEAR_OUTPUT",
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "adam_epsilon": 1e-08,
+        "alarm_comparison": "STRICT_GREATER",
+        "amsgrad": false,
+        "architecture": [
+          26,
+          8,
+          3,
+          8,
+          26
+        ],
+        "batch_strategy": "FULL_BATCH",
+        "calibration_scope": "CALIBRATION_NORMAL_COMMON",
+        "device": "cpu",
+        "epochs": 5,
+        "fit_scope": "TRAIN_NORMAL_COMMON",
+        "history_window": 15,
+        "input_width": 26,
+        "learning_rate": 0.001,
+        "method": "history_ae",
+        "model_profile_id": "c17-i1-g13u-ae-synthetic-v1",
+        "optimizer": "Adam",
+        "optimizer_cpu_guard": "INSTANCE_LOCAL_HEALTH_CHECK_V1",
+        "optimizer_healthcheck_api": "_accelerator_graph_capture_health_check",
+        "parameter_count": 509,
+        "parameter_status": "ENGINEERING_TOY_ONLY",
+        "preprocessing_fit_provenance": "NOT_REESTIMATED",
+        "quantile": 0.99,
+        "quantile_method": "linear",
+        "random_state": 42,
+        "score_dtype": "float64",
+        "score_rule": "FLOAT64_CHANNEL_MSE_EQUAL_WEIGHT",
+        "shuffle": false,
+        "training_dtype": "float32",
+        "weight_decay": 0.0
+      },
+      "release_view": null
+    },
+    "ae_h30": {
+      "configuration": {
+        "activation": "RELU_HIDDEN_LINEAR_OUTPUT",
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "adam_epsilon": 1e-08,
+        "alarm_comparison": "STRICT_GREATER",
+        "amsgrad": false,
+        "architecture": [
+          26,
+          8,
+          3,
+          8,
+          26
+        ],
+        "batch_strategy": "FULL_BATCH",
+        "calibration_scope": "CALIBRATION_NORMAL_COMMON",
+        "device": "cpu",
+        "epochs": 5,
+        "fit_scope": "TRAIN_NORMAL_COMMON",
+        "history_window": 30,
+        "input_width": 26,
+        "learning_rate": 0.001,
+        "method": "history_ae",
+        "model_profile_id": "c17-i1-g13u-ae-synthetic-v1",
+        "optimizer": "Adam",
+        "optimizer_cpu_guard": "INSTANCE_LOCAL_HEALTH_CHECK_V1",
+        "optimizer_healthcheck_api": "_accelerator_graph_capture_health_check",
+        "parameter_count": 509,
+        "parameter_status": "ENGINEERING_TOY_ONLY",
+        "preprocessing_fit_provenance": "NOT_REESTIMATED",
+        "quantile": 0.99,
+        "quantile_method": "linear",
+        "random_state": 42,
+        "score_dtype": "float64",
+        "score_rule": "FLOAT64_CHANNEL_MSE_EQUAL_WEIGHT",
+        "shuffle": false,
+        "training_dtype": "float32",
+        "weight_decay": 0.0
+      },
+      "release_view": "h30_26"
+    },
+    "if_current": {
+      "configuration": {
+        "bootstrap": false,
+        "contamination": "auto",
+        "input_width": 13,
+        "max_features": 1.0,
+        "max_samples": 32,
+        "n_estimators": 16,
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "release_view": "current13",
+      "score_rule": "NEGATIVE_SCORE_SAMPLES"
+    }
+  },
+  "operations": {
+    "preprocessing": "NOT_RUN",
+    "real_training": "NOT_RUN",
+    "score_calibration": "NOT_RUN",
+    "scoring": "NOT_RUN"
+  },
+  "pilot_first": "if_current",
+  "preparation": {
+    "audit_fit_policy": "P_U",
+    "epsilon": 1e-06,
+    "feature_names": [
+      "completed_source_record_count",
+      "fwd_packet_sum",
+      "bwd_packet_sum",
+      "fwd_source_length_sum",
+      "bwd_source_length_sum",
+      "tcp_source_record_count",
+      "udp_source_record_count",
+      "known_other_source_protocol_record_count",
+      "unresolved_source_protocol_record_count",
+      "duration_max_s",
+      "duration_median_s",
+      "duration_p95_s",
+      "no_backward_packet_source_record_count"
+    ],
+    "fit_window": 30,
+    "numeric_rules_id": "c17-release-log1p-mad-input-rules-v1",
+    "policy_status": "AUDIT_ONLY",
+    "schema_version": 1,
+    "windows": [
+      15,
+      30
+    ]
+  },
+  "preparation_sha256": "2b5534d3b6762d6916bbb549e8a596f67484fe6562cfb5f0fdffbee509aa4b24",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "real_execution_budget": null,
+  "schema_version": 1,
+  "segments": [
+    {
+      "calendar_minutes": 180,
+      "end": "2017-07-03T14:56:00",
+      "h15": 165,
+      "h30": 150,
+      "id": "train",
+      "input_valid": 180,
+      "role": "train",
+      "start": "2017-07-03T11:56:00"
+    },
+    {
+      "calendar_minutes": 120,
+      "end": "2017-07-03T16:56:00",
+      "h15": 103,
+      "h30": 88,
+      "id": "validation",
+      "input_valid": 118,
+      "role": "validation",
+      "start": "2017-07-03T14:56:00"
+    },
+    {
+      "calendar_minutes": 180,
+      "end": "2017-07-03T19:56:00",
+      "h15": 163,
+      "h30": 148,
+      "id": "calibration",
+      "input_valid": 178,
+      "role": "calibration",
+      "start": "2017-07-03T16:56:00"
+    },
+    {
+      "calendar_minutes": 486,
+      "end": "2017-07-04T20:00:00",
+      "h15": 469,
+      "h30": 454,
+      "id": "test_tuesday",
+      "input_valid": 485,
+      "role": "test",
+      "start": "2017-07-04T11:54:00"
+    },
+    {
+      "calendar_minutes": 507,
+      "end": "2017-07-05T20:10:00",
+      "h15": 490,
+      "h30": 475,
+      "id": "test_wednesday",
+      "input_valid": 505,
+      "role": "test",
+      "start": "2017-07-05T11:43:00"
+    },
+    {
+      "calendar_minutes": 484,
+      "end": "2017-07-06T20:04:00",
+      "h15": 467,
+      "h30": 452,
+      "id": "test_thursday",
+      "input_valid": 482,
+      "role": "test",
+      "start": "2017-07-06T12:00:00"
+    },
+    {
+      "calendar_minutes": 482,
+      "end": "2017-07-07T20:02:00",
+      "h15": 465,
+      "h30": 450,
+      "id": "test_friday",
+      "input_valid": 481,
+      "role": "test",
+      "start": "2017-07-07T12:00:00"
+    }
+  ],
+  "selection": "FIXED_NO_SEARCH",
+  "source_authentication": "NOT_AUTHENTICATED",
+  "status": "PROPOSED_NOT_FROZEN",
+  "template_scope": "ENGINEERING_TEMPLATES_ONLY",
+  "time_basis": "SOURCE_WALL_CLOCK_COMPLETION_PROXY",
+  "unsupported_release_views": [
+    "ae_h15",
+    "ae_capacity"
+  ]
+}

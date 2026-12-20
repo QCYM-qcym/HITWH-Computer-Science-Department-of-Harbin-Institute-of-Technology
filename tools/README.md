@@ -1,5 +1,7 @@
 # 工具
 
+- [试点参数核查与固定预测复核](../docs/guides/data-gate-review.md)提供 `gate_design` 和 `if_breakdown_cli`。前者复核工程模板，后者对人工保存包输出分日 JSON 或离线 HTML。
+
 - [Data Gate 复核](../docs/guides/data-gate-review.md)复用公开聚合证据。`python -m tools.data_audit.gate_supply` 查看历史和标签分母，`gate_profile` 核对现有核心适配器，`gate_view --output gate-review.html` 生成独立查看页。后两项沿用相同模块前缀。
 
 - `repository/update_progress.py --write`：从docs/project/status.json生成README标记内的进度，保留外部正文。

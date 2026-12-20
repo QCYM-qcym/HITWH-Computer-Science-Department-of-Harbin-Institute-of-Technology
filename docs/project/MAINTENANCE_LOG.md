@@ -1,5 +1,13 @@
 # 仓库维护复核记录
 
+## 2026-12-21　试点参数草案、分日和片段
+
+- 前批 [bd6a66a](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/bd6a66ad984a360a55d4e0f0c59852a4ccfdbee3) 已经逐文件核对，远端[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330741)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330744)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50661330745)均成功。本批新提交待远端核对。
+- W0 调用现有 IF、AE 和预处理配置解析器，检查[试点草案](../research/2026-12-21-pilot-design.md)。W1 复用固定预测评价与连续片段函数，W2 用手工三日真值和 scikit-learn 独立复核，W3 复用第一批页面结构与样式，W0 从磁盘上的三份人工包接通[命令行](../guides/data-gate-review.md)。
+- 最初缺模块和清单，人工改变种子未拒绝，补齐摘要后通过。W1 交叉审查复现两个进程关闭输出管道后返回 120、错包误报内部错误和中断逃逸。抽取原 v1 进程收尾逻辑，保留旧版 CLI，复测均返回 2 和固定错误码。空日由独立验算明确检查四个零计数和五个不可评价原因。
+- 本地选定 data_audit、IF 原评价及 CLI、扩展及独立验算、七段、结果契约、成对输入共 564 项及另 80 个子测试通过。与首批及专项回归有重叠，不能相加。三日演示 HTML 23,065 字节，SHA-256 `3810788c431c326ab9edda3d7aa2279fcb2d779da82bfe9b3b3d96c2fcce0e72`。系统 Chrome 离线验证 7 组人工样例、25 个视口场景、切换和打印模拟，外部请求及控制台错误均 0。
+- 仍为 S2，仅读取公开材料、已有聚合和人工数据。分组报告只能说明保存预测的内部一致性。真实预处理、训练、评分、阈值校准和正式比较未运行。
+
 ## 2026-12-21　S2 适配、来源和样本供应核查
 
 - 前批 `ae7b49b` 的 [核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366977102)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366974751)、[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/43366974735)均成功。更早 45 项失败仍保留。本次新增提交和远端检查在写入时待核。

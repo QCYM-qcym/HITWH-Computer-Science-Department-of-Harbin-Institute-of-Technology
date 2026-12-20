@@ -2,14 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "Data Gate 复核完成作者输出对照、分母拆解和七段人工验证，研究仍在 S2，真实模型未运行",
+  "theme": "S2 补齐固定预测的分日分组评价和参数草案，Data Gate 仍阻塞，未执行真实模型",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "已核对前批测试隔离修复 ae7b49b 的三项 CI 全部成功，原 6b1650a 失败记录保留。",
-    "核查作者公开输出，五日行数、31 项标签频数和 17 项类别频数全部一致。精确生成绑定和采集覆盖仍未知。",
-    "新增固定聚合核查和离线审计页。在 P_B 的 429 个 H15 攻击分钟中，14 个同时受 H30 与 P_U 排除规则影响。",
-    "七段人工样例完成五源磁盘与内存对照、保存、重载和错配验证。更换测试标签不改变 H15/H30 数值输入。",
-    "本批未打开真实载荷或执行真实模型。D1–D6 继续待决，真实模型共同有效分钟为空，新提交的 CI 待远端核对。"
+    "前批 bd6a66a 三项远端 CI 已确认通过，五日作者频数和七段人工回放记录已保留。",
+    "试点参数清单可复算，保留 H15 和近参数量对照缺口。参数未冻结，D1–D6 未转为已批准。",
+    "人工三日测试覆盖保存参数复算、同一预测的分日分组、攻击片段、未评分和不可评价。",
+    "人工数据与已有聚合核查通过，真实模型共同分钟仍未知。本批 CI 待远端核对。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -24,8 +23,8 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G2",
-      "text": "补齐固定预测下按日、分组和片段的人工核查，明确 H15 模型及容量控制与现有工程接口的差异。",
+      "id": "ENG-G3",
+      "text": "将五个来源的单遍读取回执、七段分母和分钟包身份逐项对照，先用人工文件检验输入错配。",
       "path": "docs/guides/data-gate-review.md"
     },
     {
@@ -35,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "有限试点参数草案和人工评价",
+      "path": "docs/research/2026-12-21-pilot-design.md"
+    },
     {
       "label": "数据准入复核与三政策分母",
       "path": "docs/research/2026-12-21-gate-readiness.md"
@@ -4303,5 +4306,16 @@
     "real_score_calibration": "NOT_RUN",
     "formal_comparison": "NOT_RUN",
     "data_gate": "BLOCKED"
+  },
+  "fixed_prediction_review": {
+    "scope": "SYNTHETIC_SAVED_PREDICTIONS",
+    "design_sha256": "ad6f8431e61935a888783ac4eb527484ce5ec31774f96d742b96e2fb6e954799",
+    "design": "PROPOSED_NOT_FROZEN",
+    "real_run": "NOT_RUN",
+    "release_views_missing": [
+      "ae_h15",
+      "ae_capacity"
+    ],
+    "gate": "BLOCKED"
   }
 }
