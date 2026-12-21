@@ -22,7 +22,7 @@ from traffic_anomaly._release_minutes import ReleaseSegment
 from traffic_anomaly.release_minute_contract import _same
 
 from . import gate_binding, gate_contrasts, gate_design
-from .gate_trial_statistics import RAW_MANIFEST_SHA as _RAW_MANIFEST_SHA, verify_statistics
+from .gate_trial_statistics import RAW_MANIFEST_SHA as _RAW_MANIFEST_SHA, verify_fixed_views
 
 _ERROR = 'ARTIFICIAL_TRIAL_FAILED'
 _CSV_SHA = 'e11538582584118e8d0e94605d8136ee09de9485e5a9420853f1cd9b57af11da'
@@ -124,9 +124,9 @@ def _round_trip(directory, root, result, segments, design):
     config = inputs.ReleasePreparationConfig(**params)
     _require(inputs._config_sha(config) == design['preparation_sha256'])
     prepared = inputs.prepare_release_inputs(raw, config)
-    # Check a scalar reference before creating a second package. A v1
-    # derivation replay intentionally reuses the saved mean and scale.
-    _require(verify_statistics(raw, prepared) is None)
+    # Check independent statistics and the narrowed common views before
+    # saving. The v1 replay intentionally uses a tolerance and saved state.
+    _require(verify_fixed_views(raw, prepared) is None)
     builder._directory_check(directory, root)
     prepared_id = prepared_store.save_release_input_package(prepared, prepared_path)
     reloaded = prepared_store.load_release_input_package(prepared_path)

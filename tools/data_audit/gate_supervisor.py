@@ -117,7 +117,7 @@ def _verify_saved(root, message):
     from traffic_anomaly import release_input_package as prepared_store
     from traffic_anomaly import release_minute_package as raw_store
     from . import gate_contrasts, gate_observer, gate_trial
-    from .gate_trial_statistics import verify_statistics
+    from .gate_trial_statistics import verify_fixed_views
 
     trial = root / 'trial'
     before = gate_observer._snapshot(root)
@@ -130,13 +130,13 @@ def _verify_saved(root, message):
     _require(raw.identity.manifest_sha256 == gate_trial._RAW_MANIFEST_SHA == message['raw_manifest_sha256'])
     prepared = prepared_store.load_release_input_package(trial / 'prepared')
     _require(prepared.identity.manifest_sha256 == message['prepared_manifest_sha256'])
-    # The replay checks derivation, masks and the proposed configuration. The
-    # separate check evaluates parameter consistency on this one fixture.
+    # Recheck the saved fixture independently of the worker. A tolerant v1
+    # replay alone does not guarantee identical narrowed model inputs.
     replay = gate_contrasts.review_ae_contrasts(raw, prepared)
     _require(replay['status'] == 'INPUTS_REVIEWED' and replay['replay_status'] == 'MATCHED'
              and replay['fit_parameters'] == 'NOT_REESTIMATED'
              and all(replay[k] == message[k] for k in ('training_count', 'calibration_count', 'input_common_minutes')))
-    _require(verify_statistics(raw, prepared) is None)
+    _require(verify_fixed_views(raw, prepared) is None)
     raw_members = raw_store.encode_release_minute_package(raw.minutes, raw.segments)
     prepared_members = prepared_store.encode_release_input_package(prepared)
     _require(size == gate_trial._BYTES + sum(len(data) for _, data in (*raw_members, *prepared_members)))

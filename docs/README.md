@@ -1,5 +1,7 @@
 # 文档导航
 
+- [回放通过后再核 float32 输入和窗口区别](research/2026-12-21-artificial-rehearsal.md) · [人工复验命令](guides/data-gate-review.md)
+
 - [反向包数与零长度的区别](research/2026-12-21-directional-inputs.md) · [方向上界与窗口下界](research/2026-12-21-directional-inputs.json) · [离线复验](guides/data-gate-review.md)
 
 - [末包时间与记录释放时间的区别](research/2026-12-21-release-timing.md) · [条件下界](research/2026-12-21-release-timing.json) · [复验](guides/data-gate-review.md)

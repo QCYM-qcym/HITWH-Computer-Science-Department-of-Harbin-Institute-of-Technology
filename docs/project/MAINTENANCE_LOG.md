@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　固定人工配方的共同输入复验
+
+- 上批 [822f656](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/822f656de37c4ecf5c41e858cb2a38e5ad69b181) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316563)、[核心契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316470)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316550)均通过。文档 13 项、契约 21 项、前端 375 项通过。Python 7,994 项通过、91 项跳过、336 个子项通过，保留 1 项警告。
+- 新增[固定人工演练核对](../research/2026-12-21-artificial-rehearsal.md)。先复现旧检查接受重封的微小偏移。接线前子端 3 例和父端 3 例误收，接线后均拒绝。三次无参数演练完成清理，包清单摘要不变。交叉测试复用已锁定的 StandardScaler、SciPy MAD 和 NumPy 滑窗，工具本身用标准库计算。未改 v1 或模型契约。
+- 本地数据审计及相关核心回归 2,484 项和 336 个子项通过，4 项跳过。补充验证段零附近的三个舍入边界用例后，四个新增文件复跑 57 项通过，两次计数不累加。仓库 13 项、进度、链接、隐私、作者和差异检查通过。
+- 只核固定人工输入与真实进程的演练，未读取真实流量载荷或索引，未训练检测器。S2 Data Gate 保持 BLOCKED。本批远端结果待核。
+
 ## 2026-12-21　复核方向累计和无反向包的计数
 
 - 前批 [5ac4ad8](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/5ac4ad82be783075e528f6ddf0e4c52c8e0fc634) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370084)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370097)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370192)通过。仓库 13 项、契约 21 项、Python 7,910 项和 314 子项通过，91 项跳过，1 个警告。前端 375 项通过。

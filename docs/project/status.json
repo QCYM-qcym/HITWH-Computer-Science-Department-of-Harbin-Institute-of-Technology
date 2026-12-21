@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 区分反向包数、头长与总长度，核到历史窗口",
+  "theme": "S2 核对人工样本的 float32 输入与历史窗口",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 5ac4ad8 三项远端检查通过。按末包离线归桶无法保证记录已写出。",
-    "五日汇总显示，至少 276,845 条记录有反向包但反向总长度为零。第 13 维按反向包数判断，已用三条人工记录交叉验证。",
-    "按字段和计数保持等条件，至少 885 个共同测试分钟有协议码 0 计入第 13 维。单向总长度有条件上界，仍未认证实际生成过程。",
-    "Data Gate 仍为 BLOCKED。未读取真实载荷，真实训练、评分与正式比较均未运行。本次远端检查待核。"
+    "前批 822f656 的三项远端检查通过。反向包数与长度须分别判断。",
+    "固定 176 分钟人工样本的 56 个共同端点完成 2,184 格独立复核。保存前与父进程重载后均能识别重封反例。",
+    "原样本上 H15 和 H30 残差相同。另用两组人工改动区分长短窗口，原演练仍拒绝这些变体。",
+    "Data Gate 仍为 BLOCKED。真实模型共同资格、误报与漏报仍未知，本批远端检查待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G22",
-      "text": "在固定人工配方核对进入 float32 的数值与窗口区别，保留原有 v1 回放容差。",
-      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
+      "id": "ENG-G23",
+      "text": "核对修订规则区间与预热、共同端点和完成分钟的时间约束，不改源标签或分段。",
+      "path": "docs/research/2026-12-21-rule-compatibility.md"
     },
     {
       "id": "C-I7",
@@ -35,16 +35,16 @@
   ],
   "entrypoints": [
     {
+      "label": "固定人工配方的数值、窗口与进程复核",
+      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
+    },
+    {
       "label": "反向包计数与方向总长复核",
       "path": "docs/research/2026-12-21-directional-inputs.md"
     },
     {
       "label": "从末包到释放的条件下界与复验",
       "path": "docs/research/2026-12-21-release-timing.md"
-    },
-    {
-      "label": "人工预处理统计与监督回执复核",
-      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
     },
     {
       "label": "第二份外部统计与 43 个联合计数",
@@ -4717,6 +4717,24 @@
     "conditional_code0_minute_min": 885,
     "conditional_directional_bytes_max": 1201194287,
     "score_changes": null,
+    "gate": "BLOCKED",
+    "real_execution": "NOT_RUN"
+  },
+  "artificial_view_projection": {
+    "scope": "FIXED_ARTIFICIAL_176_ONLY",
+    "common_input_minutes": 56,
+    "compared_binary32_cells": 2184,
+    "compared_views": [
+      "current13",
+      "h15_residual13",
+      "h30_residual13"
+    ],
+    "numeric_admission_tested": [
+      "current13",
+      "h30_26"
+    ],
+    "changed_release_contract": false,
+    "model_common_valid_minutes": null,
     "gate": "BLOCKED",
     "real_execution": "NOT_RUN"
   }

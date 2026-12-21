@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 固定人工输入的数值与窗口
+
+在仓库根目录、已有 Python 3.14 和项目锁定的核心及测试依赖环境运行。跨库对照需要 SciPy 与 scikit-learn。演练命令无参数，只生成和清理本次人工样本。
+
+```bash
+python -m tools.data_audit.gate_supervisor
+python -m pytest -q tests/data_audit/test_gate_trial_projection.py tests/data_audit/test_gate_projection_binding.py tests/data_audit/test_gate_projection_matrices.py tests/data_audit/test_gate_projection_windows.py
+```
+
+对照[核查范围和反例](../research/2026-12-21-artificial-rehearsal.md)。回执应为 `ARTIFICIAL_REHEARSAL_COMPLETE`、`input_common_minutes=56`、`cleanup=CLEANED`。测试核对 2,184 个 float32 数值、单格偏移、子父两端拦截和两种可区分窗口的人工变化。演练回执不新增逐行数值。模型共同资格仍为 null，真实执行状态保持 NOT_RUN。
+
 ## 复核第 13 维及两方向累计
 
 在仓库根目录使用既有核心和开发环境，运行以下命令。第一条只读已登记的七份配置或统计，不接受文件参数。第二条含三条人工记录的跨实现测试。

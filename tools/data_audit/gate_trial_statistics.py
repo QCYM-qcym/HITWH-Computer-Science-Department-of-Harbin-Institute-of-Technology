@@ -5,12 +5,16 @@ a producer accessed, or distinguish substitutions with identical statistics.
 Original saved-state replay remains a separate check on the transformations.
 """
 import math
+from statistics import median
+from struct import Struct, error as StructError
 
 from traffic_anomaly import release_inputs as inputs
 
 RAW_MANIFEST_SHA = 'e96cc05ff014d1ea50c90a87f35d684391e0715b293e440957ab713ab4f11dbb'
 _FIT = tuple(range(30, 48))
 _MASK = tuple(30 <= i < 48 for i in range(176))
+_COMMON = _FIT + tuple(range(78, 88)) + tuple(range(118, 128)) + tuple(range(158, 176))
+_FLOAT32 = Struct('>f')
 _ERROR = 'ARTIFICIAL_STATISTICS_MISMATCH'
 
 
@@ -48,23 +52,63 @@ def _bind(raw, prepared):
 def _check_column(values, saved_mean, saved_scale):
     logged = tuple(math.log1p(x) for x in values)
     if min(logged) == max(logged):
-        _require(saved_scale == 1.0)
-        mean = logged[0]
+        mean, scale = logged[0], 1.0
+        _require(saved_scale == scale)
     else:
         mean = math.fsum(logged) / len(logged)
         # Population variance, with denominator 18.
         variance = math.fsum((x - mean) ** 2 for x in logged) / len(logged)
-        _require(inputs._close(saved_scale, math.sqrt(variance)))
+        scale = math.sqrt(variance)
+        _require(inputs._close(saved_scale, scale))
     _require(inputs._close(saved_mean, mean))
+    return mean, scale
+
+
+def _checked_fit(raw, prepared):
+    _bind(raw, prepared)
+    state = prepared.preprocessing
+    columns = zip(*(raw.minutes.values[i] for i in _FIT), strict=True)
+    return tuple(_check_column(values, mean, scale)
+                 for values, mean, scale in zip(columns, state.mean, state.scale, strict=True))
 
 
 def verify_statistics(raw, prepared) -> None:
     """Validate the fixed artificial fit without invoking the producer's estimator."""
     try:
-        _bind(raw, prepared)
-        state = prepared.preprocessing
-        columns = zip(*(raw.minutes.values[i] for i in _FIT), strict=True)
-        for values, mean, scale in zip(columns, state.mean, state.scale, strict=True):
-            _check_column(values, mean, scale)
+        _checked_fit(raw, prepared)
     except (ValueError, TypeError, AttributeError, ArithmeticError, LookupError, RuntimeError):
+        raise ValueError(_ERROR) from None
+
+
+def _project(value):
+    # Compare numerical binary32 values, including signs of zero as equal.
+    narrowed, = _FLOAT32.unpack(_FLOAT32.pack(value))
+    _require(math.isfinite(narrowed))
+    return narrowed
+
+
+def _check_views(raw, prepared, fit):
+    axis = prepared.minutes
+    _require(tuple(i for i, ok in enumerate(axis.common_valid) if ok) == _COMMON)
+    for j, (mean, scale) in enumerate(fit):
+        # Standardize independently, including warm-up rows used as history.
+        z = tuple((math.log1p(row[j]) - mean) / scale for row in raw.minutes.values)
+        for i in _COMMON:
+            _require(_project(z[i]) == _project(axis.current_values[i][j]))
+            for width, history in zip((15, 30), axis.histories, strict=True):
+                # These fixed endpoints have 30 preceding rows in their own
+                # segment. Never include the current observation in the MAD.
+                past = z[i-width:i]
+                center = median(past)
+                mad = median(abs(x - center) for x in past)
+                residual = (z[i] - center) / (mad + 1e-6)
+                _require(_project(residual) == _project(history.residual[i][j]))
+
+
+def verify_fixed_views(raw, prepared) -> None:
+    """Check the fit and 56 x 13 x 3 common cells. H15 remains a projection."""
+    try:
+        fit = _checked_fit(raw, prepared)
+        _check_views(raw, prepared, fit)
+    except (ValueError, TypeError, AttributeError, ArithmeticError, LookupError, RuntimeError, StructError):
         raise ValueError(_ERROR) from None
