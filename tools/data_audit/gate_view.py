@@ -463,6 +463,55 @@ def _history_view(report, design):
     return view
 
 
+def _alignment_note(report, design):
+    from tools.data_audit import gate_alignment
+
+    audit = _reviewed_aggregate(gate_alignment, report, design,
+                                'G13U_RELATIVE_CLOCK_V1', 'HISTORY_PREFIX_AND_NECESSARY_SHIFT_BOUNDS_ONLY')
+    history, spans, whole = audit['history'], audit['shift_us']['intervals'], audit['whole_minutes']
+    first, last = history['friday_first_non_normal'], history['friday_last_non_normal_at_least']
+    required, early = history['friday_required_h30'], history['tuesday_first_non_normal']
+    u, b = (report['policies'][k]['days'][-1] for k in ('P_U', 'P_B'))
+    common = u['common']
+    if (audit['history_used_to_restrict_test'] is not False or audit['relabelled'] is not False
+            or history['author_clock_assumed'] is not False or audit['sufficiency_established'] is not False
+            or audit['absolute_timezone'] is not None or audit['actual_shift_us'] is not None
+            or any(type(v) is not int for v in (first, last, required, early, history['friday_endpoints'],
+                                                history['friday_p_b_full']))
+            or not 0 < first == u['full_history_normal'] < last == common - 16
+            or history['friday_endpoints'] != common or history['friday_p_b_full'] != b['full_history_normal']
+            or b['common'] != common or required != common - b['full_history_normal']
+            or not -30 <= early < 0
+            or type(spans) is not list or len(spans) != 2
+            or any(type(s) is not list or len(s) != 2 or any(type(x) is not int for x in s) for s in spans)
+            or type(whole) is not list or not whole or any(type(x) is not int for x in whole)):
+        raise ValueError('INCONSISTENT_GATE_ALIGNMENT')
+    (lo, left), (right, hi) = spans
+    unit = 60_000_000
+    # The displayed whole-minute range must have no gap even across the two
+    # closed microsecond intervals. Do not round the endpoints to minutes.
+    if (not lo <= left < right <= 0 <= hi or lo > -unit
+            or whole[0] != -(-lo // unit) or whole[-1] != hi // unit
+            or any(x != whole[0] + i or left < x * unit < right for i, x in enumerate(whole))):
+        raise ValueError('INCONSISTENT_GATE_ALIGNMENT')
+    ranges = '、'.join(f'{low:+,} 至 {high:+,}'.replace('-', '−') for low, high in spans)
+    return f"""<p><b>周五的 {common} 个共同测试分钟</b>　按 P_U，前 {first} 个整窗正常（下标 0 至 {first - 1}），第 {first + 1} 个为攻击或未知。
+      这个结论不依赖作者规则的时钟。在下列假设下，尚不能排除的整分钟偏移只剩 −{-whole[0]} 至 {whole[-1]} 分钟。</p>
+    <details>
+      <summary>如何确定周五的顺序？为什么时差只能排除一部分？</summary>
+      <div class="split">
+        <p><b>从标签计数看顺序</b>　周五开头的 30 个预热分钟全为正常候选。首次出现攻击或未知后，
+          若再有连续 16 个正常分钟，第 16 个就会落在“仅前 16–30 分钟”一组。周五该组为零，
+          所以整窗正常只能出现在开头。</p>
+        <p><b>用规则时间核对</b>　假设非正常标签来自同日修订规则，类别、微秒起点和每天的时长范围可靠。
+          给规则时间加上偏移，各日用同一偏移量，再推算可能的完成分钟。周五按 P_B 有 {required} 个窗口含明确攻击，
+          覆盖不到这么多窗口的偏移可以排除。</p>
+      </div>
+      <p class="note">结合周二与周五的计数，尚不能排除的偏移分两段，单位为微秒，两端都包含。
+        {ranges}。未证明每个值都可行，不能确认实际偏移或绝对时区。未更改标签。</p>
+    </details>"""
+
+
 def _history_table(view):
     def bounds(pair):
         low, high = pair
@@ -789,6 +838,7 @@ def render() -> str:
         <p><b>保留历史</b>　历史标签只用于说明样本构成。评价仍按当前标签判断，不缩减测试分母，也不能据此解释误报。</p>
       </div>
     </div>
+    {_alignment_note(report, design)}
   </section>
 
   <footer>

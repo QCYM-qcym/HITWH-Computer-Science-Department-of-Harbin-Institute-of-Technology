@@ -108,6 +108,36 @@ class G13UAuditTests(unittest.TestCase):
         p, index = self.prepare(rows)
         return audit_g13u([p], self.cfg, self.output, index)
 
+    def test_both_minute_passes_bind_the_bytes_actually_parsed(self):
+        from unittest.mock import patch
+        from tools.data_audit import c17_payload
+
+        rows = [fixtures.row(fixtures.clock(i), y='ATTACK' if i == 111 else 'BENIGN')
+                for i in range(120)]
+        source, index = self.prepare(rows)
+        # Emulate inconsistent reads. Pre/post receipt checks still see the
+        # original file. The decoder sees a second copy of a known normal row
+        # in place of one attack row, so per-row membership alone cannot help.
+        parts = source.read_bytes().splitlines(keepends=True)
+        parts[112] = parts[111]
+        other = self.root / 'different-stream.csv'
+        other.write_bytes(b''.join(parts))
+        self.assertEqual(source.stat().st_size, other.stat().st_size)
+        self.assertNotEqual(source.read_bytes(), other.read_bytes())
+        original = c17_payload._rows
+
+        def substitute(path, cfg, **kwargs):
+            self.assertEqual(path, source)
+            return original(other, cfg, **kwargs)
+
+        with patch.object(c17_payload, '_rows', side_effect=substitute):
+            for schema in ('G12', 'G13U'):
+                with self.subTest(schema=schema), self.assertRaisesRegex(ValueError, 'source_identity'):
+                    if schema == 'G12':
+                        c17_payload.audit_minutes([source], self.cfg, self.old)
+                    else:
+                        audit_g13u([source], self.cfg, self.output, index)
+
     def test_zero_records_remain_eligible_source_records_with_original_attack_labels(self):
         rows = [fixtures.row(fixtures.clock(i)) for i in range(120)]
         rows[1] = fixtures.row(fixtures.clock(1), p='0')

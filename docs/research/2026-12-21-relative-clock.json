@@ -1,0 +1,89 @@
+{
+  "absolute_timezone": null,
+  "actual_shift_us": null,
+  "archive_to_generator_binding": "UNVERIFIED",
+  "duration_source_sha256_lf": "2ac2e88ecde8930d33e1f31b8253e723a13810b16cf40a24b9488ba58956357c",
+  "execution_permitted": false,
+  "export_lag_us": null,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "history": {
+    "author_clock_assumed": false,
+    "friday_endpoints": 450,
+    "friday_first_non_normal": 32,
+    "friday_high_added": [
+      105,
+      146,
+      242,
+      243,
+      244,
+      293
+    ],
+    "friday_high_full": [
+      14
+    ],
+    "friday_high_near": [
+      112
+    ],
+    "friday_last_non_normal_at_least": 434,
+    "friday_origin": "2017-07-07T12:32:00",
+    "friday_p_b_full": 194,
+    "friday_prefix_code0": 17,
+    "friday_required_h15": 196,
+    "friday_required_h30": 256,
+    "tuesday_first_non_normal": -9,
+    "tuesday_origin": "2017-07-04T12:26:00"
+  },
+  "history_used_to_restrict_test": false,
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "relabelled": false,
+  "report_sha256": "2face40f169528211bd5c323f833ce4e8ea20289c52410b0176a4640f69407f6",
+  "row_level_equivalence": "NOT_CHECKED",
+  "rule_commit": "7f862bf6f9dcd5b327dfeaff0d68ff29256fb871",
+  "rules_sha256": "939c8a6c0af835ed293e2c8bf9d85c11a8e681dda13a3bf3ef56294642669ff2",
+  "schema": "G13U_RELATIVE_CLOCK_V1",
+  "scope": "HISTORY_PREFIX_AND_NECESSARY_SHIFT_BOUNDS_ONLY",
+  "shift_assumptions": [
+    "SAME_DAY_FINAL_PAIR_FROM_REVIEWED_INCLUSIVE_START_RULE",
+    "MICROSECOND_GRID_DAY_DURATION_EXTREMA_AND_END_BUCKET_PRESERVED",
+    "ONE_INTEGER_MICROSECOND_SHIFT_ADDED_TO_ALL_RULE_TIMES",
+    "EXPLICIT_ATTACK_ONLY_FOR_P_B_H30"
+  ],
+  "shift_us": {
+    "cells": 142,
+    "coarse": [
+      -1044606656,
+      7161726
+    ],
+    "explicit_friday_calls": 4,
+    "friday_upper": 46009427,
+    "intervals": [
+      [
+        -542903729,
+        -512117092
+      ],
+      [
+        -492216553,
+        7161726
+      ]
+    ],
+    "tuesday_upper": 7161726
+  },
+  "source_authentication": "NOT_AUTHENTICATED",
+  "sufficiency_established": false,
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "whole_minutes": [
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0
+  ]
+}

@@ -370,6 +370,35 @@ class PayloadProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'receipt_identity'):
             audit_minutes([p], cfg, self.audit_dir)
 
+    def test_profile_rejects_same_size_rewrite_with_preserved_file_times(self):
+        import os
+        p = self.file([row()])
+        original = payload.rules._digest_file
+        info = p.stat()
+
+        def changed(path, cap):
+            path.write_bytes(path.read_bytes().replace(b'BENIGN', b'ATTACK'))
+            os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+            after = path.stat()
+            self.assertEqual((info.st_size, info.st_mtime_ns, info.st_ino),
+                             (after.st_size, after.st_mtime_ns, after.st_ino))
+            return original(path, cap)
+
+        with patch.object(payload.rules, '_digest_file', side_effect=changed):
+            with self.assertRaisesRegex(ValueError, 'input_changed'):
+                profile_csv([p], config(), self.audit_dir)
+
+    def test_profile_hash_includes_bom_crlf_and_quoted_newlines_across_buffers(self):
+        import hashlib
+        p = self.file([row(extra='多行\r\n文本' * 40)] * 48)
+        raw = b'\xef\xbb\xbf' + p.read_bytes()
+        p.write_bytes(raw)
+        cfg = config()
+        cfg['limits']['max_total_input_bytes'] = len(raw)
+        item = profile_csv([p], cfg, self.audit_dir)['files'][0]
+        self.assertEqual(item['rows'], 48)
+        self.assertEqual(item['sha256'], hashlib.sha256(raw).hexdigest())
+
     def test_first_pass_detects_mutation_between_final_stat_and_hash(self):
         cfg = config(); p = self.file([row()])
         original = payload.rules._digest_file

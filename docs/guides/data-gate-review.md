@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 用历史计数核查规则与记录的相对时钟
+
+在已配置项目核心包与测试依赖的 Python 环境中，从仓库根目录运行。复算仅接受内置的脱敏汇总，命令不接受额外参数。
+
+```bash
+python -m tools.data_audit.gate_alignment
+python -m pytest -q tests/data_audit/test_c17_payload.py tests/data_audit/test_c17_g13u.py tests/data_audit/test_gate_prefix.py tests/data_audit/test_gate_shift.py tests/data_audit/test_gate_alignment.py tests/data_audit/test_gate_view.py
+```
+
+对照[报告](../research/2026-12-21-relative-clock.md)和[固定输出](../research/2026-12-21-relative-clock.json)。`history` 中周五下标 32 是 P_U 首个非正常端点。`shift_us` 的两个闭区间需要额外假设。两项均不调整输入。`actual_shift_us` 和 `absolute_timezone` 均为空。离线页第 7 节可以展开查看依据。另见[CSV 解析与复读一致性反例](../research/2026-12-21-audit-precision.md)。
+
 ## 固定人工输入的数值与窗口
 
 在仓库根目录、已有 Python 3.14 和项目锁定的核心及测试依赖环境运行。跨库对照需要 SciPy 与 scikit-learn。演练命令无参数，只生成和清理本次人工样本。

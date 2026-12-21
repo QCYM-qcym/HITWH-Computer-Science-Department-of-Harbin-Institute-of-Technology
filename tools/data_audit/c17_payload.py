@@ -12,6 +12,7 @@ import csv
 from datetime import datetime, timedelta
 from decimal import Decimal, DecimalException, localcontext
 import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -117,8 +118,27 @@ def _open_index(directory, config, name):
     return db, path
 
 
-def _rows(path, config):
-    with path.open('r', encoding='utf-8-sig', newline='') as handle:
+class _AuditStream(io.FileIO):
+    """Hash the exact bytes fed to the CSV decoder, including any UTF-8 BOM."""
+
+    def __init__(self, path, digest, cap):
+        super().__init__(path, 'rb')
+        self.digest = digest
+        self.remaining = cap
+
+    def readinto(self, buffer):
+        view = memoryview(buffer)[:self.remaining + 1]
+        n = super().readinto(view)
+        if n > self.remaining:
+            raise ValueError('input_byte_cap')
+        self.remaining -= n
+        self.digest.update(view[:n])
+        return n
+
+
+def _rows(path, config, *, stream_digest):
+    raw = _AuditStream(path, stream_digest, config['limits']['max_total_input_bytes'])
+    with raw, io.BufferedReader(raw) as buf, io.TextIOWrapper(buf, encoding='utf-8-sig', newline='') as handle:
         reader = csv.reader(handle, strict=True)
         try:
             header = next(reader)
@@ -230,7 +250,8 @@ def profile_csv(paths, config, audit_dir, index_name='profile-index.sqlite3', pr
             clocks = {'parsed': 0, 'invalid': 0, 'min': None, 'max': None, 'hour_counts': Counter(), 'fraction_digits': Counter(), 'order_inversions': 0}
             previous = None
             file_labels, file_categories = Counter(), Counter()
-            for values in _rows(path, config):
+            parsed_digest = hashlib.sha256()
+            for values in _rows(path, config, stream_digest=parsed_digest):
                 count += 1; rows += 1
                 if count > limit['max_rows']:
                     raise ValueError('max_rows')
@@ -296,9 +317,11 @@ def profile_csv(paths, config, audit_dir, index_name='profile-index.sqlite3', pr
             after = path.stat()
             if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
                 raise ValueError('input_changed')
-            _, sha256 = rules._digest_file(path, limit['max_total_input_bytes'])
+            size, sha256 = rules._digest_file(path, limit['max_total_input_bytes'])
             after_hash = path.stat()
-            if (before.st_size, before.st_mtime_ns, before.st_ino) != (after_hash.st_size, after_hash.st_mtime_ns, after_hash.st_ino):
+            if (size != before.st_size or sha256 != parsed_digest.hexdigest()
+                    or (before.st_size, before.st_mtime_ns, before.st_ino) !=
+                       (after_hash.st_size, after_hash.st_mtime_ns, after_hash.st_ino)):
                 raise ValueError('input_changed_during_final_hash')
             files.append({'file_id': f'input_{number}', 'bytes': after.st_size, 'sha256': sha256, 'rows': rows,
                           'fields': fields, 'source_field_issue_rows': source_bad, 'dropna_like_rows': dropna,
@@ -556,7 +579,8 @@ def audit_minutes(paths, config, audit_dir, index_name='profile-index.sqlite3', 
             before = path.stat()
             issue_fields = [name for name, counts in source['fields'].items() if any(counts.values())]
             file_protocols, file_pairs = Counter(), Counter()
-            for values in _rows(path, config):
+            parsed_digest = hashlib.sha256()
+            for values in _rows(path, config, stream_digest=parsed_digest):
                 count += 1; raw_count += 1
                 if count > config['limits']['max_rows']:
                     raise ValueError('max_rows')
@@ -610,6 +634,7 @@ def audit_minutes(paths, config, audit_dir, index_name='profile-index.sqlite3', 
                     progress({'phase': 'MINUTES', 'rows': count, 'files_started': file_number})
             after = path.stat()
             if ((before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino)
+                    or parsed_digest.hexdigest() != source['sha256']
                     or rules._digest_file(path, config['limits']['max_total_input_bytes'])[1] != source['sha256']):
                 raise ValueError('source_identity_changed_during_second_pass')
             file_results.append({'file_id': f'input_{file_number}', 'rows': raw_count, 'in_candidate_ranges': in_candidate,

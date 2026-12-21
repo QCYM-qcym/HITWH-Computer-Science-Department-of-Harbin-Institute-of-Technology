@@ -618,6 +618,48 @@ class SupplyPageTests(TestCase):
                        '按相同口径逐日对齐', '连续正常分钟数和政策间的包含关系'):
             self.assertIn(phrase, self.html)
 
+    def test_friday_history_fact_precedes_conditional_rule_clock_bounds(self):
+        section = self.html.split('id="history-labels"', 1)[1].split('</section>', 1)[0]
+        for text in ('周五的 450 个共同测试分钟', '前 32 个整窗正常', '第 33 个', '攻击或未知',
+                     '不依赖作者规则的时钟', '连续 16 个正常分钟', '整分钟偏移只剩 −9 至 0 分钟',
+                     '给规则时间加上偏移', '256 个', '−542,903,729 至 −512,117,092',
+                     '−492,216,553 至 +7,161,726', '微秒', '两端都包含',
+                     '不能确认实际偏移或绝对时区', '未更改标签'):
+            self.assertIn(text, section)
+        self.assertLess(section.index('前 32 个整窗正常'), section.index('整分钟偏移'))
+
+    def test_alignment_rejects_malformed_or_overclaimed_evidence(self):
+        from tools.data_audit import gate_alignment
+        supply = gate_view.load_supply()
+
+        def note(report, design):
+            gate_view._alignment_note(dict(report, policies=supply['policies']), design)
+
+        self._check_witness_rejections(gate_alignment, (
+            (('actual_shift_us',), 0), (('absolute_timezone',), 'UTC'), (('relabelled',), 0),
+            (('sufficiency_established',), True), (('history', 'author_clock_assumed'), True),
+            (('history', 'friday_endpoints'), 449), (('history', 'friday_p_b_full'), 193),
+            (('history_used_to_restrict_test',), True), (('gate',), 'PASS'),
+            (('history', 'friday_first_non_normal'), 31),
+            (('history', 'friday_last_non_normal_at_least'), 435),
+            (('history', 'friday_required_h30'), 255),
+            (('history', 'tuesday_first_non_normal'), 0),
+            (('shift_us', 'intervals'), [[-1, 0]]),
+            (('shift_us', 'intervals', 0, 0), False),
+            (('shift_us', 'intervals', 0, 1), -490000000),
+            (('shift_us', 'intervals', 1, 1), 60000000),
+            (('shift_us', 'intervals', 1, 0), -470000000),
+            (('whole_minutes',), list(range(-8, 1))), (('whole_minutes', -1), False),
+        ), note=note)
+
+    def test_missing_alignment_never_writes_a_partial_report(self):
+        from tools.data_audit import gate_alignment
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_alignment, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_history_labels_use_dynamic_bounds_including_exact_counts(self):
         row = dict(current=10, full=3, affected=7, near=[7, 7], far_only=[0, 0])
         policies = {'P_U': row, 'P_A': row, 'P_B': dict(row, near=[4, 6], far_only=[1, 3])}

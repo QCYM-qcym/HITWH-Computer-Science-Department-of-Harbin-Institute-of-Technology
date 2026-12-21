@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 核对人工样本的 float32 输入与历史窗口",
+  "theme": "S2 核查周五正常窗口顺序与标注相对时钟",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 822f656 的三项远端检查通过。反向包数与长度须分别判断。",
-    "固定 176 分钟人工样本的 56 个共同端点完成 2,184 格独立复核。保存前与父进程重载后均能识别重封反例。",
-    "原样本上 H15 和 H30 残差相同。另用两组人工改动区分长短窗口，原演练仍拒绝这些变体。",
-    "Data Gate 仍为 BLOCKED。真实模型共同资格、误报与漏报仍未知，本批远端检查待核。"
+    "前批 2a57f62 的三项检查通过。本批用人工等长改写复现解析与复读内容不一致，首遍及两条分钟审计均增加摘要核对。",
+    "按 P_U，周五 450 个共同端点中，前 32 个整窗正常，第 33 个为攻击或未知。该顺序不依赖作者时钟。",
+    "依照同日修订规则及固定偏移等假设，整分钟相对偏移仅 −9 至 0 尚未排除。两种方法核得相同的两段微秒范围。",
+    "Data Gate 仍为 BLOCKED。未确认绝对时区或实际偏移，未训练真实模型。本批远端检查待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G23",
-      "text": "核对修订规则区间与预热、共同端点和完成分钟的时间约束，不改源标签或分段。",
-      "path": "docs/research/2026-12-21-rule-compatibility.md"
+      "id": "ENG-G24",
+      "text": "在完成记录数较高的同一分钟，对照三种口径的历史，不按标签删除历史。",
+      "path": "docs/research/2026-12-21-relative-clock.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "周五历史顺序与相对时钟的条件界",
+      "path": "docs/research/2026-12-21-relative-clock.md"
+    },
     {
       "label": "固定人工配方的数值、窗口与进程复核",
       "path": "docs/research/2026-12-21-artificial-rehearsal.md"
@@ -4736,6 +4740,27 @@
     "changed_release_contract": false,
     "model_common_valid_minutes": null,
     "gate": "BLOCKED",
+    "real_execution": "NOT_RUN"
+  },
+  "relative_clock_review": {
+    "scope": "HISTORY_PREFIX_AND_NECESSARY_SHIFT_BOUNDS_ONLY",
+    "report_sha256": "2face40f169528211bd5c323f833ce4e8ea20289c52410b0176a4640f69407f6",
+    "friday_first_non_normal_index_p_u": 32,
+    "conditional_shift_us": [
+      [
+        -542903729,
+        -512117092
+      ],
+      [
+        -492216553,
+        7161726
+      ]
+    ],
+    "actual_shift_us": null,
+    "absolute_timezone": null,
+    "relabelled": false,
+    "gate": "BLOCKED",
+    "model_common_valid_minutes": null,
     "real_execution": "NOT_RUN"
   }
 }

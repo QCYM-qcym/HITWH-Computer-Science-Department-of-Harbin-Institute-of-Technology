@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　用两种方法核对相对偏移
+
+- 上批 [2a57f62](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/2a57f62c36fbfca612ca1c6b012722d90aeea2f8) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417832)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417850)、[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417853)通过。仓库 13 项、契约 21 项、前端 375 项，Python 8,051 项和 336 个子项通过，91 项跳过，1 项警告。
+- [规则与记录](../research/2026-12-21-relative-clock.md)复用已核规则和分段，先推导预热与正常前缀，再双向核对 142 个相对偏移常值区段的并集。保留相邻 1 微秒的排除反例。修复前缀检查未拒绝协议类型、段及日期错位，补齐展示端语义校验。
+- 首轮并发改动期间出现 4 个展示约束失败和 2 个子进程页面文本不一致。展示定稿后重跑，另触发一次首遍解析的等长改写漏检。固定文件时间可重复触发，改用解码前流式摘要与复读摘要对比后，含 BOM、换行、等长改写等 [33 项和 70 个子项](../research/2026-12-21-audit-precision.md)通过。再以已有行替换解析中的另一行，G12、G13U 也曾误收，绑定解析字节后均拒绝。最终审计与相关核心复跑 2,464 项和 358 子项通过，4 项跳过。第 7 节和既有离线导航在 14 种宽度共 56 组政策及打印检查、98 次键盘定位通过。仓库 13 项、进度、链接、隐私、作者和差异检查通过。
+- 未读取真实载荷或索引，未训练。时钟范围依赖假设，实际偏移仍未知。Data Gate 仍为 BLOCKED。本批远端结果待核。
+
 ## 2026-12-21　固定人工配方的共同输入复验
 
 - 上批 [822f656](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/822f656de37c4ecf5c41e858cb2a38e5ad69b181) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316563)、[核心契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316470)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50699316550)均通过。文档 13 项、契约 21 项、前端 375 项通过。Python 7,994 项通过、91 项跳过、336 个子项通过，保留 1 项警告。

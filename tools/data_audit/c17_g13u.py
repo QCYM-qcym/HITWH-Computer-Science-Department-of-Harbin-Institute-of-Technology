@@ -12,6 +12,7 @@ from collections import Counter
 import csv
 from datetime import timedelta
 from decimal import Decimal, DecimalException
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -428,7 +429,8 @@ def audit_g13u(paths, config, audit_dir, index_path, progress=None):
             raw_count = eligible = in_candidate = 0
             issue_fields = [name for name, counts in source['fields'].items() if any(counts.values())]
             numeric = set(config['numeric_columns'])
-            for values in payload._rows(path, config):
+            parsed_digest = hashlib.sha256()
+            for values in payload._rows(path, config, stream_digest=parsed_digest):
                 count += 1; raw_count += 1
                 if count > limits['max_rows']:
                     raise ValueError('max_rows')
@@ -512,7 +514,8 @@ def audit_g13u(paths, config, audit_dir, index_path, progress=None):
                     _budget(directory, index, config)
                     if progress:
                         progress({'phase': 'G13U_SUPPLY', 'rows': count, 'files_started': number})
-            if before != _stat(path) or before != _check_source(path, source, limits['max_total_input_bytes']):
+            if (parsed_digest.hexdigest() != source['sha256'] or before != _stat(path)
+                    or before != _check_source(path, source, limits['max_total_input_bytes'])):
                 raise ValueError('source_identity_changed_during_audit')
             if raw_count != source['rows']:
                 raise ValueError('source_identity_file_row_count_mismatch')
