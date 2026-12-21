@@ -408,6 +408,42 @@ class SupplyPageTests(TestCase):
         self.assertEqual(table[1], ['07-03 周一', '23', '3', '20', '1', '19', '7'])
         self.assertEqual(table[2][1:], table[1][1:])
 
+    def test_direction_note_explains_feature_13_and_its_scope(self):
+        block = self.html.split('id="protocol"', 1)[1].split('</section>', 1)[0]
+        for phrase in ('第 13 维为什么要看反向包数', '反向包数为 0', '反向总长度为 0',
+                       '反向头长', '55,069 条', '331,914 条', '至少 276,845 条',
+                       '四个测试日合计至多 102 条', '至少 885 个共同测试分钟', '源协议字段为 0',
+                       '不能据此判断评分'):
+            self.assertIn(phrase, block)
+        self.assertIn('<details>', block)
+
+    def test_direction_rejects_inconsistent_counts_and_claims(self):
+        from tools.data_audit import gate_direction
+        self._check_witness_rejections(gate_direction, (
+            (('backward', 'empty_bwd'), 55069.0), (('backward', 'zero_bwd_length'), 331913),
+            (('backward', 'has_bwd_zero_length_min'), 276846),
+            (('backward', 'common_code0_minutes_min'), 885.0),
+            (('backward', 'common_code0_minutes_min'), 988),
+            (('backward', 'common_code0_minutes_min'), 884),
+            (('backward', 'daily_excess'), [3, 0, 5, 64, 32]),
+            (('backward', 'daily_excess'), [0, 5, 64, 33]),
+            (('backward', 'daily_excess'), [3, False, 5, 64, 33]),
+            (('assumptions',), []), (('score_changes',), False), (('physical_protocol',), 'KNOWN'),
+            (('script_matches_report',), True), (('generator_commit_binding',), 'known'),
+            (('generator_configuration_binding',), 'known'),
+            (('source_authentication',), 'AUTHENTICATED'), (('execution_permitted',), True),
+            (('gate',), 'PASS'), (('scope',), 'OFFICIAL'), (('schema',), 'OTHER'),
+            (('supply_sha256',), '1' * 64), (('profile_sha256',), '2' * 64),
+        ), note=lambda report, design: gate_view._direction_note(report, design, 987))
+
+    def test_missing_direction_counts_prevent_partial_output(self):
+        from tools.data_audit import gate_direction
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_direction, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_timing_bounds_distinguish_record_trigger_and_minute_crossing(self):
         source = self.html.split('id="sources"', 1)[1].split('</section>', 1)[0]
         for phrase in ('名义完成时刻等于开始时刻加流时长', '最后处理的包', '乱序',

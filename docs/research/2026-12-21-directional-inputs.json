@@ -1,0 +1,277 @@
+{
+  "assumptions": [
+    "SAME_RELEASE_AND_FAITHFUL_DIRECTIONAL_COUNTS",
+    "REFERENCE_IPV4_KEYS_AND_DIRECTIONS_PRESERVED",
+    "NONNEGATIVE_INTEGER_PAYLOADS_AND_SYNCHRONIZED_DIRECTIONAL_LISTS",
+    "COUNT_AND_SEGMENT_AVERAGE_THRESHOLDS_PRESERVED",
+    "EMPTY_DIRECTION_AND_PROTOCOL_ZERO_OR_ONE_HAVE_ZERO_HEADER_SUM",
+    "HISTORY_BOUND_USES_REGISTERED_COMMON_VALID_MINUTES_ONLY",
+    "TRIGGER_AND_CROSSING_CLAIMS_REQUIRE_SEPARATE_PACKET_CLOCK_ASSUMPTIONS"
+  ],
+  "backward": {
+    "code01_empty_bwd_min": 2008,
+    "common_code0_crossing_minutes_min": 2,
+    "common_code0_minutes_min": 885,
+    "common_code0_rows_min": 983,
+    "common_code0_trigger_minutes_min": 840,
+    "common_code0_trigger_rows_min": 938,
+    "conditional_on_reference": [
+      "EMPTY_DIRECTION_ZERO_HEADER_AND_LENGTH",
+      "NON_TCP_FIRST_PACKET_FORWARD",
+      "CODE_0_AND_1_ZERO_HEADER",
+      "SAME_RELEASED_ROWS_AND_FIELDS",
+      "INHERIT_TIMING_ASSUMPTIONS"
+    ],
+    "daily_excess": [
+      3,
+      0,
+      5,
+      64,
+      33
+    ],
+    "days": [
+      {
+        "code01_empty_bwd_min": 394,
+        "day": "2017-07-03",
+        "empty_bwd": 5217,
+        "empty_fwd": 8,
+        "excess": 3,
+        "zero_bwd_length": 18162
+      },
+      {
+        "code01_empty_bwd_min": 434,
+        "common_code0_crossing_minutes_min": 2,
+        "common_code0_minutes_min": 249,
+        "common_code0_rows_min": 276,
+        "common_code0_trigger_minutes_min": 239,
+        "common_code0_trigger_rows_min": 266,
+        "day": "2017-07-04",
+        "empty_bwd": 4420,
+        "empty_fwd": 6,
+        "excess": 0,
+        "zero_bwd_length": 19003
+      },
+      {
+        "code01_empty_bwd_min": 337,
+        "common_code0_crossing_minutes_min": 0,
+        "common_code0_minutes_min": 259,
+        "common_code0_rows_min": 289,
+        "common_code0_trigger_minutes_min": 249,
+        "common_code0_trigger_rows_min": 279,
+        "day": "2017-07-05",
+        "empty_bwd": 7592,
+        "empty_fwd": 14,
+        "excess": 5,
+        "zero_bwd_length": 27195
+      },
+      {
+        "code01_empty_bwd_min": 406,
+        "common_code0_crossing_minutes_min": 0,
+        "common_code0_minutes_min": 170,
+        "common_code0_rows_min": 187,
+        "common_code0_trigger_minutes_min": 157,
+        "common_code0_trigger_rows_min": 174,
+        "day": "2017-07-06",
+        "empty_bwd": 34610,
+        "empty_fwd": 4,
+        "excess": 64,
+        "zero_bwd_length": 89849
+      },
+      {
+        "code01_empty_bwd_min": 437,
+        "common_code0_crossing_minutes_min": 0,
+        "common_code0_minutes_min": 207,
+        "common_code0_rows_min": 231,
+        "common_code0_trigger_minutes_min": 195,
+        "common_code0_trigger_rows_min": 219,
+        "day": "2017-07-07",
+        "empty_bwd": 3230,
+        "empty_fwd": 1,
+        "excess": 33,
+        "zero_bwd_length": 177705
+      }
+    ],
+    "eligible_has_bwd_zero_length_min": 272258,
+    "empty_bwd": 55069,
+    "empty_fwd": 33,
+    "has_bwd_zero_length_min": 276845,
+    "zero_bwd_length": 331914
+  },
+  "benchmark_sha256": "cba00405cd869063c4a0bcf529725a2df067551de7235318ed85cb6aceedd42d",
+  "current_files_checked": false,
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "gate": "BLOCKED",
+  "generator_commit_binding": null,
+  "generator_configuration_binding": null,
+  "history": {
+    "days": [
+      {
+        "h15_min": 454,
+        "h30_min": 454,
+        "id": "test_tuesday"
+      },
+      {
+        "h15_min": 475,
+        "h30_min": 475,
+        "id": "test_wednesday"
+      },
+      {
+        "h15_min": 333,
+        "h30_min": 348,
+        "id": "test_thursday"
+      },
+      {
+        "h15_min": 397,
+        "h30_min": 412,
+        "id": "test_friday"
+      }
+    ],
+    "h15_min": 1659,
+    "h30_min": 1689,
+    "high_normal": {
+      "P_A": {
+        "current_min": 10,
+        "h15_min": 22,
+        "h30_min": 22
+      },
+      "P_B": {
+        "current_min": 10,
+        "h15_min": 24,
+        "h30_min": 26
+      },
+      "P_U": {
+        "current_min": 10,
+        "h15_min": 22,
+        "h30_min": 22
+      }
+    }
+  },
+  "lengths": {
+    "aggregate_upper": {
+      "bwd_length": 1118690940501493,
+      "bwd_packets": 571411398957,
+      "fwd_length": 5252853969730,
+      "fwd_packets": 435998505561
+    },
+    "coarse_max": 1799993999,
+    "directions": [
+      {
+        "day": "2017-07-03",
+        "direction": "Fwd",
+        "directional_sum_max": 1013968025,
+        "packet_max_product": 5133570240,
+        "packets_max": 219759,
+        "reported_sum_max": 908786,
+        "segment_avg_max": 4613.1269035533,
+        "threshold": 4614
+      },
+      {
+        "day": "2017-07-03",
+        "direction": "Bwd",
+        "directional_sum_max": 869051793,
+        "packet_max_product": 3835855080,
+        "packets_max": 291922,
+        "reported_sum_max": 655452323,
+        "segment_avg_max": 2976.3168807752986,
+        "threshold": 2977
+      },
+      {
+        "day": "2017-07-04",
+        "direction": "Fwd",
+        "directional_sum_max": 842502044,
+        "packet_max_product": 5123964900,
+        "packets_max": 206445,
+        "reported_sum_max": 2429858,
+        "segment_avg_max": 4080.837837837838,
+        "threshold": 4081
+      },
+      {
+        "day": "2017-07-04",
+        "direction": "Bwd",
+        "directional_sum_max": 1007114303,
+        "packet_max_product": 3627599220,
+        "packets_max": 276073,
+        "reported_sum_max": 627039032,
+        "segment_avg_max": 3647.1686746987953,
+        "threshold": 3648
+      },
+      {
+        "day": "2017-07-05",
+        "direction": "Fwd",
+        "directional_sum_max": 918559271,
+        "packet_max_product": 5061865260,
+        "packets_max": 203943,
+        "reported_sum_max": 819734,
+        "segment_avg_max": 4503.205882352941,
+        "threshold": 4504
+      },
+      {
+        "day": "2017-07-05",
+        "direction": "Bwd",
+        "directional_sum_max": 1190459333,
+        "packet_max_product": 5319073620,
+        "packets_max": 272354,
+        "reported_sum_max": 627046403,
+        "segment_avg_max": 4370.6865240023135,
+        "threshold": 4371
+      },
+      {
+        "day": "2017-07-06",
+        "direction": "Fwd",
+        "directional_sum_max": 845977355,
+        "packet_max_product": 4689613440,
+        "packets_max": 200754,
+        "reported_sum_max": 12870252,
+        "segment_avg_max": 4213.595238095239,
+        "threshold": 4214
+      },
+      {
+        "day": "2017-07-06",
+        "direction": "Bwd",
+        "directional_sum_max": 946051064,
+        "packet_max_product": 3556827180,
+        "packets_max": 270687,
+        "reported_sum_max": 627040563,
+        "segment_avg_max": 3494.9171641167127,
+        "threshold": 3495
+      },
+      {
+        "day": "2017-07-07",
+        "direction": "Fwd",
+        "directional_sum_max": 1201194287,
+        "packet_max_product": 5161641660,
+        "packets_max": 207963,
+        "reported_sum_max": 624776,
+        "segment_avg_max": 5775.5,
+        "threshold": 5776
+      },
+      {
+        "day": "2017-07-07",
+        "direction": "Bwd",
+        "directional_sum_max": 1100275197,
+        "packet_max_product": 3708946296,
+        "packets_max": 284603,
+        "reported_sum_max": 627039464,
+        "segment_avg_max": 3865.0,
+        "threshold": 3866
+      }
+    ],
+    "exact_binary64_integer_limit": 9007199254740992,
+    "max_directional_sum": 1201194287
+  },
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "physical_protocol": "UNRESOLVED",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "reference_commit": "13a061520b862d605eea746c79ca4033b30d98fc",
+  "report_sha256": "6f7f0ab37f784f62a237d198dea830cad2e6fd587f6dec148dec0a709a959350",
+  "schema": "G13U_DIRECTION_CHECK_V1",
+  "scope": "AGGREGATE_DIRECTION_BOUNDS_ONLY",
+  "score_changes": null,
+  "script_matches_report": false,
+  "source_authentication": "NOT_AUTHENTICATED",
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "timing_sha256": "653062aa3b08bd28f614bc47cc94a238af761366f748aa621efbeaf2c4841dd3",
+  "zero_sha256": "94e22ae052fce3216531924bb0cab514f8abb4c37d22def0e56b01078dba3081"
+}

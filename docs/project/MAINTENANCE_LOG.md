@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　复核方向累计和无反向包的计数
+
+- 前批 [5ac4ad8](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/5ac4ad82be783075e528f6ddf0e4c52c8e0fc634) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370084)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370097)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50697370192)通过。仓库 13 项、契约 21 项、Python 7,910 项和 314 子项通过，91 项跳过，1 个警告。前端 375 项通过。
+- 对照作者公开的生成和读写源码，复用项目已有字段汇总、时间证据和分钟掩码，增加[分方向复核](../research/2026-12-21-directional-inputs.md)。先复现计数冲突和输入不一致被接受的情况，补入交叉约束。小规模枚举验证窗口下界，另以三条人工记录区分反向包数、头长和总长度。离线页同步补充第 13 维的证据与条件。
+- 本地相关回归 2,658 项和 336 子项通过，14 项跳过。仓库 13 项通过。断网浏览器核验 14 种宽度、56 组政策与打印状态、98 次键盘定位和 28 次展开，无外发或脚本错误。
+- 未读真实载荷或索引，未运行真实模型。仅凭汇总和参考源码不能认证实际生成环境，历史窗口有记录也不能推出评分变化。Data Gate 仍为 BLOCKED。本批远端检查待核。
+
 ## 2026-12-21　核对同键触发与末包跨分钟下界
 
 - 前批 [dccae94](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/dccae94f47cca34e1418babb4aa127c3c006a8d1) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300803)、[核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300865)、[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50695300794)通过。仓库 13 项、契约 21 项、Python 7,820 项和 291 子项通过，91 项跳过，1 个警告。前端 375 项通过。

@@ -300,6 +300,38 @@ def _occupancy_table(view):
                   ('口径', '高组当前含 0', '普通组当前含 0', '高组当前无 0 但 H30 含 0'), rows)
 
 
+def _direction_note(report, design, occupied):
+    from tools.data_audit import gate_direction
+
+    audit = _reviewed_aggregate(gate_direction, report, design,
+                                'G13U_DIRECTION_CHECK_V1', 'AGGREGATE_DIRECTION_BOUNDS_ONLY')
+    backward = audit['backward']
+    empty, zero = backward['empty_bwd'], backward['zero_bwd_length']
+    lower, minutes = backward['has_bwd_zero_length_min'], backward['common_code0_minutes_min']
+    excess = backward['daily_excess']
+    if (audit['physical_protocol'] != 'UNRESOLVED' or audit['script_matches_report'] is not False
+            or audit['assumptions'] != list(gate_direction._ASSUMPTIONS)
+            or any(audit[k] is not None for k in ('generator_commit_binding', 'generator_configuration_binding',
+                                                 'score_changes'))
+            or any(type(n) is not int for n in (empty, zero, lower, minutes, occupied))
+            or not 0 <= empty < zero or zero - empty != lower
+            or type(excess) is not list or len(excess) != 5 or any(type(n) is not int or n < 0 for n in excess)
+            or not 0 < minutes == occupied - sum(excess[1:])):
+        raise ValueError('INCONSISTENT_GATE_DIRECTION')
+    return f"""<details>
+      <summary>第 13 维为什么要看反向包数？</summary>
+      <div class="split">
+        <p>第 13 维统计每分钟反向包数为 0 的记录数。举例说，某条记录有一个反向包，
+          即使反向总长度和反向头长都为 0，也不计入这一维。</p>
+        <p>五天的外部汇总中，反向总长度为 0 的有 {zero:,} 条，反向包数为 0 的有 {empty:,} 条。
+          两者相减可知，至少 {lower:,} 条记录有反向包，但反向总长度为 0。</p>
+      </div>
+      <p class="note">假设内外汇总对应同一批记录，且源协议字段为 0 或没有反向包时，反向头长都为 0。
+        则字段为 0 但有反向包的记录，四个测试日合计至多 {sum(excess[1:]):,} 条。
+        即使每条单独占一分钟，仍有至少 {minutes:,} 个共同测试分钟的第 13 维计入了源协议字段为 0 的记录。不能据此判断评分是否改变。</p>
+    </details>"""
+
+
 def _lineage_view(report, design):
     from tools.data_audit import gate_lineage
 
@@ -729,6 +761,7 @@ def render() -> str:
         <p>这些测试窗口的历史中都出现过此类记录。缺少完全不含它的对照，不能判断它对误报或漏报的影响。</p>
       </div>
     </div>
+    {_direction_note(report, design, occupancy['test_occupied'])}
   </section>
 
   <section>

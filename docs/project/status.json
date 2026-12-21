@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 核对末包归桶与流记录的可用时刻",
+  "theme": "S2 区分反向包数、头长与总长度，核到历史窗口",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 dccae94 三项远端检查通过，人工预处理及父端复验已同步。",
-    "核对作者提取器的同键超时与文件尾处理。在同一整数超时等假设下，1,831 个共同测试分钟至少 14 个含跨分钟释放的记录。",
-    "四日下界依次为 2、4、3、5。若允许每天单独设置超时，按同一方法只能保证至少 4 个。两项推导均未测量实际延迟或评分变化。",
-    "离线页第 6 节补充人工例与推算条件。Data Gate 保持 BLOCKED，真实模型与正式比较均未运行。本次 CI 待核。"
+    "前批 5ac4ad8 三项远端检查通过。按末包离线归桶无法保证记录已写出。",
+    "五日汇总显示，至少 276,845 条记录有反向包但反向总长度为零。第 13 维按反向包数判断，已用三条人工记录交叉验证。",
+    "按字段和计数保持等条件，至少 885 个共同测试分钟有协议码 0 计入第 13 维。单向总长度有条件上界，仍未认证实际生成过程。",
+    "Data Gate 仍为 BLOCKED。未读取真实载荷，真实训练、评分与正式比较均未运行。本次远端检查待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G21",
-      "text": "复核提取器到分钟输入的分方向总长度、整数累计和浮点转换，保留证据不足的项目。",
-      "path": "docs/research/2026-12-21-benchmark-check.md"
+      "id": "ENG-G22",
+      "text": "在固定人工配方核对进入 float32 的数值与窗口区别，保留原有 v1 回放容差。",
+      "path": "docs/research/2026-12-21-artificial-rehearsal.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "反向包计数与方向总长复核",
+      "path": "docs/research/2026-12-21-directional-inputs.md"
+    },
     {
       "label": "从末包到释放的条件下界与复验",
       "path": "docs/research/2026-12-21-release-timing.md"
@@ -4701,6 +4705,17 @@
     "shared_timeout_crossing_min": 14,
     "independent_daily_timeout_control_min": 4,
     "export_delay_us": null,
+    "score_changes": null,
+    "gate": "BLOCKED",
+    "real_execution": "NOT_RUN"
+  },
+  "directional_input_audit": {
+    "scope": "AGGREGATE_DIRECTION_BOUNDS_ONLY",
+    "reviewed_report": "docs/research/2026-12-21-directional-inputs.json",
+    "report_sha256": "6f7f0ab37f784f62a237d198dea830cad2e6fd587f6dec148dec0a709a959350",
+    "has_bwd_zero_length_min": 276845,
+    "conditional_code0_minute_min": 885,
+    "conditional_directional_bytes_max": 1201194287,
     "score_changes": null,
     "gate": "BLOCKED",
     "real_execution": "NOT_RUN"

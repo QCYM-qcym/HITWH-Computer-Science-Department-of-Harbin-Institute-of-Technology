@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 复核第 13 维及两方向累计
+
+在仓库根目录使用既有核心和开发环境，运行以下命令。第一条只读已登记的七份配置或统计，不接受文件参数。第二条含三条人工记录的跨实现测试。
+
+```bash
+python -m tools.data_audit.gate_direction
+python -m pytest -q tests/data_audit/test_gate_direction.py tests/data_audit/test_gate_direction_features.py tests/data_audit/test_gate_direction_history.py tests/data_audit/test_gate_backward.py tests/data_audit/test_gate_lengths.py tests/data_audit/test_gate_view.py
+```
+
+对照[结果](../research/2026-12-21-directional-inputs.json)及[假设和计算](../research/2026-12-21-directional-inputs.md)。展开离线页第 5 节，核对至少 276,845 条有反向包但反向总长度为零的记录。885 是条件下界，不能写成实际报警数。
+
 ## 核对哪些记录可能来不及进入本分钟
 
 在项目核心和测试依赖已就绪的仓库根目录执行。第一条不接收外部输入。第二条另用小型人工时钟、独立动态规划和离线页面进行验证。
