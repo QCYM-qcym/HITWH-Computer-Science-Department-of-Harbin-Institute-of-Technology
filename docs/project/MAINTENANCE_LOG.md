@@ -1,5 +1,13 @@
 # 仓库维护复核记录
 
+## 2026-12-21　复核方向定义并重现四页离线演示
+
+- 前批 [c2b9325](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c2b9325e4889bf355888082df5ae4cbce12da9ee) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730886)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730935)与[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730939)成功。仓库 13 项、契约 21 项、前端 375 项通过，Python 8,128 项及 384 子项通过，91 项跳过，1 项警告。
+- 对照上游修订及 [6 例方向互换](../research/2026-12-21-directional-inputs.md)，纠正原先“所有特征不变”的假设。已把周五六个新增高组分钟含 BENIGN 的证明、网页端点差异和第三方清单接回准入页。
+- [185 分钟的人工样例](../research/2026-12-21-fixed-roster.md)可核对三组结果。先写缺入口的失败用例，再检查同统计、异分钟和同显示、异分数的替换。打包测试最初把历史不合格当作另一套合法输入。改为分别验证历史拒绝、合法替代与缺包。
+- 审计及相关核心本地复跑 2,778 项、384 子项通过，4 项跳过。另跑方向及分钟契约 164 项通过。四页打包与逐分钟联测 50 项通过。用 14 种宽度分别核对来源页和人工对照页，均覆盖三口径和打印。仓库 13 项、进度、链接、隐私、作者及差异检查通过。
+- 未读取真实载荷或索引。未进行真实训练或改变发布契约，S2 仍阻塞。本批远端检查待核。
+
 ## 2026-12-21　核对高组正常端点及近期标签
 
 - 前批 [51c436e](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/51c436e35abfc8cf2d7d545ce139a3d4c3284b92) 的[文档发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632580)、[核心契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632612)与[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632588)通过。仓库 13 项、契约 21 项、前端 375 项通过，Python 8,094 项及 358 个子项通过，91 项跳过，1 项警告。

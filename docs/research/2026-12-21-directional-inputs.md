@@ -72,3 +72,18 @@ G13U 当前输入第 13 维按分钟统计无反向包的记录条数。第 4、
 同类双向相加也小于 2 的 53 次方。这仅保证对应整数可以精确转换为 [binary64](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html)。[磁盘聚合](../../src/core/traffic_anomaly/_release_disk.py)对这四项用整数累计，对时长分位点另用 [Fraction](https://docs.python.org/3.14/library/fractions.html)。不能把整数上限外推到浮点分位值、log1p、标准化、历史残差或模型的 float32 输入。
 
 本批复用[固定报告核验](../../tools/data_audit/gate_report.py)，不下载或读取真实载荷、索引，不运行上游程序和真实模型。S2 Data Gate 保持 BLOCKED。
+
+## 发布的正反方向能否代表实际发起方
+
+不能直接等同。修订作者在[标注程序的讨论](https://github.com/GintsEngelen/CNS2022_Code/pull/3#issuecomment-1719036164)中指出，部分 TCP 连接的采集顺序异常，先看到 SYN-ACK，再看到 SYN。若按首包定方向，就可能把发起方与响应方对调。提取器在 [2023-09-06 的改动](https://github.com/GintsEngelen/CICFlowMeter/commit/e9a987559f0e5687628b6dc385d528048c4e2312)中处理了以 SYN-ACK 建流的情形。该改动晚于 [I1 记录](2026-10-23-c17-i1-payload-audit.json)中的 Last-Modified（2023-04-27）。修改时间不能充当生成版本。没有证据表明这项改动已用于手上的文件。也不能将[后来提出的去重方法](https://github.com/GintsEngelen/CNS2022_Code/pull/4)当作已实施步骤。
+
+**如何判断这是否会影响本项目。** 复用[发布分钟包人工构造器](../../tests/core/release_minute_package_cases.py)，在同一分钟固定一条 UDP 记录和一条 TCP 记录。保留标签、时间和总量，**只交换 TCP 的两对方向字段**，再用既有编解码器往返验证。表中每组斜线前后为发布的正向和反向。
+
+| 人工输入，交换之前 | 分钟包数，交换前 → 后 | 分钟长度，交换前 → 后 | 反向包数为零的记录数 |
+|---|---|---|---|
+| UDP 4/3、40/30，TCP 5/2、50/20 | 9/5 → 6/8 | 90/50 → 60/80 | 0 → 0 |
+| UDP 同上，TCP 5/0、50/0 | 9/3 → 4/8 | 90/30 → 40/80 | 1 → 0 |
+
+第二行的分钟始终有反向包。第 13 维逐条判断反向包数是否为零，再数符合条件的记录，因此仍会变化。初次试验假定 13 维都不变，两例均失败。[六种人工对照](../../tests/data_audit/test_direction_swap.py)还覆盖反向单侧、包数相同而长度不同、长度为零和完全对称等情形。四个方向和及第 13 维都可能变。其余八维、分钟资格和三种标签解释在这个受控对照中不变。
+
+这个试验不涉及重建连接或重新标注。不能据此估计真实受影响行数、检测分数或报警变化。**只解释发布列的方向**，不擅自纠正、补包或按发起者归因。若要解释实际通信方向，需要可核实的提取版本及采集顺序证据。

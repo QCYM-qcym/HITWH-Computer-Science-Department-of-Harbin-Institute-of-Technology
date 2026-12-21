@@ -1,5 +1,7 @@
 # 文档导航
 
+- [从数据准入到人工演示，生成四页离线包](guides/data-gate-review.md) · [方向互换影响哪五维](research/2026-12-21-directional-inputs.md) · [同一报警的三种解释](research/2026-12-21-fixed-roster.md)
+
 - [从周五 14:24 解释为什么保留测试历史](research/2026-12-21-high-history.md) · [无载荷复算](guides/data-gate-review.md)
 
 - [从周五前 32 分钟核到相对时钟](research/2026-12-21-relative-clock.md) · [无载荷复算](guides/data-gate-review.md)

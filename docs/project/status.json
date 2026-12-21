@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 用周五 14:24 复核三种标签下的历史",
+  "theme": "S2 核对源方向与同一分钟的三组人工预测",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 51c436e 的三项远端检查通过。首遍与两种分钟审计均已核对解析字节。",
-    "周五 14:24 在三种口径下均为高组正常候选。此前 7 分钟有尝试、无明确攻击。离线页区分计数证据和时钟假设。",
-    "周四新增 11 个正常候选中至少 9 个在此前 30 分钟有明确攻击。按原约定保留连续历史。",
-    "Data Gate 保持 BLOCKED。未获得真实预测，不能判断误报。本批远端检查待核。"
+    "前批 c2b9325 的三项远端检查通过。七段供应和高组分母已独立复算。",
+    "只互换一条人工流的方向就可能改变五维。按发布方向解释，实际受影响行数未知。",
+    "离线包区分 1,831 个已审端点和 16 个人工评分分钟。下标 137 与 143 分别核对阈值相等和同一报警的三种解释。",
+    "Data Gate 仍为 BLOCKED。C4 可复跑，C1–C3 待定。真实研究结果仍为空。本批远端检查待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G25",
-      "text": "复用现有人工样本，同分钟对照两种自编码器的误差、阈值与标签解释。",
-      "path": "docs/research/2026-12-21-fixed-roster.md"
+      "id": "ENG-G26",
+      "text": "核实提取版本与方向解释的适用范围，复查使用条件。保留 H15 与容量结果接口缺口。",
+      "path": "docs/research/2026-12-21-directional-inputs.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "离线复查数据准入、人工分日与同分钟预测",
+      "path": "docs/guides/data-gate-review.md"
+    },
     {
       "label": "正常候选此前出现过攻击，怎样处理历史",
       "path": "docs/research/2026-12-21-high-history.md"
@@ -129,10 +133,6 @@
     {
       "label": "作者输出、时间及来源版本",
       "path": "docs/research/2026-12-21-gate-source-review.md"
-    },
-    {
-      "label": "离线审计页与核查程序",
-      "path": "docs/guides/data-gate-review.md"
     },
     {
       "label": "AE结果包准确CI失败与测试隔离修复",
@@ -4781,5 +4781,20 @@
     "gate": "BLOCKED",
     "model_common_valid_minutes": null,
     "real_execution": "NOT_RUN"
+  },
+  "fixed_minute_review": {
+    "scope": "FIXED_ARTIFICIAL_MINUTE_REVIEW",
+    "calendar": 185,
+    "test": 78,
+    "scored_test": 16,
+    "examples": [
+      137,
+      143
+    ],
+    "assessed_direction_swap_cases": 6,
+    "real_rows_affected": null,
+    "real_model_common_valid_minutes": null,
+    "real_execution": "NOT_RUN",
+    "gate": "BLOCKED"
   }
 }

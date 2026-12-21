@@ -54,6 +54,69 @@ def test_explicit_scope_fixed_roster_and_no_external_requests(example, html):
         assert f"<code>{report[key]}</code>" in html
 
 
+def test_fixed_walkthrough_shows_the_same_minutes_without_reclassifying(html):
+    page = AuditHTML(html)
+    assert '<h2><span>03</span>' in html and html.count('<details open>') == 2
+    assert html.index('</fieldset>') < html.index('id="walkthrough"') < html.index('<footer>')
+    assert page.tables['minute-score-137'][1:] == [
+        ['孤立森林', '5.92 = 5.92', '未报警', '漏报'],
+        ['当前 AE', '5 > 4', '报警', '命中'],
+        ['H30 AE', '8 = 8', '未报警', '漏报'],
+    ]
+    assert page.tables['minute-score-143'][1:] == [
+        ['孤立森林', '7 > 5.92', '报警'],
+        ['当前 AE', '4 = 4', '未报警'],
+        ['H30 AE', '10 > 8', '报警'],
+    ]
+    assert page.tables['minute-label-143'] == [
+        ['口径与标签', '孤立森林', '当前 AE', 'H30 AE'],
+        ['P_U · 未知', '不计', '不计', '不计'],
+        ['P_B · 正常候选', '误报', '正确未报', '误报'],
+        ['P_A · 攻击', '命中', '漏报', '命中'],
+    ]
+    for term in ('人为给定', '下标从 0 开始', '首个已评分的测试分钟', '等于阈值', '不随上方切换',
+                 '（7.5 + 8.5）÷ 2 = 8', '（9.5 + 10.5）÷ 2 = 10', '重构均方误差',
+                 '不能把差异归因于历史', '逐特征误差', '未保存'):
+        assert term in html
+    assert 'minute-score-107' not in html and 'minute-score-184' not in html
+    assert '2026-01-' not in html and 'raw_values' not in html
+
+
+def test_walkthrough_uses_one_reviewed_projection_and_rejects_bad_display_fields(example):
+    from tools.data_audit import fixed_minutes
+    args = _args(example)
+    report = view.review_fixed_predictions(*args)
+    minutes = fixed_minutes.project(*args, report)
+    with patch.object(view, 'review_fixed_predictions', return_value=report), \
+            patch.object(fixed_minutes, 'project', return_value=[]) as project:
+        standalone = view.render(*args)
+        project.assert_called_once_with(*args, report)
+        assert 'id="walkthrough"' not in standalone and 'minute-score-' not in standalone
+    for path, value in (
+        ((0, 'index'), True), ((6, 'index'), 137),
+        ((0, 'labels', 'P_U'), '<script>private</script>'),
+        ((0, 'methods', 'if_current', 'score'), float('nan')),
+        ((0, 'methods', 'ae_current', 'prediction'), 1),
+        ((6, 'methods', 'ae_h30', 'history_mse'), 'private'),
+        ((6, 'methods', 'ae_h30', 'outcomes', 'P_A'), 'private'),
+    ):
+        changed = deepcopy(minutes)
+        target = changed
+        for step in path[:-1]:
+            target = target[step]
+        target[path[-1]] = value
+        with patch.object(view, 'review_fixed_predictions', return_value=report), \
+                patch.object(fixed_minutes, 'project', return_value=changed):
+            with pytest.raises(ValueError, match='^FIXED_VIEW_UNAVAILABLE$'):
+                view.render(*args)
+
+
+def test_minute_scores_keep_adjacent_threshold_values_distinct():
+    assert view._display_score(3.9999999999999996) == '3.9999999999999996'
+    assert view._display_score(4.) == '4'
+    assert view._display_score(4.000000000000001) == '4.000000000000001'
+
+
 def test_minute_counts_and_denominators_by_policy(html):
     tables = AuditHTML(html).tables
     assert tables['coverage-P_U'][1:] == [
@@ -81,6 +144,7 @@ def test_minute_counts_and_denominators_by_policy(html):
 def test_missing_results_do_not_turn_into_zero_predictions(example):
     raw, prepared, slots = _args(example)
     markup = view.render(raw, prepared, dict(slots, if_current='TIMEOUT', ae_current='FAILED'))
+    assert 'id="walkthrough"' not in markup
     assert '超时' in markup and '失败' in markup
     page = AuditHTML(markup)
     assert page.tables['errors-P_U'][1:] == [['H30 AE', '2 / 6', '33.33%', '3 / 7', '42.86%']]

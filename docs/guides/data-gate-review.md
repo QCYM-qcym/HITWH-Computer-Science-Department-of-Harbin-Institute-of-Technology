@@ -1,5 +1,20 @@
 # 离线复查 Data Gate
 
+## 先打开这四页
+
+在仓库根目录的 Python 3.14 核心测试环境中执行。运行时只用仓库的脱敏汇总、既有样式和测试构造器，生成一个新文件。若同名文件存在，请换新名称。完整解压到本地同一目录后打开 `index.html`，三处入口依次对应下面的 1、2、3。
+
+```bash
+python -c "from tests.data_audit.fixed_cases import fixed_case; from tools.data_audit.demo_pages import build; c=fixed_case(); data=build(c.raw,c.prepared,c.package,c.current,c.h30); f=open('gate-demo.zip','xb'); f.write(data); f.close()"
+python -m pytest -q tests/data_audit/test_demo_pages.py tests/data_audit/test_direction_swap.py tests/data_audit/test_fixed_minutes.py tests/data_audit/test_fixed_minute_ledger.py tests/data_audit/test_fixed_view.py
+```
+
+1. **已有数据。** 先读[准入复核](../research/2026-12-21-gate-readiness.md)的七段供应与六项待决事项。看第 7 节周五 14:24，解释即便当前正常，前 30 分钟也可能出现攻击相关活动。页面里的 1,831 个端点仅具备历史资格。正反向特征[按发布字段解释](../research/2026-12-21-directional-inputs.md)。
+2. **人工分日。** 对一个固定的孤立森林结果按天核对。78 个测试分钟中有 62 个未评分。分母为零时，页面显示“不可评价”。
+3. **同一人工样例。** 在第 3 节展开[下标 137 和 143](../research/2026-12-21-fixed-roster.md)。先比较分数与各自阈值，再换标签含义。同一报警可以不计、计为误报或计为命中。这里没有真实模型结果。
+
+[打包函数](../../tools/data_audit/demo_pages.py)拒绝套用不同的样例。归档只含四份 HTML。可按导航所列 SHA-256 核对三页内容，摘要只检查本份演示中的页面是否一致。压缩器版本可能影响 ZIP 字节。
+
 ## 用同一分钟对照三种标签口径
 
 在仓库根目录的已配置环境中复算[高组案例](../research/2026-12-21-high-history.md)。程序只读已固定的公开汇总，不接受输入路径。交叉测试复用项目依赖里的 NumPy。
@@ -217,7 +232,7 @@ python -m pytest -q tests/data_audit/test_ae_binding.py tests/data_audit/test_fi
 python -c "from tests.data_audit.fixed_cases import fixed_case; from tools.data_audit.fixed_view import render; c=fixed_case(); p=render(c.raw,c.prepared,dict(if_current=c.package,ae_current=c.current,ae_h30=c.h30)); f=open('demo-fixed.html','xb'); f.write(p.encode('utf8')); f.close()"
 ```
 
-三份手工分数的页面为 18,906 字节，SHA-256 为 `6b32ee7456200c690c1bb4aea23ae026cc7c0cc979d939a809087da25009105b`。切换 P_U、P_B 和 P_A，核对已评分测试分钟始终是 16，未知数分别是 3、0、0。把上述 `ae_current=c.current` 改为 `ae_current='TIMEOUT'` 并换新输出名，查看缺包原因。其余包的分母不变。两项未支持的状态不可直接覆盖。演示页中所有数字都只用于检查计算。
+三份手工分数的页面为 23,076 字节，SHA-256 为 `a6dacd6094398e76489dbc8e5dce1ab619b99457451452eaf4588cb0c2701fc9`。切换 P_U、P_B 和 P_A，核对已评分测试分钟始终是 16，未知数分别是 3、0、0。把上述 `ae_current=c.current` 改为 `ae_current='TIMEOUT'` 并换新输出名，查看缺包原因。其余包的分母不变。两项未支持的状态不可直接覆盖。演示页中所有数字都只用于检查计算。
 
 ## 在独立子进程中复验人工链路
 

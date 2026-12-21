@@ -7,7 +7,7 @@
 <!-- PROJECT-PROGRESS:START -->
 ## 项目当前进度
 
-最近更新：**2026-12-21**。当前阶段：**数据审计**；本轮主题：S2 用周五 14:24 复核三种标签下的历史。
+最近更新：**2026-12-21**。当前阶段：**数据审计**；本轮主题：S2 核对源方向与同一分钟的三组人工预测。
 
 ```mermaid
 flowchart TB
@@ -60,10 +60,10 @@ flowchart TB
 
 **本次完成事项**
 
-- 前批 51c436e 的三项远端检查通过。首遍与两种分钟审计均已核对解析字节。
-- 周五 14:24 在三种口径下均为高组正常候选。此前 7 分钟有尝试、无明确攻击。离线页区分计数证据和时钟假设。
-- 周四新增 11 个正常候选中至少 9 个在此前 30 分钟有明确攻击。按原约定保留连续历史。
-- Data Gate 保持 BLOCKED。未获得真实预测，不能判断误报。本批远端检查待核。
+- 前批 c2b9325 的三项远端检查通过。七段供应和高组分母已独立复算。
+- 只互换一条人工流的方向就可能改变五维。按发布方向解释，实际受影响行数未知。
+- 离线包区分 1,831 个已审端点和 16 个人工评分分钟。下标 137 与 143 分别核对阈值相等和同一报警的三种解释。
+- Data Gate 仍为 BLOCKED。C4 可复跑，C1–C3 待定。真实研究结果仍为空。本批远端检查待核。
 
 **当前阻塞或待验证事项**
 
@@ -75,11 +75,12 @@ flowchart TB
 **接下来最重要的三项任务**
 
 1. [C-I5](<docs/research/2026-12-21-gate-readiness.md>)：结合三政策覆盖与校准限制确定有限试点端点、范围、七段边界及配置，区分窗口排除和标签排除。
-2. [ENG-G25](<docs/research/2026-12-21-fixed-roster.md>)：复用现有人工样本，同分钟对照两种自编码器的误差、阈值与标签解释。
+2. [ENG-G26](<docs/research/2026-12-21-directional-inputs.md>)：核实提取版本与方向解释的适用范围，复查使用条件。保留 H15 与容量结果接口缺口。
 3. [C-I7](<docs/project/DATA-GATE-2026-10-21.md>)：按具体批准与证据分项处理有界真实试点、最终采用及生产迁移，保持未执行阶段 NOT_RUN。
 
 **最新成果入口**
 
+- [离线复查数据准入、人工分日与同分钟预测](<docs/guides/data-gate-review.md>)
 - [正常候选此前出现过攻击，怎样处理历史](<docs/research/2026-12-21-high-history.md>)
 - [周五历史顺序与相对时钟的条件界](<docs/research/2026-12-21-relative-clock.md>)
 - [固定人工配方的数值、窗口与进程复核](<docs/research/2026-12-21-artificial-rehearsal.md>)
@@ -104,7 +105,6 @@ flowchart TB
 - [有限试点参数草案和人工评价](<docs/research/2026-12-21-pilot-design.md>)
 - [数据准入复核与三政策分母](<docs/research/2026-12-21-gate-readiness.md>)
 - [作者输出、时间及来源版本](<docs/research/2026-12-21-gate-source-review.md>)
-- [离线审计页与核查程序](<docs/guides/data-gate-review.md>)
 - [AE结果包准确CI失败与测试隔离修复](<docs/research/2026-11-13-release-ae-result-ci-repair.json>)
 - [AE结果包保存、移动与只读inspect](<docs/guides/release-ae-result-package.md>)
 - [AE结果包396项专项与分列人工验收](<docs/research/2026-11-13-release-ae-result-verification.json>)

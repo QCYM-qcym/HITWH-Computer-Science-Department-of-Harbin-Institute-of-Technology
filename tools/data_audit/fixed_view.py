@@ -5,9 +5,10 @@ import base64
 from hashlib import sha256
 import re
 
+from . import fixed_minutes
 from .gate_fixed import review_fixed_predictions
 from .gate_view import _POLICIES, _controls, _stylesheet, _table
-from .if_breakdown_view import _STYLE, _block, _count, _coverage, _errors, _percent
+from .if_breakdown_view import _STYLE, _block, _count, _coverage, _errors, _number, _percent
 
 
 _METHODS = {
@@ -140,7 +141,105 @@ def _results(supplied, input_test):
     <p class="note">切换口径只改变标签解释。每种方法都沿用自己的保存预测，分数严格超过各自的 Q99 阈值才报警。逐分钟计数，未对整个攻击片段补记报警。</p>"""
 
 
-def _page(report):
+_DEMO_METHODS = ('if_current', 'ae_current', 'ae_h30')
+_LABELS = {'normal': '正常候选', 'attack': '攻击', 'unknown': '未知'}
+_OUTCOMES = {'tp': '命中', 'tn': '正确未报', 'fp': '误报', 'fn': '漏报', 'unknown': '不计'}
+_WALK_STYLE = """
+#walkthrough .split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px }
+#walkthrough h3 { font-size: .9rem; margin: 0 0 10px }
+#walkthrough tbody tr:last-child { background: transparent; font-weight: normal }
+#walkthrough td, #walkthrough th { white-space: normal; overflow-wrap: anywhere }
+#walkthrough td:last-child, #walkthrough .note b { color: var(--blue) }
+@media (max-width: 900px) {
+  #walkthrough .split { grid-template-columns: 1fr }
+}
+@media (max-width: 480px) {
+  #walkthrough td, #walkthrough th { font-size: .75rem; padding: 7px 2px }
+}
+@media print {
+  #walkthrough { break-inside: auto }
+  #walkthrough details { break-inside: avoid }
+  #walkthrough h2 { break-after: avoid }
+  #walkthrough .split { grid-template-columns: 1fr 1fr }
+}
+"""
+
+
+def _display_score(value):
+    # Preserve distinct binary64 values immediately around Q99.
+    _require(type(value) is float)
+    return repr(_number(value)).removesuffix('.0')
+
+
+def _minute(row, *, shared):
+    i, labels, methods = row['index'], row['labels'], row['methods']
+    _require(set(methods) == set(_DEMO_METHODS) and set(labels) == set(_POLICIES))
+    names = [_METHODS[key][0] for key in _DEMO_METHODS]
+    headers = ['方法', '分数与 Q99', '保存结果']
+    scores = []
+    if shared:
+        _require(set(labels.values()) == {'attack'})
+        headers.append('三种口径')
+    for key, name in zip(_DEMO_METHODS, names, strict=True):
+        method = methods[key]
+        result = method['prediction']
+        score, threshold = method['score'], method['threshold']
+        _require(type(result) is bool and set(method['outcomes']) == set(_POLICIES))
+        left, right = _display_score(score), _display_score(threshold)
+        sign = '=' if score == threshold else '>' if score > threshold else '<'
+        values = [f'{left} {sign} {right}', '报警' if result else '未报警']
+        if shared:
+            _require(len(set(method['outcomes'].values())) == 1)
+            values.append(_OUTCOMES[method['outcomes']['P_U']])
+        scores.append((name, values))
+    table = _table(f'minute-score-{i}', f'下标 {i} 的保存分数、阈值与报警', headers, scores)
+    h30 = methods['ae_h30']
+    current, history, total = (_display_score(h30[k]) for k in ('current_mse', 'history_mse', 'score'))
+    if shared:
+        title = '分数等于阈值，算报警吗？'
+        explanation = """<div class="notes"><h3>严格超过阈值才报警</h3>
+          <p>这是首个已评分的测试分钟，三种口径都记为攻击。孤立森林和 H30 AE 的分数恰好等于各自的阈值，都没有报警，因此计为漏报。</p>
+          <p>此前处于预热期的测试分钟没有分数，不能当作未报警。</p></div>"""
+    else:
+        title = '同一次报警，为什么有三种评价？'
+        rows = [(f'{policy} · {_LABELS[labels[policy]]}',
+                 [_OUTCOMES[methods[k]['outcomes'][policy]] for k in _DEMO_METHODS]) for policy in _POLICIES]
+        verdicts = _table(f'minute-label-{i}', f'下标 {i} 的同一组预测按三种口径评价', ['口径与标签', *names], rows)
+        explanation = f"""<div><h3>保持预测不变，只换标签口径</h3>{verdicts}
+          <p class="note">这是首个三种口径给出不同标签的已评分测试分钟。P_U 下标签未知，不计入误报率和漏报率的分母。</p></div>"""
+    return f"""<details open>
+      <summary>下标 {i}　{title}</summary>
+      <div class="split">
+        <div><h3>对照各自的阈值</h3>{table}
+          <p class="note"><b>H30 AE</b>　（{current} + {history}）÷ 2 = {total}。
+            两项依次是该方法的当前特征和历史偏离的重构均方误差。</p></div>
+        {explanation}
+      </div>
+    </details>"""
+
+
+def _walkthrough(minutes, input_test):
+    _require(type(minutes) is list)
+    if not minutes:
+        return ''
+    # The projection admits a single sealed fixture. Choose by input order
+    # and label disagreement, never by a model's score or performance.
+    indices = [_count(row['index']) for row in minutes]
+    _require(len(minutes) == input_test == 16 and indices == sorted(set(indices)))
+    differing = next((r for r in minutes if len(set(r['labels'].values())) == 3), None)
+    _require(indices[0] == 137 and differing is not None and differing['index'] == 143)
+    return f"""
+  <section id="walkthrough">
+    <h2><span>03</span>同一分钟，三种方法各自报不报警？</h2>
+    <p>本例采用人为给定的分数和预测。下标从 0 开始，按整个样例编号。这里并列三种口径，不随上方切换。</p>
+    {_minute(minutes[0], shared=True)}
+    {_minute(differing, shared=False)}
+    <p class="note">当前 AE 用自身的重构均方误差打分，H30 AE 使用自己的两组误差。两个模型的当前误差不能互换，
+      逐特征误差未保存。分数不宜跨方法比较，不能把差异归因于历史，也不能据此推断真实检测效果。</p>
+  </section>"""
+
+
+def _page(report, minutes):
     _require(report['schema'] == 'G13U_FIXED_REVIEW_V1' and report['scope'] == 'FIXED_PACKAGE_REVIEW_ONLY'
              and report['gate'] == 'BLOCKED' and report['execution_permitted'] is False
              and report['status'] == 'INCOMPLETE_ROSTER' and report['model_common_valid_minutes'] is None
@@ -158,7 +257,8 @@ def _page(report):
             if report['if_template_met'] else
             f'训练分钟数不足孤立森林草案要求的 {minimum} 个样本，需重审试点设置。')
     roster, supplied = _roster(report)
-    css = _stylesheet() + _STYLE + _LOCAL_STYLE
+    walkthrough = _walkthrough(minutes, test)
+    css = _stylesheet() + _STYLE + _LOCAL_STYLE + (_WALK_STYLE if walkthrough else '')
     digest = base64.b64encode(sha256(css.encode()).digest()).decode('ascii')
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -191,7 +291,7 @@ def _page(report):
   <section>
     <h2><span>02</span>同一批测试分钟中，有多少误报和漏报？</h2>
     {_results(supplied, test)}
-  </section>
+  </section>{walkthrough}
   <footer>
     <b>仅核对固定预测　·　INCOMPLETE_ROSTER　·　正式实验 NOT_RUN</b>
     <p>页面不训练、不重新评分或选择阈值。以下摘要用于核对试点草案与输入分钟范围。</p>
@@ -204,10 +304,16 @@ def _page(report):
 """
 
 
-def render(raw, prepared, slots) -> str:
+def render(raw, prepared, slots, *, require_demo=False) -> str:
     """Bind inputs via the review entry point. Never accept a standalone report."""
     report = review_fixed_predictions(raw, prepared, slots)
     try:
-        return _page(report)
+        minutes = fixed_minutes.project(raw, prepared, slots, report)
+    except ValueError:
+        raise ValueError('FIXED_VIEW_UNAVAILABLE') from None
+    if require_demo and not minutes:
+        raise ValueError('DEMO_CASE_REQUIRED')
+    try:
+        return _page(report, minutes)
     except (ArithmeticError, KeyError, TypeError, ValueError, AttributeError, RecursionError, OSError):
         raise ValueError('FIXED_VIEW_UNAVAILABLE') from None
