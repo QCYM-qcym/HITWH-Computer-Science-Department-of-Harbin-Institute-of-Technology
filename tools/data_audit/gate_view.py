@@ -7,7 +7,7 @@ report path, executable template or model input is accepted.
 from __future__ import annotations
 
 import base64
-from datetime import date
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 from html import escape
 import json
@@ -512,6 +512,46 @@ def _alignment_note(report, design):
     </details>"""
 
 
+def _high_history_note(report, design):
+    from tools.data_audit import gate_alignment, gate_cross, gate_high_history
+
+    audit = _reviewed_aggregate(gate_high_history, report, design,
+                                'G13U_HIGH_HISTORY_V1', 'HIGH_COUNT_HISTORY_CONSTRAINTS_ONLY')
+    example = audit['example']
+    current, prior, gap = example['current'], example['prior'], example['gap']
+    lag = example['latest_explicit_lag']
+    if (audit['alignment_sha256'] != gate_alignment.REVIEWED_SHA256
+            or audit['joint_sha256'] != gate_cross.REVIEWED_SHA256
+            or audit['sufficiency_established'] is not False
+            or 'example.latest_explicit_lag' not in audit['conditional_fields']
+            or audit['history_used_to_restrict_test'] is not False or audit['relabelled'] is not False
+            or any(audit[k] is not None for k in ('absolute_timezone', 'actual_shift_us', 'score_changes'))
+            or example['prior_only_in'] != 'P_B' or type(gap) is not int or not 0 < gap <= 15
+            or type(lag) is not list or len(lag) != 2 or any(type(n) is not int for n in lag)
+            or not 15 < lag[0] <= lag[1] <= 30):
+        raise ValueError('INCONSISTENT_GATE_HIGH_HISTORY')
+    try:
+        now, before = (datetime.strptime(s, '%H:%M') for s in (current, prior))
+    except (TypeError, ValueError):
+        raise ValueError('INCONSISTENT_GATE_HIGH_HISTORY') from None
+    if (current != now.strftime('%H:%M') or prior != before.strftime('%H:%M')
+            or now - before != timedelta(minutes=gap) or now.hour * 60 + now.minute < lag[1]):
+        raise ValueError('INCONSISTENT_GATE_HIGH_HISTORY')
+    earliest, latest = ((now - timedelta(minutes=n)).strftime('%H:%M') for n in reversed(lag))
+    return f"""<details>
+      <summary>周五 {current} 算正常，为什么还要保留之前的攻击和未知分钟？</summary>
+      <p>按源钟面的名义完成时间，{current} 这一分钟的完成记录数较高，三种口径都把它列为高组正常候选。</p>
+      <div class="split">
+        <p><b>不用假设作者时钟</b>　早 {gap} 分钟的 {prior} 只有 P_B 把它列入高组。三种口径的高组门槛相同，
+          所以该分钟有 Attempted，但没有明确攻击。对这同一分钟，P_U 记为未知，P_A 记为攻击。</p>
+        <p><b>加上时钟假设</b>　若同日修订规则、统一相对偏移和时长范围等条件成立，最近一次明确攻击在
+          {earliest} 至 {latest}，距当前 {lag[0]} 至 {lag[1]} 分钟。因此 P_B 的前 15 分钟全为正常候选，前 30 分钟含明确攻击。</p>
+      </div>
+      <p class="note">若按测试标签删掉历史分钟，同一段流量就会随口径改变输入。这里保留相同的历史输入，
+        只切换标签解释。仅凭这些记录不能判断是否误报。</p>
+    </details>"""
+
+
 def _history_table(view):
     def bounds(pair):
         low, high = pair
@@ -839,6 +879,7 @@ def render() -> str:
       </div>
     </div>
     {_alignment_note(report, design)}
+    {_high_history_note(report, design)}
   </section>
 
   <footer>

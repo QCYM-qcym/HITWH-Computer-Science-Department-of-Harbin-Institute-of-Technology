@@ -1,5 +1,7 @@
 # 文档导航
 
+- [从周五 14:24 解释为什么保留测试历史](research/2026-12-21-high-history.md) · [无载荷复算](guides/data-gate-review.md)
+
 - [从周五前 32 分钟核到相对时钟](research/2026-12-21-relative-clock.md) · [无载荷复算](guides/data-gate-review.md)
 
 - [回放通过后再核 float32 输入和窗口区别](research/2026-12-21-artificial-rehearsal.md) · [人工复验命令](guides/data-gate-review.md)

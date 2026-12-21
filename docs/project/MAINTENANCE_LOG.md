@@ -1,5 +1,12 @@
 # 仓库维护复核记录
 
+## 2026-12-21　核对高组正常端点及近期标签
+
+- 前批 [51c436e](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/51c436e35abfc8cf2d7d545ce139a3d4c3284b92) 的[文档发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632580)、[核心契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632612)与[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50704632588)通过。仓库 13 项、契约 21 项、前端 375 项通过，Python 8,094 项及 358 个子项通过，91 项跳过，1 项警告。
+- [高组解释](../research/2026-12-21-high-history.md)用周五两个分钟说明输入历史与标签归并应分开。独立测试逐段核对规则覆盖与原计数。周四协议和分段两个异常、离线页摘要和条件字段三个异常曾漏检，定稿后均拒绝。
+- 本地审计及相关核心复跑 2,498 项和 384 个子项通过，4 项跳过。第 7 节展开案例与既有导航覆盖 14 种宽度，56 组政策及打印检查、98 次键盘定位通过。仓库 13 项、进度、差异、链接、隐私与作者检查通过。
+- 只用已有脱敏聚合和人工构造，未读真实载荷或原始索引。保留未评分状态，未改变协议和分母。S2 Data Gate 仍为 BLOCKED。本批远端结果待核。
+
 ## 2026-12-21　用两种方法核对相对偏移
 
 - 上批 [2a57f62](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/2a57f62c36fbfca612ca1c6b012722d90aeea2f8) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417832)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417850)、[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50701417853)通过。仓库 13 项、契约 21 项、前端 375 项，Python 8,051 项和 336 个子项通过，91 项跳过，1 项警告。

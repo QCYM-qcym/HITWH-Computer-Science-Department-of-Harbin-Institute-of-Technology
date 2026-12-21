@@ -1,0 +1,106 @@
+{
+  "absolute_timezone": null,
+  "actual_shift_us": null,
+  "alignment_sha256": "2face40f169528211bd5c323f833ce4e8ea20289c52410b0176a4640f69407f6",
+  "conditional_fields": [
+    "wednesday_conditional",
+    "thursday.conditional",
+    "friday_conditional",
+    "example.latest_explicit_lag"
+  ],
+  "example": {
+    "current": "14:24",
+    "gap": 7,
+    "latest_explicit_lag": [
+      20,
+      29
+    ],
+    "prior": "14:17",
+    "prior_only_in": "P_B"
+  },
+  "execution_permitted": false,
+  "formal_experiments": "NOT_RUN",
+  "friday_conditional": {
+    "clean": [
+      14,
+      146,
+      242,
+      243,
+      244
+    ],
+    "earlier": [
+      112
+    ],
+    "first_latest": [
+      83,
+      92
+    ],
+    "h15_possible_from_us": -122903729,
+    "h15_uncertain": [
+      105
+    ],
+    "last_two_cap": 118,
+    "minimum_gap": 171,
+    "near": [
+      293
+    ],
+    "next_three_cap": 174,
+    "second_latest": [
+      279,
+      289
+    ]
+  },
+  "gate": "BLOCKED",
+  "history_used_to_restrict_test": false,
+  "joint_sha256": "42a52176a1e54f9ed8479c55be900ac7b6e0aa57843676b6899493b361701818",
+  "model_common_valid_minutes": null,
+  "model_execution": "NOT_RUN",
+  "profile_sha256": "c1d3714917aebac45a7dac1df164e667b71f95b95d713786d040c42cb5645f87",
+  "relabelled": false,
+  "report_sha256": "fab551a5562f3bd4dd07a0c4016cfa697929c682f8e45cb53f2114896f3c17ed",
+  "schema": "G13U_HIGH_HISTORY_V1",
+  "scope": "HIGH_COUNT_HISTORY_CONSTRAINTS_ONLY",
+  "score_changes": null,
+  "shift_assumptions": [
+    "SAME_DAY_FINAL_PAIR_FROM_REVIEWED_INCLUSIVE_START_RULE",
+    "MICROSECOND_GRID_DAY_DURATION_EXTREMA_AND_END_BUCKET_PRESERVED",
+    "ONE_INTEGER_MICROSECOND_SHIFT_ADDED_TO_ALL_RULE_TIMES",
+    "EXPLICIT_ATTACK_ONLY_FOR_P_B_H30"
+  ],
+  "source_authentication": "NOT_AUTHENTICATED",
+  "sufficiency_established": false,
+  "supply_sha256": "03369ffa2dbef4d867103d14e59352ecdaf44bd1d929dcf91fd74a1ae99d3a99",
+  "thursday": {
+    "conditional": {
+      "clean": [
+        134,
+        147,
+        249
+      ],
+      "left_end": 73,
+      "right_start": 259
+    },
+    "observed": {
+      "added": 11,
+      "added_full": 2,
+      "code0": 5,
+      "code0_prior_explicit_min": 3,
+      "prior_explicit_min": 9,
+      "without_code0": 6,
+      "without_code0_prior_explicit_min": 4
+    }
+  },
+  "wednesday_conditional": {
+    "at_least_one_h15_hit": [
+      354,
+      364
+    ],
+    "early_cap": 125,
+    "h30_hit": 364,
+    "late_first": [
+      348,
+      363
+    ],
+    "required_h30": 172
+  }
+}

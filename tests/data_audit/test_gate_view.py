@@ -660,6 +660,47 @@ class SupplyPageTests(TestCase):
                 self.check_error(['--output', str(dest)])
             self.assertFalse(dest.exists())
 
+    def test_high_history_example_separates_observed_membership_and_rule_assumptions(self):
+        section = self.html.split('id="history-labels"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<details>\n      <summary>周五 14:24', section)
+        example = section.split('<summary>周五 14:24', 1)[1].split('</details>', 1)[0]
+        for text in ('源钟面', '名义完成', '三种口径都把它列为高组正常候选', '不用假设作者时钟',
+                     '早 7 分钟的 14:17', '只有 P_B', '有 Attempted', '没有明确攻击',
+                     'P_U 记为未知', 'P_A 记为攻击', '前 15 分钟', '20 至 29 分钟',
+                     '同日修订规则', '统一相对偏移', '13:55 至 14:04', 'P_B 的前 15 分钟全为正常候选',
+                     '前 30 分钟含明确攻击', '测试标签', '保留相同的历史输入', '不能判断是否误报'):
+            self.assertIn(text, example)
+        self.assertLess(example.index('不用假设作者时钟'), example.index('统一相对偏移'))
+
+    def test_high_history_rejects_wrong_time_order_policy_and_claims(self):
+        from tools.data_audit import gate_high_history
+        self._check_witness_rejections(gate_high_history, (
+            (('alignment_sha256',), '0' * 64),
+            (('joint_sha256',), '0' * 64),
+            (('sufficiency_established',), True), (('conditional_fields',), []),
+            (('gate',), 'PASS'), (('scope',), 'CONFIRMED'), (('schema',), 'OTHER'),
+            (('absolute_timezone',), 'UTC'), (('actual_shift_us',), 0), (('score_changes',), False),
+            (('relabelled',), 0), (('history_used_to_restrict_test',), True),
+            (('example', 'prior_only_in'), 'P_A'), (('example', 'gap'), 8),
+            (('example', 'gap'), 7.0), (('example', 'current'), '14:24:00'),
+            (('example', 'current'), '24:24'), (('example', 'current'), '14:24<img>'),
+            (('example', 'prior'), '14:25'), (('example', 'prior'), '14:17+00:00'),
+            (('example', 'prior'), '14:17:00'),
+            (('example', 'latest_explicit_lag'), [15, 29]),
+            (('example', 'latest_explicit_lag'), [29, 20]),
+            (('example', 'latest_explicit_lag'), [20, 31]),
+            (('example', 'latest_explicit_lag'), [20., 29]),
+            (('example', 'latest_explicit_lag'), [20]),
+        ), note=gate_view._high_history_note)
+
+    def test_missing_high_history_never_writes_a_partial_report(self):
+        from tools.data_audit import gate_high_history
+        with TemporaryDirectory() as directory:
+            dest = Path(directory) / 'gate.html'
+            with patch.object(gate_high_history, 'load_report', side_effect=ValueError('private-example')):
+                self.check_error(['--output', str(dest)])
+            self.assertFalse(dest.exists())
+
     def test_history_labels_use_dynamic_bounds_including_exact_counts(self):
         row = dict(current=10, full=3, affected=7, near=[7, 7], far_only=[0, 0])
         policies = {'P_U': row, 'P_A': row, 'P_B': dict(row, near=[4, 6], far_only=[1, 3])}

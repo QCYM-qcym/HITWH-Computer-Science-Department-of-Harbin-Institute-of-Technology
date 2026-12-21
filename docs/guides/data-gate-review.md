@@ -1,5 +1,16 @@
 # 离线复查 Data Gate
 
+## 用同一分钟对照三种标签口径
+
+在仓库根目录的已配置环境中复算[高组案例](../research/2026-12-21-high-history.md)。程序只读已固定的公开汇总，不接受输入路径。交叉测试复用项目依赖里的 NumPy。
+
+```bash
+python -m tools.data_audit.gate_high_history
+python -m pytest -q tests/data_audit/test_gate_friday.py tests/data_audit/test_gate_thursday.py tests/data_audit/test_gate_high_history.py tests/data_audit/test_gate_view.py
+```
+
+对照[固定输出](../research/2026-12-21-high-history.json)的 `example`。周五 14:17 与 14:24 是同一段上的两个高组端点。最近明确攻击相距 20 至 29 分钟这一项需要额外假设，字段列在 `conditional_fields`。离线页第 7 节展开查看。无真实评分，不应把其中任何一项当成误报率。
+
 ## 用历史计数核查规则与记录的相对时钟
 
 在已配置项目核心包与测试依赖的 Python 环境中，从仓库根目录运行。复算仅接受内置的脱敏汇总，命令不接受额外参数。

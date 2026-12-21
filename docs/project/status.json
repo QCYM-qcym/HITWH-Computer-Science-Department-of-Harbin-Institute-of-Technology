@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-21",
   "current_stage": "S2",
-  "theme": "S2 核查周五正常窗口顺序与标注相对时钟",
+  "theme": "S2 用周五 14:24 复核三种标签下的历史",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 2a57f62 的三项检查通过。本批用人工等长改写复现解析与复读内容不一致，首遍及两条分钟审计均增加摘要核对。",
-    "按 P_U，周五 450 个共同端点中，前 32 个整窗正常，第 33 个为攻击或未知。该顺序不依赖作者时钟。",
-    "依照同日修订规则及固定偏移等假设，整分钟相对偏移仅 −9 至 0 尚未排除。两种方法核得相同的两段微秒范围。",
-    "Data Gate 仍为 BLOCKED。未确认绝对时区或实际偏移，未训练真实模型。本批远端检查待核。"
+    "前批 51c436e 的三项远端检查通过。首遍与两种分钟审计均已核对解析字节。",
+    "周五 14:24 在三种口径下均为高组正常候选。此前 7 分钟有尝试、无明确攻击。离线页区分计数证据和时钟假设。",
+    "周四新增 11 个正常候选中至少 9 个在此前 30 分钟有明确攻击。按原约定保留连续历史。",
+    "Data Gate 保持 BLOCKED。未获得真实预测，不能判断误报。本批远端检查待核。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -23,9 +23,9 @@
       "path": "docs/research/2026-12-21-gate-readiness.md"
     },
     {
-      "id": "ENG-G24",
-      "text": "在完成记录数较高的同一分钟，对照三种口径的历史，不按标签删除历史。",
-      "path": "docs/research/2026-12-21-relative-clock.md"
+      "id": "ENG-G25",
+      "text": "复用现有人工样本，同分钟对照两种自编码器的误差、阈值与标签解释。",
+      "path": "docs/research/2026-12-21-fixed-roster.md"
     },
     {
       "id": "C-I7",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "正常候选此前出现过攻击，怎样处理历史",
+      "path": "docs/research/2026-12-21-high-history.md"
+    },
     {
       "label": "周五历史顺序与相对时钟的条件界",
       "path": "docs/research/2026-12-21-relative-clock.md"
@@ -4759,6 +4763,21 @@
     "actual_shift_us": null,
     "absolute_timezone": null,
     "relabelled": false,
+    "gate": "BLOCKED",
+    "model_common_valid_minutes": null,
+    "real_execution": "NOT_RUN"
+  },
+  "high_count_history_review": {
+    "scope": "HIGH_COUNT_HISTORY_CONSTRAINTS_ONLY",
+    "report_sha256": "fab551a5562f3bd4dd07a0c4016cfa697929c682f8e45cb53f2114896f3c17ed",
+    "thursday_added_normal": 11,
+    "thursday_added_with_prior_explicit_minimum": 9,
+    "friday_conditional_lag_minutes_at_1424": [
+      20,
+      29
+    ],
+    "score_changes": null,
+    "history_used_to_restrict_test": false,
     "gate": "BLOCKED",
     "model_common_valid_minutes": null,
     "real_execution": "NOT_RUN"
