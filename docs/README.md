@@ -1,5 +1,11 @@
 # 文档导航
 
+[工程展示与验收](../README.md) · [前后端与数据审计证据](project/ROADMAP.md) · [合成运行指南](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/guides/quickstart.md)
+
+[12 月 28 日文献复核与实验建议](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/41785d37ca97e99c581163d801507c2981e14e98/docs/research/2026-12-28-temporal-traffic-review.md) 汇总 20 篇相关工作。实验建议待验证。
+
+以下版本日期对应开题材料。
+
 修订2026-10-16；用途：当前公开材料与版本对应。报告/答辩均为草稿，待审阅；没有最新稿确认记录。公开文本对应同版本本地原稿，私人路径映射保留本地。
 
 ## 当前材料
@@ -11,7 +17,7 @@
 | 简短文献综述 | [综述V1.0](reports/时间感知网络流量异常检测文献综述-V1.0.md) | 约千字正文，6篇参考文献 |
 | 答辩内容 | [答辩V0.24](reports/开题答辩-V0.24-公开文本.md) | HIT模板；16页主讲＋9页隐藏备用；实际排练待开展 |
 | 讲述准备 | [V0.24逐页讲述](reports/开题答辩-V0.24-公开文本.md) | 包含逐页讲稿；实际时长另行登记 |
-| 后续工作 | [项目规划](project/ROADMAP.md) | 数据、模型、实验及系统均NOT_RUN |
+| 后续工作 | [项目规划](project/ROADMAP.md) | 数据准入阻塞，合成系统已联调，真实模型比较未运行 |
 | 当前进度 | [状态源](project/status.json) | 验收及证据；README由此生成 |
 | 范围/风险 | [差异](project/DECISIONS.md) · [风险](project/RISKS.md) | 待对齐不当作已确认 |
 | 维护证据 | [复核日志](project/MAINTENANCE_LOG.md) | 本地与远端检查分开 |

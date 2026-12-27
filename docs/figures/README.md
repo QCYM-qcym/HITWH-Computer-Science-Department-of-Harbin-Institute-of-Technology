@@ -1,5 +1,7 @@
 # 可发布图形源文件
 
+[首页分钟回放图](minute-replay.svg)按[四分钟接口样例](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/tests/fixtures/contracts-v1.json)绘制，表示页面核验场景。下列图集用于开题材料。
+
 `V4.0/` 保存七张原方案图，`V5.0/` 保存七张补充说明图；[V6.0](V6.0/README.md)新增依据报告V0.24绘制的八张技术架构与流程图（历史图集）。SVG可在浏览器查看或交给矢量工具编辑；图号与开题报告插图编号并非同一体系。
 
 图中曲线、架构和流程是设计表达，不能当作已经实现的系统或实测结果。学校排版版与Visio原稿保留本地；后续编辑继续遵循项目作图规范。

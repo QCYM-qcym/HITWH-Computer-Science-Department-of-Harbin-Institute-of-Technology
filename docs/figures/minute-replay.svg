@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 432" width="1120" height="432" role="img" aria-labelledby="title desc">
+  <title id="title">流量观测台 · 四分钟合成回放</title>
+  <desc id="desc">手工接口样例。第一分钟预热。随后三分钟的分数为 1、1.5 和 0.25，只有 00:02 严格超过阈值 1。回看标签，该报警为误报。</desc>
+  <style>
+    text { font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#202329;font-size:19px }
+    .label { fill:#475a6c;font-size:17px } .bold{font-weight:700} .muted{fill:#53687e}
+    .small{font-size:16px;fill:#52647a} .accent{fill:#994239;font-weight:700}
+    .guide{stroke:#dce5ee} .mid{text-anchor:middle}
+  </style>
+  <rect width="1120" height="432" rx="20" fill="#f3f7fb"/>
+  <rect x="24" y="22" width="1072" height="388" rx="14" fill="white" stroke="#d6e1eb"/>
+  <rect x="48" y="48" width="6" height="29" rx="3" fill="#527A9B"/>
+  <text x="70" y="71" class="bold" style="font-size:26px">流量观测台　/　分钟回放</text>
+  <text x="1066" y="69" class="label" text-anchor="end">合成样例　·　2026-01-01　UTC</text>
+  <path d="M48 96H1072" class="guide"/>
+  <rect x="112" y="151" width="138" height="170" rx="8" fill="#f2f5f8"/>
+  <rect x="470" y="151" width="112" height="170" rx="8" fill="#fff3f1"/>
+  <g class="guide"><path d="M112 175H770M112 267H770M112 313H770"/><path d="M354 152V313M698 152V313" stroke-dasharray="3 6"/></g>
+  <path d="M113 221H770" stroke="#9B824C" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <path d="M55 124h34" stroke="#376c97" stroke-width="4"/><circle cx="72" cy="124" r="5" fill="#376c97"/>
+  <text x="100" y="131" class="label">异常分数</text>
+  <path d="M213 124h36" stroke="#9B824C" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="260" y="131" class="label">阈值 1.00</text>
+  <g class="small" text-anchor="end"><text x="95" y="181">1.50</text><text x="95" y="227">1.00</text><text x="95" y="273">0.50</text><text x="95" y="319">0</text></g>
+  <path d="M354 221L526 175L698 290" stroke="#376c97" stroke-width="4" fill="none"/>
+  <g fill="white" stroke="#376c97" stroke-width="4"><circle cx="354" cy="221" r="7"/><circle cx="698" cy="290" r="7"/></g>
+  <path d="M526 163l12 12-12 12-12-12z" fill="#b54538" stroke="white" stroke-width="2"/>
+  <g class="mid">
+    <text x="181" y="208" class="label">预热</text><text x="181" y="253" class="small">无分数</text>
+    <text x="342" y="202" class="bold">1.00</text><text x="526" y="145" class="accent">1.50</text><text x="711" y="269" class="bold">0.25</text>
+    <text x="181" y="348">00:00</text><text x="354" y="348">00:01</text><text x="526" y="348" class="accent">00:02</text><text x="698" y="348">00:03</text>
+    <text x="181" y="380" class="small">不参与计分</text><text x="354" y="380" class="small">等于阈值</text><text x="526" y="380" class="accent">报警</text><text x="698" y="380" class="small">低于阈值</text>
+  </g>
+  <rect x="797" y="118" width="273" height="268" rx="12" fill="#f3f7fb"/>
+  <text x="820" y="156" class="bold">选中分钟　00:02</text>
+  <text x="820" y="194" class="label">流记录数</text><text x="1045" y="194" text-anchor="end" class="bold">30</text>
+  <text x="820" y="231" class="label">分数与阈值</text><text x="1045" y="231" text-anchor="end" class="bold">1.50 &gt; 1.00</text>
+  <path d="M820 256H1045" stroke="#c5d4e2"/>
+  <text x="820" y="292" class="label">事后标签</text><text x="1045" y="292" class="bold" text-anchor="end">正常</text>
+  <rect x="819" y="314" width="228" height="48" rx="8" fill="#fce4e1"/>
+  <text x="933" y="345" class="mid accent">本次报警为误报</text>
+</svg>

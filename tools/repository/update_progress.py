@@ -108,7 +108,7 @@ def link(label: str, path: str) -> str:
 def render(source: dict) -> str:
     stages = source["stages"]
     current = next(s for s in stages if s["id"] == source["current_stage"])
-    lines = ["## 项目当前进度", "", f"最近更新：**{source['updated']}**。当前阶段：**{current['name']}**；本轮主题：{source['theme']}。", "",
+    lines = ["## 项目当前进度", "", f"最近更新：**{source['updated']}**。当前阶段：**{current['name']}**。本轮主题为{source['theme']}。", "",
              "```mermaid", "flowchart TB"]
     groups = [("范围与基础", stages[:4]), ("方法与展示", stages[4:7]), ("验收与交付", stages[7:])]
     group_ids = []
@@ -128,12 +128,12 @@ def render(source: dict) -> str:
         lines.append("  " + " --> ".join(group_ids))
     for _, (label, style, color) in STATES.items():
         lines.append(f"  classDef {style} fill:{color},stroke:#555,color:#111")
-    lines += ["```", "", "文字与颜色共同表示状态：已完成、进行中、待开始、阻塞、未运行。流程表示依赖顺序，部分文档与测试工作可交叉推进。", "",
+    lines += ["```", "", "图表按正式研究和交付条件计数。工程演示可以提前联调，真实数据验收单独记录。", "",
               "| 阶段 | 状态 | 已完成/总验收项 | 证据入口 | 下一步 |", "|---|---|---|---|---|"]
     for stage in stages:
         count = sum(c["met"] for c in stage["criteria"])
-        lines.append(f"| {cell(stage['name'])} | {STATES[stage['status']][0]} | {count}/{len(stage['criteria'])} | {link('清单与证据', stage['entry'])} | {cell(stage['next'])} |")
-    lines += ["", f"计数口径：{source['counting_scope']}。各项条件与证据见[状态源](docs/project/status.json)；文档存在不等于实现或实验通过。不合并为总体百分比；范围变化须登记新分母及原因。", "",
+        lines.append(f"| {cell(stage['name'])} | {STATES[stage['status']][0]} | {count}/{len(stage['criteria'])} | {link('核对依据', stage['entry'])} | {cell(stage['next'])} |")
+    lines += ["", f"计数口径：{source['counting_scope']}。各项条件与证据见[状态源](docs/project/status.json)；各阶段独立统计。", "",
               "**本次完成事项**", ""]
     lines += [f"- {x}" for x in source["recent_changes"]]
     lines += ["", "**当前阻塞或待验证事项**", ""]
@@ -142,7 +142,7 @@ def render(source: dict) -> str:
     lines += [f"{i}. {link(t['id'], t['path'])}：{t['text']}" for i, t in enumerate(source["next_tasks"], 1)]
     lines += ["", "**最新成果入口**", ""]
     lines += [f"- {link(e['label'], e['path'])}" for e in source["entrypoints"]]
-    lines += ["", "业务可运行版本与演示：**尚无，NOT_RUN**。仓库维护工具的可运行入口见[工具说明](tools/README.md)。远端自动检查以工作流徽章和实际运行记录为准；本轮提交前为**待远端检查**。"]
+    lines += ["", "本次提交前 CI 待远端检查，最新运行结果见页首徽章。"]
     return "\n".join(lines)
 
 

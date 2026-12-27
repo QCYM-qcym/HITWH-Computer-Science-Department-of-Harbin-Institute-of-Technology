@@ -1,5 +1,32 @@
 # 滚动项目路线图
 
+## 2026-12-28 公开展示与验收入口
+
+本页汇总 [12 月 21 日工程快照](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/tree/df11af00e3abb5a3ff3fa2d385987e8eae21755c)，适用于从默认分支查看项目。工程版本以提交 [df11af0](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/df11af00e3abb5a3ff3fa2d385987e8eae21755c) 为准。下文 10 月的日程与选型保留为历史。原 UGR16v3 方案仍有阻塞，当前复核 CICIDS2017 修订记录的候选表示，主数据选择待确认。
+
+| 要核验的内容 | 已有证据 | 限制 |
+|---|---|---|
+| 需求与方案 | [报告 V0.40](../reports/开题报告-V0.40-公开文本.md)与[方案差异](DECISIONS.md) | 报告中的参数属于开题设计 |
+| 数据审计 S2-C4 | [审计记录](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/project/DATA-GATE-2026-10-21.md) · [复跑步骤](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/guides/data-gate-review.md) · [分段与失败记录](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/research/2026-12-21-gate-readiness.md) | 按[工程状态清单](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/project/status.json)仅 C4 满足，C1 至 C3 待确认 |
+| 检测核心及历史输入 | [核心](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/tree/df11af00e3abb5a3ff3fa2d385987e8eae21755c/src/core) · [候选人工演示](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/guides/candidate-demo.md) · [同分钟对照](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/research/2026-12-21-fixed-roster.md) | 人工数据与手工分数不能支持真实效果或方法排名 |
+| 后端与任务状态 | [后端](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/tree/df11af00e3abb5a3ff3fa2d385987e8eae21755c/src/backend) · [接口契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/design/contracts-v1.md) · [导出校验](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/guides/export-byte-consistency.md) | 验收时分别记录模拟执行与挂接核心的服务 |
+| 前端与综合测试 | [前端](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/tree/df11af00e3abb5a3ff3fa2d385987e8eae21755c/src/frontend) · [合成运行指南](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/guides/quickstart.md) · [联调记录](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/project/W0-SYNTHETIC-INTEGRATION-2026-10-21.md) · [集成测试](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/tree/df11af00e3abb5a3ff3fa2d385987e8eae21755c/tests/integration) | 合成命令行、接口和页面可对照。真实联调、目标环境验收待开展 |
+
+## 近期两周与后续依赖
+
+复核窗口为 2026-12-28 至 2027-01-10，任务优先级均为 P0。窗口用于复核进展，各任务截止日期待确定。
+
+| 任务 | 依赖和交付 | 验收方式与现状 |
+|---|---|---|
+| C-I5 | 依据[准入复核](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/research/2026-12-21-gate-readiness.md)登记试点协议 | 分别列出历史不足、未评分和标签排除，固定七段边界与校准规则。待决定 |
+| QA-01 | 对照[12 月 28 日复核](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/6c539b10e3790a68f8be3147eba3615614c4a499/docs/research/2026-12-28-defense-trace.md)与[工程 CI](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50721389141/job/156514235700)，登记环境和人工包差异 | 同版本复现首个失败并复查全套集成结果。Windows 56 项定向通过，Ubuntu 24 项失败，仍待解决 |
+| ENG-G26 | 对照[分方向输入](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/research/2026-12-21-directional-inputs.md)更新接口差异表 | 检查方向定义和版本适用条件，列出 H15 和容量对照接口缺口。待复核 |
+| C-I7 | 依赖 C-I5、输入核查和明确授权，分项登记试点、正式采用、迁移决定 | 各项独立附证据。真实拟合、校准、评分及比较均为 NOT_RUN |
+
+未来一至两个月优先核对审计和最小基线的进入条件。若准入仍阻塞，保留原因和负结果。准入通过并获准后再复核模型重载、评分一致性和资源记录。随后依次推进历史方法、对比消融、真实联调、论文与归档。最终答辩日期待确定。
+
+## 历史规划 · 2026 年 10 月
+
 用途：长期研究与工程的任务、依赖和验收入口。版本v1.2；修订2026-10-13；状态草稿，待审阅。范围：P0时间感知检测、统一实验与单机展示；P1漂移/在线更新、P2大模型应用仍为扩展。依据：报告V0.21、既有设计/实验基线及本轮维护要求。
 
 项目预计持续半年以上，路线延伸至交付后的维护。时间窗口表示滚动细化粒度，不是固定工期承诺。最新通知明确任务期为2026-10-15至2027-05-31；每周投入和预算待确定，旧W1—W24仅是相对顺序。已知开题送审节点为2026-10-15前，开题答辩为2026-10-17；最终答辩日期待确定。

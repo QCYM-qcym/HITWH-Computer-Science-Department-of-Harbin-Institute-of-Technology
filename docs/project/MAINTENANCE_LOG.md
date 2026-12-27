@@ -1,5 +1,11 @@
 # 仓库维护复核记录
 
+## 2026-12-28 首页与阶段复核
+
+默认分支原来只显示 10 月的开题材料。本次对照[已发布状态](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/blob/df11af00e3abb5a3ff3fa2d385987e8eae21755c/docs/project/status.json)和[验收索引](ROADMAP.md)，将 S2 同步为阻塞，审计复跑项有证据，保留原分母。前端、服务和检测核心均引用同一工程快照，未合并开发分支。
+
+本次检查覆盖维护工具、公开材料、相对路径、跨分支目标和图中样例值。联调及审计引用原记录，本轮没有重新运行模型或业务服务。后续复核标签范围、校准样本和实际运行条件。提交前 CI 待远端检查。
+
 用途：每周/月首次工作及阶段复核的证据入口。版本v1；修订2026-10-13；状态草稿。范围为仓库维护；研究运行另记experiments。完整变更见[CHANGELOG](../../CHANGELOG.md)，不回填未产生的提交号或CI结论。
 
 ## 2026-10-13：报告与 PPT 文字基准
