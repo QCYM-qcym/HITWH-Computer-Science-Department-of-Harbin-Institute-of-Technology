@@ -36,6 +36,16 @@ describe('presentation path', () => {
     expect(status).not.toHaveBeenCalled(); expect(store.activeRun).toBeNull()
     app.unmount()
   })
+  it('guides a fresh HTTP analysis page to registered tasks without mentioning a synthetic sample', async () => {
+    vi.stubEnv('VITE_API_MODE', 'http')
+    const { app } = setup(); await settle()
+    await app.get('[data-nav="analysis"]').trigger('click'); await settle()
+    expect(app.get('.panel.empty').text()).toContain('按编号查询已完成任务')
+    expect(app.get('.panel.empty').text()).not.toContain('合成样例')
+    await app.get('.panel.empty button').trigger('click'); await settle()
+    expect(app.get('h1').text()).toBe('检测任务')
+    app.unmount()
+  })
   it('keeps the selected mock failure scenario rather than fabricating a successful sample', async () => {
     const { app, store } = setup(); await settle()
     await store.changeScenario('failed')

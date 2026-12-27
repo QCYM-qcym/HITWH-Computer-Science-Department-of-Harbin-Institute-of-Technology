@@ -3,7 +3,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 import pytest
 
-from tests.core.release_input_cases import make_config
+from tests.core.release_input_cases import make_config, make_upstream
 from tests.data_audit.test_gate_population import _artificial_population
 from tools.data_audit import gate_binding, gate_contrasts, gate_population
 from traffic_anomaly import release_inputs, release_minute_contract as codec
@@ -51,3 +51,22 @@ def test_validation_attempted_single_position_preserves_current_and_requires_nor
     assert report['validation_full_history_normal'] == full
     assert all(type(n) is int for n in report['validation_full_history_normal'].values())
     gate_binding._compare_counts(summary, report['qualification_counts'], report['validation_full_history_normal'])
+
+
+def test_two_attempted_minutes_remove_union_of_validation_windows():
+    # Validation local minute 6 is invalid. H30 ends at 37, 38, 39,
+    # spanning [7,37], [8,38], [9,39]. Attempted at 7 and 8 excludes
+    # two distinct windows, leaving one; summing both impacts would leave zero.
+    attempted = ('unknown', 'normal', 'attack')
+    raw = make_upstream(continuous=True, invalid_indices=(54,),
+                        label_overrides={55: attempted, 56: attempted})
+    saved = release_inputs.prepare_release_inputs(raw, make_config())
+    assert [i - 48 for i in range(48, 88) if saved.minutes.common_valid[i]] == [37, 38, 39]
+    report = gate_contrasts.review_ae_contrasts(raw, saved)
+    assert report['validation_full_history_normal'] == dict(P_U=1, P_B=3, P_A=1)
+    for counts in report['qualification_counts'].values():
+        assert {kind: counts['validation_current_' + kind]
+                for kind in ('normal', 'attack', 'unknown')} == dict(normal=3, attack=0, unknown=0)
+    # This existing artificial factory has no test attack. Validation still has
+    # one full normal window; double subtraction must not add validation_normal.
+    assert report['missing_supply'] == ['test_attack']

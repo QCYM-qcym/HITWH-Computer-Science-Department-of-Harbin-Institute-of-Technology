@@ -138,3 +138,15 @@ R3 最终共享环境验证：完整 Vitest **397 项 / 14 文件**全部通过�
 完整共享环境 **421项/17文件**通过（含Python字节桥，无跳过），`typecheck`、`contracts:check`、`build -- --manifest`通过。既有异步页面、加载失败重试和R3a空态保留；共享图表chunk约508KB的提示仍在，未调高阈值。独立首次用户三分钟可用性测试、真实投影硬件、屏幕阅读器、真实HTTP业务复验及本轮性能网络重测为 `NOT_RUN`；工具按已知路线的点击数不能证明首次用户完成时间。
 
 交互依据：[WAI-ARIA APG Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) 的焦点与背景隔离规则、[Grafana Time series](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/time-series/) 的时间点值和上下文呈现，以及[MDN ResizeObserver 的 Observation Errors](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver#observation_errors) 的延后尺寸更新策略。只参考原则，自行实现；未复制外部代码、图片或其他资产，未新增依赖，既有第三方许可声明不变。
+
+## R5 球面与粒子层次（2026-12-28）
+
+首页装饰球体改为局部薄亮弧、银白点阵和向下衰减的暗面，球面、光弧和CSS后备球使用一致的尺寸。前景主飘带使用连续薄面、不同折叠的细脊与流动散点；减少规则网格和孤立亮团，保留现有布局、样例入口及曲线。装饰仍不表示流量地理来源，没有城市连线或新数据标记。
+
+沿用COBE和Canvas2D，未增加依赖。粒子缓存只在尺寸变化时重建，最多180列、约四千个点/帧，小屏按宽度减少；绘制仍限制在既有30Hz上限。减弱动画、页面隐藏或离屏时停止连续动画，卸载取消动画/尺寸回调、销毁球体并清理缓存；迟到回调不能重新开启动画。WebGL不可用时保留2D粒子及CSS球体，两种绘制器都不可用时不空跑循环。保留现有按钮轻反馈，没有加入相机跟随或触摸手势拦截。
+
+另修正全新HTTP分析页的空态：引导创建任务或按编号查询已完成任务，不再提示载入不存在的合成样例。该模式仍没有合成直达入口，任务/评价契约和0/null口径不变。
+
+共享环境完整 **431项/18文件**通过，包含既有5项球体回归和Python字节桥，无跳过；`typecheck`、`contracts:check`、`build -- --manifest`通过。新生命周期测试在R4源码上先复现3项失败，HTTP文案先复现1项失败。三组CSS视口1586×992、1366×768、390×844以相同0ms初始暂停状态对照；另检查普通动画、暂停、三次切页、手机滚动及本地无WebGL故障注入。故障注入配置只在私人副本，不进入产品。主 JS 单文件约253.46KB；按构建清单静态 imports 去重，入口依赖闭包的 JS 为316,149B，加入首页趋势图动态依赖后为826,516B（均不含CSS/HTML，未加载其余四页）。共享图表约508.26KB的既有提示保留。实际GPU故障、硬件FPS/弱机、真实投影和本轮完整HTTP业务复验为 `NOT_RUN`。
+
+新参考：[three-globe球面层](https://github.com/vasturiano/three-globe/blob/master/src/layers/globe.js) 与[大气层实现](https://github.com/vasturiano/three-globe/blob/master/src/utils/GlowMesh.js)（[MIT许可](https://github.com/vasturiano/three-globe/blob/master/LICENSE)）；[Three.js粒子波浪实例源码](https://github.com/mrdoob/three.js/blob/master/examples/webgl_points_waves.html)（[MIT许可](https://github.com/mrdoob/three.js/blob/master/LICENSE)）。只参考边缘明暗及位移与点大小联动等原则；运动与高光的错相处理由本项目自行加入。实现没有复制其代码、纹理或其他资产，也没有引入Three.js；原第三方声明不变。

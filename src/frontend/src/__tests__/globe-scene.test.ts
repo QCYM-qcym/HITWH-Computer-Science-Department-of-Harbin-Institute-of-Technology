@@ -7,6 +7,7 @@ vi.mock('cobe', () => ({ default: vi.fn() }))
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 describe('decorative globe lifecycle', () => {
   function graphics(webgl = true) {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('test-browser')
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((type: string) => type !== '2d' && webgl ? {} as RenderingContext : null)
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 42))

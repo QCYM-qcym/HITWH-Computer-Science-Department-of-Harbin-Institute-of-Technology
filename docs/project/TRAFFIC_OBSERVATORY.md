@@ -1,8 +1,42 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R3已发布且三项CI成功；R4共享整合检查通过，待Desktop发布与新CI**。范围：Vue演示/键盘体验、人工进程HTTP回归、按需加载及来源证据边界。
+日期：2026-12-28。状态：**R5已完成本地整合，待Desktop发布与本次CI核对**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R5：球面粒子、生命周期、双污染并集与R4源码HTTP复核
+
+R4已由Desktop发布[ea60be8](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/ea60be846b7652e0cf455d973a2820d1ea1ad2bb)，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52164232819)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52164232787)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52164232792)三项准确CI成功。Python8206通过、91跳过、1警告、384子项（628.62秒），前端421/17、契约21、维护13/975文件0问题分列；不是本批新结果。
+
+### 验证供给的精简回归
+
+[既有测试文件](../../tests/data_audit/test_validation_supply.py)保留40个单点用例，仅新增双污染并集一例。人工验证段局部6无效，H30共同端点37、38、39的窗口分别为[7,37]、[8,38]、[9,39]；Attempted位于7、8，排除窗口的并集只有前两个。P_U/P_A整窗正常剩1、P_B剩3，而三政策当前正常/攻击/未知仍为3/0/0，缺项仅test_attack。重复扣减会错算为0，私人变异红例可检出这种指定错误，不表示当前产品发现新缺陷。
+
+W0核迁回两文件身份并实际复跑**41项通过、8.70秒**。原40包含在41内，私人与共享复跑不相加；不修改业务逻辑、发布v1当前标签计数或研究参数。[人工输入对齐记录](../research/2026-12-21-candidate-alignment.md)仅将旧后续事项链接到已有验证供给复核，协议仍待冻结。
+
+### HTTP复核绑定的版本与有限结果
+
+W2本轮真实localhost TCP与浏览器使用R4源码：28个运行文件起止映射SHA均为32343006096a828eebba22ceed2878198f409e6878dd7bacde8041ae7911bcdb、无中途变化。W0再核28个原始文件摘要及归一化Git blob均等ea60be8；不能只凭开始时的HEAD推断实际源码。仍为统一四分钟/134维手写fixture及FakeExecutor，无核心模型执行。
+
+本组观察到HTTP不显示mock直达入口、API日志未见synthetic-succeeded请求；空范围与范围外片段详情保持各自来源；当前范围报警/上一条值与GET一致。一轮模块503后重试恢复同一任务，旧模块迟到不抢回页面。有效跨任务试验中，A的00:02保持约13.863秒，先选B的00:01再人工释放A；之后仍为B的运行身份、分钟值及详情焦点。这是指定时序的有限验收，不概括所有竞态或加载故障。
+
+**连接异常保留。** 第一轮私人30秒门控到期，B结果读取出现一次连接错误，没有完成预定的B分钟选择，不能算有效竞争通过。日志有series/evaluation 200但缺配对alarms记录，根因未确认；独立GET正常，同B重新读取恢复2/2/1，后续有效试验未再复现。私人门控上限调整不构成产品修复，最终重载console空数组也不代表整轮无错误。
+
+W2还指出HTTP未选任务时的分析文案仍提载入合成样例，本批前端已分模式修订并新增回归；不能把旧文案扩大为mock数据进入HTTP。两新测试服务与标签已关闭、同库锁可重获，原服务不变。三导出完整矩阵、后续R5新前端完整HTTP未在本组重跑。W0仅读保存收据，没有重新操作浏览器。
+
+### 明确迁回后的前端与来源核对
+
+W3已明确“前端已迁回交接”，七份最终文件摘要全部匹配。球面采用局部薄亮弧和向下衰减的暗面，前景飘带与散点沿用Canvas2D；这些装饰不表示真实地理或流量。尺寸变化时重建有界粒子缓存，保留30Hz上限和最高1.5 DPR。减弱动态、后台与离屏暂停；卸载取消连续与尺寸回调、销毁球体、移除监听及缓存，迟到回调由alive守卫拒绝。WebGL后备保留2D，两者皆不可用时不空跑，零宽容器恢复后可启动。
+
+W0已在共享源码实跑**431项/18文件通过、11.79秒**，类型、构建及契约检查通过；检查期间50份源码/配置摘要未变，最终交接再次核得相同源码身份。原421项包含在431内；新增9项生命周期及1项HTTP文案回归，原5项球体断言保留。最初8项生命周期对旧源码有3项失败，另1项后补；HTTP文案先失败再修复，不写成全部9项最初都跑过RED。维护13项通过（2.041秒），993文件隐私/作者检查0问题，进度与差异检查通过。
+
+W3对三组视口做同初始相位的前后截图，另外实查普通动态/暂停、切页、手机滚动、搜索焦点及四分钟定位；动态与暂停图像只用于有限差异分析，不当FPS或逐像素完全静止证明。无WebGL是私人故障注入，不能替代真实GPU故障。新版HTTP初始文案只在没有后端的前端模式下检查，初始化连接拒绝属该条件的已知结果，不称完整HTTP业务复验。W0未另跑浏览器；弱机、真实投影、屏幕阅读器及最终R5完整HTTP仍NOT_RUN。
+
+主JS253.466KB、入口静态闭包316.149KB、首页含趋势826.516KB、总JS913.194KB；入口静态闭包、首页含趋势和总JS的Node同一level6方法逐文件gzip估算分别为101.548、274.269、305.546KB，不是实际传输量或性能结果。508KB共享图表提示保留，未调高阈值。
+
+来源参考：[three-globe球面层](https://github.com/vasturiano/three-globe/blob/master/src/layers/globe.js)、[大气层实现](https://github.com/vasturiano/three-globe/blob/master/src/utils/GlowMesh.js)及其[MIT许可](https://github.com/vasturiano/three-globe/blob/master/LICENSE)，以及[Three.js官方粒子波浪源码](https://github.com/mrdoob/three.js/blob/master/examples/webgl_points_waves.html)及[MIT许可](https://github.com/mrdoob/three.js/blob/master/LICENSE)。上游波浪的位置与点大小使用同正弦联动，本项目自行加入运动与高光错相；两者已在前端说明中纠正区分。只取视觉原则，未复制代码、shader、纹理或资产，也未加入Three.js或新依赖。最终diff与许可独立核对，原8份完整声明保持，源与构建副本22445字节逐字节一致。
+
+本批仅按R5清单准备Desktop发布和准确新CI，排除R6、私人产物及两份旧文件。D1–D6、Data Gate BLOCKED、134/268生产与13/26候选身份保持，真实模型和正式研究仍NOT_RUN。
 
 ## R4：明确演示路径、进程回归与来源边界
 
