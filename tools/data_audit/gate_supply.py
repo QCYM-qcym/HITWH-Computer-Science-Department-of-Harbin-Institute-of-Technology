@@ -61,16 +61,21 @@ def _disjoint(ends):
 
 def _minutes(intervals, history=0):
     """Expand public minute runs only, trimming warm-up separately for each run."""
+    _count(history)
     points = set()
+    runs = []
     for run in intervals:
         start = rules._clock(run['start'])
         length = _count(run['minutes'])
         _require(length > 0 and start + length * rules.MINUTE == rules._clock(run['end']))
-        points.update(start + i * rules.MINUTE for i in range(history, length))
+        points.update(start + i * rules.MINUTE for i in range(length))
+        runs.append((start, length))
+    # Validate the full clock first. Trimming can hide duplicate/overlapping
+    # runs or turn an artificial split into an extra history reset.
+    _require(payload._clock_intervals(points) == intervals)
     if not history:
-        # Reuse the writer's canonical run encoding to catch gaps, overlap and order errors.
-        _require(payload._clock_intervals(points) == intervals)
-    return points
+        return points
+    return {start + i * rules.MINUTE for start, length in runs for i in range(history, length)}
 
 
 def _labels(row, total):

@@ -15,7 +15,7 @@ from tests.core.release_input_cases import make_config
 from tests.core.release_minute_package_cases import make_result
 
 
-def multi_day_case(*, history_failure=False):
+def multi_day_case(*, history_failure=False, saved_prepared=None):
     """Three test segments, one crossing midnight and two sharing a boundary."""
     from traffic_anomaly._release_minutes import ReleaseSegment
     from traffic_anomaly.release_if_result_contract import make_release_if_result_package
@@ -68,7 +68,7 @@ def multi_day_case(*, history_failure=False):
     segments = tuple(segments)
     minutes = make_result((tuple(rows),), segments)
     raw = decode_release_minute_package(dict(encode_release_minute_package(minutes, segments)))
-    prepared = prepare_release_inputs(raw, config)
+    prepared = prepare_release_inputs(raw, config) if saved_prepared is None else saved_prepared
     pair = pair_release_model_inputs(raw, prepared)
     pop = pair.population
     assert pop.train_indices == tuple(range(35, 40 if history_failure else 41))

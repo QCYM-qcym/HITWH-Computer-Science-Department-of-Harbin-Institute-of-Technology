@@ -1,10 +1,36 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**合成界面本地检查通过，Desktop发布与远端CI待完成**。范围：Vue前端的概览、数据查看、检测任务、异常分析、实验对比五页，以及相关过程记录。
+日期：2026-12-28。状态：**首轮已发布；R2修复及界面整合本地通过，待Desktop发布与新CI**。范围：Vue前端五页、固定人工身份、历史区间辅助校验及相关过程记录。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
 
-## 设计来源及落实范围
+## R2：固定身份、历史区间与界面收尾
+
+首轮26文件已由Desktop发布为[9207c6c](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/9207c6c0a0eba174dd6cc99eb4eb4b80ac96fa72)。[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52152986303)与[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52152986241)成功，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52152986249)前端成功、Python失败：24 failed、8150 passed、91 skipped、384 subtests passed，565.70秒。旧失败保留；后文首轮发布前记录作为历史，不代表当前远端状态。
+
+- W1修复历史区间辅助校验：先核完整规范分钟轴与history整数，再逐连续段裁预热，拒绝重复、相邻假拆分、重叠和倒序。真实缺口仍重置。四份公开聚合输出保持原身份，没有发现或宣称旧人口误算。
+- W2复现不同NumPy CPU派发改变82格变换值末位，现场重做人工预处理导致固定包身份变化，共同掩码不变。默认Linux可过，未核远端硬件，不能笼统归因为Linux。修复加载[原已登记人工准备包](../../tests/fixtures/fixed-demo-prepared-v1/README.md)，保留五身份/审核摘要、严格codec、raw配对、派生复核与1e-12容差，不刷新golden值。
+- 准备包为5个JSON及README，含人工输入、标签与六个样本的保存预处理状态，无源数据或IF/AE权重。现有JSON/Markdown的LF属性足够；工作区与Git归一化blob、成员摘要和COMPLETE绑定一致。保存的人工状态不能写成真实拟合证据。
+- W3补状态步骤图和内页层级，failed不推断所有步骤成功，混淆矩阵直接显示API原值。WebGL实际探测处理空实现/异常/丢失；隐藏或离屏停止调度，最多30Hz，修正DPR重复缩放。粒子上限8460降为4224；这是实现约束，不是硬件性能达标。
+
+| 本轮实际执行方与范围 | 结果 |
+| --- | --- |
+| W0独立整合前端 | 392项/13文件，12.62秒；类型、构建、契约检查通过 |
+| W0历史辅助及相关回归 | 83项和24个子项，4.70秒；含新29项 |
+| W0独立前驱集合对照 | 690人工例；四份完整canonical聚合身份保持 |
+| W0固定身份相关十文件 | 132项，21.61秒；此前两文件23项不累加 |
+| W2隔离Linux禁派发 | 原失败四文件含新回归53项通过；完整相关126通过、6项因缺torch失败，交新CI验证，不删跳测试 |
+| W1交叉审阅 | 固定身份、调用链与授权范围无阻断；只读审查不算模型执行 |
+| W0仓库维护 | 13项通过，1.936秒；976文件隐私/作者检查0问题，进度和差异检查通过，保留换行提示 |
+| W3实际浏览器 | 1366×768首屏任务完整，390宽五页无横向溢出；人工任务、分析/预热、比较、失败案例可操作；W0本轮未另跑浏览器 |
+
+构建JS898.44KB、gzip298.47KB，仍有大于500KB提示，未称首屏拆包或加载性能达标。第三方声明构建副本与public原件22445字节一致，依赖及锁未改。W3参考[Linear设计说明](https://linear.app/now/behind-the-latest-design-refresh)及[Geist颜色](https://vercel.com/geist/colors)组织层级与中性表面，只借鉴原则，不复制品牌、字体或素材。COBE沿用已锁发行物；外部live/放大观察超时与本地验收分列。
+
+本批不含后续R3。新版真实HTTP/CLI联调、冷安装、硬件性能及修复后远端CI未预先通过。Data Gate仍BLOCKED，真实数据访问、训练、评分、校准、正式实验均NOT_RUN；不改标签政策、分段、窗口、分位点或134/268生产契约。新发布按准确提交另行核对。
+
+## 首轮设计与发布前记录（历史保留）
+
+### 设计来源及落实范围
 
 采用参考图的深色背景、浅色文字、细分隔线、青绿色曲线和橙色报警提示，保留侧栏与顶部工作区。概览上部使用自转COBE点阵地球与流动粒子，下方展示摘要、24小时合成趋势和近期任务。其余四页沿用同一套导航、间距、表格、空态和状态颜色。
 

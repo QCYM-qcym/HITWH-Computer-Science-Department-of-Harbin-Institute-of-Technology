@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；流量观测台合成界面本地通过、待发布",
+  "theme": "S2仍阻塞；R2固定人工身份、历史校验及五页整合本地通过，待发布",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "流量观测台五页统一；自转地球、粒子及独立24小时合成示意已落地，任务、空值和研究口径保留。",
-    "短样例X轴重复标签经独立验收发现并修复；整合复跑387项前端测试及类型、构建、契约检查通过，构建大小提示保留。",
-    "W1口径审阅、W2人工定向API18项已交接；第三方声明随构建原样保留，Desktop正确工作树与两份旧文件排除已核，发布/CI待执行。",
-    "合成界面与维护检查不计入研究效果；S2/Data Gate仍BLOCKED，真实模型与正式实验NOT_RUN。"
+    "R2完善五页层级、状态步骤与WebGL失效/暂停；W0前端392项、类型、构建、契约检查通过，保留大chunk提示。",
+    "历史辅助先核规范分钟轴再裁预热；83项及24子项、690人工对照通过，四份公开聚合身份保持。",
+    "9207c6c已同步但Python CI 24项失败；CPU派发末位导致固定身份变化已复现，原登记人工准备包修复后相关132项通过，待新CI。",
+    "严格身份、LF、派生容差和第三方声明保持；两份旧材料及R3不混入。S2/Data Gate BLOCKED，真实模型及正式实验NOT_RUN。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -4829,7 +4829,7 @@
     "gate": "BLOCKED"
   },
   "traffic_observatory": {
-    "status": "SYNTHETIC_UI_LOCAL_CHECKS_PASSED_PENDING_PUBLICATION",
+    "status": "PUBLISHED_WITH_PYTHON_CI_FAILURE",
     "scope": "FRONTEND_PRESENTATION_ONLY",
     "baseline": "df11af00e3abb5a3ff3fa2d385987e8eae21755c",
     "reference": "USER_ACCEPTED_CONCEPT_IMAGE_VIEWED_NOT_RUNTIME_SCREENSHOT",
@@ -4848,16 +4848,16 @@
       "echarts": "6.1.0"
     },
     "license_review": "SELECTED_COMPONENT_NOTICES_DIST_COPY_VERIFIED_SCOPE_LIMITED",
-    "w0_maintenance_checks": "FINAL_LOCAL_PASS_PUBLICATION_PENDING",
+    "w0_maintenance_checks": "PASS_AT_9207C6C_PUBLICATION",
     "w1_data_review": "COMPLETED_REPORTED_BY_COORDINATOR",
     "w2_interface_review": "PASS_18_ARTIFICIAL_TARGETED_REPORTED_BY_COORDINATOR",
     "w3_frontend": "FINAL_HANDOFF_ACCEPTED_FOR_SYNTHETIC_UI_SCOPE",
     "frontend_tests": "PASS_387_W0_INTEGRATION_RUN",
     "browser_acceptance": "TARGETED_OBSERVATIONS_PASSED_BY_COORDINATOR",
     "integration": "LOCAL_CHECKS_PASSED",
-    "publication": "PENDING_DESKTOP",
-    "commit": null,
-    "remote_ci": "NOT_RUN",
+    "publication": "PUBLISHED_DESKTOP",
+    "commit": "9207c6c0a0eba174dd6cc99eb4eb4b80ac96fa72",
+    "remote_ci": "DOCS_CONTRACT_SUCCESS_FRONTEND_SUCCESS_PYTHON_FAILURE",
     "research_gate": "BLOCKED",
     "real_data_and_models": "NOT_RUN",
     "record": "docs/project/TRAFFIC_OBSERVATORY.md",
@@ -4868,7 +4868,7 @@
       "progress": "PASS",
       "owned_diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
       "knowledge_links": "PASS_22_TARGETS",
-      "final_integration": "NOT_RUN",
+      "final_integration": "PASS_LOCAL_387_AT_FIRST_PUBLICATION",
       "documentation_checks_passed": 36,
       "markdown_links_checked": 667,
       "wiki_links_checked": 22,
@@ -4923,6 +4923,78 @@
         1
       ],
       "w0_rerun": "NOT_RUN"
+    },
+    "previous_ci": {
+      "docs_run": 52152986303,
+      "contracts_run": 52152986241,
+      "synthetic_run": 52152986249,
+      "frontend_job": "SUCCESS",
+      "python_job": "FAILURE",
+      "failed": 24,
+      "passed": 8150,
+      "skipped": 91,
+      "subtests_passed": 384,
+      "seconds": 565.7
+    }
+  },
+  "observatory_r2": {
+    "status": "LOCAL_INTEGRATION_PASS_PENDING_DESKTOP",
+    "scope": "ARTIFICIAL_FIXED_IDENTITY_HISTORY_VALIDATION_AND_FRONTEND",
+    "baseline": "9207c6c0a0eba174dd6cc99eb4eb4b80ac96fa72",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "w1": {
+      "related_passed": 83,
+      "subtests_passed": 24,
+      "seconds": 4.7,
+      "independent_predecessor_cases": 690,
+      "aggregate_reports_unchanged": 4,
+      "old_population_error": "NOT_ESTABLISHED"
+    },
+    "w2": {
+      "mechanism": "CPU_DISPATCH_FLOAT_LOW_BITS_CHANGED_REPREPARED_FIXED_IDENTITY",
+      "golden_identity_changed": false,
+      "production_codec_changed": false,
+      "tolerance_changed": false,
+      "fixture_files": 6,
+      "json_members": 5,
+      "prepared_manifest_sha256": "e44d38f669cbff3622c2599baa920bf6aa083310dfa25217d404cee461b714ea",
+      "lf_attributes": "EXISTING_RULES_VERIFIED",
+      "w0_related_passed": 132,
+      "w0_seconds": 21.61,
+      "linux_targeted_passed_reported": 53,
+      "linux_related_passed_reported": 126,
+      "linux_environment_failures_reported": 6,
+      "linux_environment_reason": "TORCH_NOT_INSTALLED_NO_TEST_REMOVED_OR_SKIPPED"
+    },
+    "w3": {
+      "w0_frontend_passed": 392,
+      "test_files": 13,
+      "seconds": 12.62,
+      "typecheck": "PASS",
+      "build": "PASS",
+      "contracts_check": "PASS",
+      "entry_js_kb": 898.44,
+      "entry_gzip_kb": 298.47,
+      "large_chunk_warning": "RETAINED",
+      "browser": "TARGETED_CHECKS_REPORTED_BY_W3",
+      "w0_browser_rerun": "NOT_RUN"
+    },
+    "independent_review": "NO_BLOCKERS_W1_CROSS_REVIEW_AND_BYTE_SCOPE_REVIEW",
+    "notices": "PUBLIC_DIST_BYTE_IDENTICAL_22445",
+    "publication": "PENDING_DESKTOP",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "new_http_integration": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "production_contract_migration": "NOT_RUN",
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.936,
+      "worktree_files_checked": 976,
+      "issues": 0,
+      "progress_check": "PASS",
+      "diff_check": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS"
     }
   }
 }
