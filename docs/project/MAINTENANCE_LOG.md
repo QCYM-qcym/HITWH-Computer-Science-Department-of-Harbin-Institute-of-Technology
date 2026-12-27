@@ -1,5 +1,20 @@
 # 仓库维护复核记录
 
+## 2026-12-28　“流量观测台”开发留痕（整合前）
+
+- 实际核对开发分支codex/candidate-flow-adapter，HEAD为df11af00e3abb5a3ff3fa2d385987e8eae21755c，已查看用户认可的概念图。已有前端依赖/测试改动及两份指定未跟踪材料保留，未切分支或破坏性重置。
+- W0新增[界面范围、开源取舍及验收记录](TRAFFIC_OBSERVATORY.md)，维护状态、路线图、决定、首页和关联知识库。概念图原件及本机路径仅留本地，不提交截图。
+- 新界面、数据口径与接口分别由W3、W1、W2负责。当前不填写他们尚未交接的测试和浏览器通过结果。独立24小时曲线为合成示意；研究S2/BLOCKED及NOT_RUN阶段不升级。
+- W0实际执行进度生成/核对、13项仓库维护测试及初次960文件的工作区隐私/作者检查，均通过；差异无空白错误，保留既有CRLF→LF提示。该检查是并行工作区当时快照，不代替前端功能、最终浏览器和整合验收。另核六份公开与六篇知识材料：定向36项、667个本地链接及22个新增Wiki链接通过，隐私零问题。未运行模型、真实数据或前端产品验收；未操作Desktop、提交、推送或本批远端CI，等通知后再整合。
+- 复用五篇既有知识入口与开源笔记，新建一篇同期工程日志。初次标题定位和只读写入失败均留本地收据；随后只续接知识维护。五篇页原只读属性已恢复，未修改ACL。
+- 集成准备补记：规划进程交接W1口径审阅完成、W2人工fixture/FakeExecutor定向API18项通过，无训练。W3二轮视觉已落地，测试及README在途；最终通过通知之前继续不提交推送。
+- W0仅在获准的前端public路径新增third-party-notices.txt，保留三组件及ECharts运行依赖的8份原始声明；初次现有dist尚无此文件，等待后续构建核字节一致。不并发改写W3构建输出。
+- Desktop窗口可读，但当前为其他文档工作树；选择操作两次被客户端前置状态校验拒绝，尚未确认目标工作树可操作。未提交、未推送，待最终发布前复核，不换CLI/API手段。
+- 最终整合补记：384项通过后发现短轴标签重复，提交曾暂停；修复后新增3项真实ECharts SVG回归。W0实际复跑最终387项/12文件（9.92秒）、typecheck、build、contracts:check全部exit0。Node24.18.0/npm11.16.0；保留入口大于500KB提示，不宣称性能达标。
+- 规划进程独立观察地球/粒子两区域随时间变化、减弱动态均静止、390px无横向溢出、桌面五页切换，以及00:00–00:03四刻度和4/3/1。该浏览器观察与W0复跑分别注明，不冒充真实数据验收。
+- 后续构建中的third-party-notices.txt与public原件逐字节相等，22445字节、8份全文。Desktop重新读窗口并使用最新state.window后成功选择正确开发工作树，两份指定旧材料均取消纳入；初期客户端错误保留。发布前再核仓库13项、工作区966文件隐私/作者和进度，均通过。当前只准备发布，尚未提交推送或产生本批CI。
+
+
 ## 2026-12-21　复核方向定义并重现四页离线演示
 
 - 前批 [c2b9325](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c2b9325e4889bf355888082df5ae4cbce12da9ee) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730886)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730935)与[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730939)成功。仓库 13 项、契约 21 项、前端 375 项通过，Python 8,128 项及 384 子项通过，91 项跳过，1 项警告。

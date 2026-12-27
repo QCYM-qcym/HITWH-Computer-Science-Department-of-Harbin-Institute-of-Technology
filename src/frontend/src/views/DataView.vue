@@ -5,7 +5,7 @@ const store = useWorkspaceStore()
 defineEmits<{ navigate: [page: 'tasks'] }>()
 </script>
 <template>
-  <div class="section-heading"><div><span class="eyebrow">DATA REGISTRY</span><h2>先确认数据，再开始检测</h2><p>仅使用已登记的数据版本、时间划分与配置。</p></div><button class="secondary" @click="store.initialize">刷新登记表 ↻</button></div>
+  <div class="section-heading"><p class="section-intro">选择已登记的数据版本，查看时间范围与配置。</p><button class="secondary" @click="store.initialize">刷新登记表 ↻</button></div>
   <div v-if="!store.datasets.length" class="empty panel">暂无已登记数据，请检查服务连接或刷新登记表。</div>
   <article v-for="dataset in store.datasets" :key="dataset.dataset_id" class="panel dataset-card">
     <div class="dataset-top"><div class="dataset-icon">▦</div><div><h3>{{ dataset.dataset_id }}</h3><p class="mono">{{ dataset.version }}</p></div><span class="badge" :class="dataset.available ? 'succeeded' : 'failed'">{{ dataset.available ? '可用' : '不可用' }}</span></div>

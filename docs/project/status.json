@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2 核对源方向与同一分钟的三组人工预测",
+  "theme": "S2仍阻塞；流量观测台合成界面本地通过、待发布",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "前批 c2b9325 的三项远端检查通过。七段供应和高组分母已独立复算。",
-    "只互换一条人工流的方向就可能改变五维。按发布方向解释，实际受影响行数未知。",
-    "离线包区分 1,831 个已审端点和 16 个人工评分分钟。下标 137 与 143 分别核对阈值相等和同一报警的三种解释。",
-    "Data Gate 仍为 BLOCKED。C4 可复跑，C1–C3 待定。真实研究结果仍为空。本批远端检查待核。"
+    "流量观测台五页统一；自转地球、粒子及独立24小时合成示意已落地，任务、空值和研究口径保留。",
+    "短样例X轴重复标签经独立验收发现并修复；整合复跑387项前端测试及类型、构建、契约检查通过，构建大小提示保留。",
+    "W1口径审阅、W2人工定向API18项已交接；第三方声明随构建原样保留，Desktop正确工作树与两份旧文件排除已核，发布/CI待执行。",
+    "合成界面与维护检查不计入研究效果；S2/Data Gate仍BLOCKED，真实模型与正式实验NOT_RUN。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -34,6 +34,10 @@
     }
   ],
   "entrypoints": [
+    {
+      "label": "流量观测台：设计来源、开源取舍与本轮验收",
+      "path": "docs/project/TRAFFIC_OBSERVATORY.md"
+    },
     {
       "label": "离线复查数据准入、人工分日与同分钟预测",
       "path": "docs/guides/data-gate-review.md"
@@ -4311,8 +4315,15 @@
     "cold_v2": {
       "status": "ROOT_ACCEPTED",
       "execution_style": "FRESH_SOURCE_GUARDED_RUNPY_MODULE_MAIN_NOT_INSTALLED",
-      "child_exits": [0, 0, 2],
-      "external_and_native_owner_exits": [0, 0],
+      "child_exits": [
+        0,
+        0,
+        2
+      ],
+      "external_and_native_owner_exits": [
+        0,
+        0
+      ],
       "saved_q99_calls": 3,
       "repeated_selected_values": 30,
       "new_models_or_forwards": 0,
@@ -4358,10 +4369,30 @@
       "verification": "docs/research/2026-11-13-release-ae-result-ci-repair.json",
       "business_source_changed": false,
       "disk_negative_assertions_weakened": false,
-      "red": {"passed": 2, "failed": 1, "pytest_exit": 1, "saved_q99_calls": 0},
-      "green": {"passed": 3, "failed": 0, "pytest_exit": 0, "saved_q99_calls": 0},
-      "ordered_related": {"passed": 396, "failed": 0, "pytest_exit": 0, "saved_q99_calls": 47, "repeated_selected_values": 164},
-      "order": ["CLI", "contract", "disk"],
+      "red": {
+        "passed": 2,
+        "failed": 1,
+        "pytest_exit": 1,
+        "saved_q99_calls": 0
+      },
+      "green": {
+        "passed": 3,
+        "failed": 0,
+        "pytest_exit": 0,
+        "saved_q99_calls": 0
+      },
+      "ordered_related": {
+        "passed": 396,
+        "failed": 0,
+        "pytest_exit": 0,
+        "saved_q99_calls": 47,
+        "repeated_selected_values": 164
+      },
+      "order": [
+        "CLI",
+        "contract",
+        "disk"
+      ],
       "new_models_or_forwards": 0,
       "new_desktop_and_exact_ci": "PENDING_AT_SNAPSHOT"
     },
@@ -4796,5 +4827,102 @@
     "real_model_common_valid_minutes": null,
     "real_execution": "NOT_RUN",
     "gate": "BLOCKED"
+  },
+  "traffic_observatory": {
+    "status": "SYNTHETIC_UI_LOCAL_CHECKS_PASSED_PENDING_PUBLICATION",
+    "scope": "FRONTEND_PRESENTATION_ONLY",
+    "baseline": "df11af00e3abb5a3ff3fa2d385987e8eae21755c",
+    "reference": "USER_ACCEPTED_CONCEPT_IMAGE_VIEWED_NOT_RUNTIME_SCREENSHOT",
+    "pages": [
+      "overview",
+      "datasets",
+      "tasks",
+      "analysis",
+      "comparison"
+    ],
+    "overview_series": "INDEPENDENT_24H_SYNTHETIC_ILLUSTRATION",
+    "globe_and_particles": "DECORATIVE_NOT_NETWORK_GEOLOCATION",
+    "dependencies_declared": {
+      "cobe": "2.2.1",
+      "@lucide/vue": "1.96.0",
+      "echarts": "6.1.0"
+    },
+    "license_review": "SELECTED_COMPONENT_NOTICES_DIST_COPY_VERIFIED_SCOPE_LIMITED",
+    "w0_maintenance_checks": "FINAL_LOCAL_PASS_PUBLICATION_PENDING",
+    "w1_data_review": "COMPLETED_REPORTED_BY_COORDINATOR",
+    "w2_interface_review": "PASS_18_ARTIFICIAL_TARGETED_REPORTED_BY_COORDINATOR",
+    "w3_frontend": "FINAL_HANDOFF_ACCEPTED_FOR_SYNTHETIC_UI_SCOPE",
+    "frontend_tests": "PASS_387_W0_INTEGRATION_RUN",
+    "browser_acceptance": "TARGETED_OBSERVATIONS_PASSED_BY_COORDINATOR",
+    "integration": "LOCAL_CHECKS_PASSED",
+    "publication": "PENDING_DESKTOP",
+    "commit": null,
+    "remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_data_and_models": "NOT_RUN",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "w0_validation": {
+      "repository_tests_passed": 13,
+      "initial_worktree_files_checked": 960,
+      "privacy_author_issues": 0,
+      "progress": "PASS",
+      "owned_diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "knowledge_links": "PASS_22_TARGETS",
+      "final_integration": "NOT_RUN",
+      "documentation_checks_passed": 36,
+      "markdown_links_checked": 667,
+      "wiki_links_checked": 22,
+      "final_worktree_files_checked": 966,
+      "final_repository_tests_passed": 13,
+      "final_privacy_author_issues": 0
+    },
+    "notice_file": "src/frontend/public/third-party-notices.txt",
+    "notice_build_copy": "BYTE_IDENTICAL",
+    "desktop_readiness": "TARGET_WORKTREE_AND_BRANCH_SELECTED_INPUT_RECOVERED",
+    "w2_validation": {
+      "passed": 18,
+      "scope": "ARTIFICIAL_FIXTURE_FAKE_EXECUTOR_TARGETED_API",
+      "source": "COORDINATOR_HANDOFF_NOT_RERUN_BY_W0",
+      "real_training": "NOT_RUN"
+    },
+    "notice_identity": {
+      "bytes": 22445,
+      "sha256": "c2ff717f6cf27c7863612da44cf091f40630f31911947acb9ac5222b1a0ad326"
+    },
+    "frontend_validation": {
+      "tests_passed": 387,
+      "test_files": 12,
+      "elapsed_seconds": 9.92,
+      "typecheck": "PASS",
+      "build": "PASS",
+      "contracts_check": "PASS",
+      "node": "24.18.0",
+      "npm": "11.16.0",
+      "entry_chunk_warning": "RETAINED_OVER_500KB",
+      "short_axis": "FOUR_MINUTE_TICKS_CONFIRMED_AFTER_FIX",
+      "real_echarts_svg_regressions": 3,
+      "source": "W0_INDEPENDENT_INTEGRATION_RERUN",
+      "previous_384_pass_scope": "BEFORE_SHORT_AXIS_FIX_NOT_SUMMED"
+    },
+    "browser_observation": {
+      "source": "COORDINATOR_INDEPENDENT_BROWSER_CHECK",
+      "two_animation_regions_change": true,
+      "reduced_motion_both_still": true,
+      "viewport_width": 390,
+      "scroll_width": 390,
+      "desktop_five_pages": true,
+      "four_ticks": [
+        "00:00",
+        "00:01",
+        "00:02",
+        "00:03"
+      ],
+      "fixture_total_valid_alarm": [
+        4,
+        3,
+        1
+      ],
+      "w0_rerun": "NOT_RUN"
+    }
   }
 }

@@ -197,6 +197,7 @@ describe('replay and evaluation UI', () => {
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
     await flushPromises()
+    await wrapper.get('[data-nav="data"]').trigger('click')
     await wrapper.findAll('button').filter(x => x.text().includes('创建检测任务'))[1]!.trigger('click')
     expect((wrapper.get('.form-grid select').element as HTMLSelectElement).value).toBe('synthetic-second')
     wrapper.unmount()

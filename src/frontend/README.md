@@ -1,8 +1,24 @@
 # W3-01 前端与结果展示
 
-用途：本地分钟流量回放、任务操作和评价查看。日期：2026-10-21。程序版本：0.1.0。状态：`SYNTHETIC_ONLY`，真实联调 `NOT_RUN`。
+用途：流量概览、本地分钟回放、任务操作和评价查看。更新：2026-12-28。程序版本：0.1.0。当前 UI 为本地候选交付，`SYNTHETIC_ONLY`；本轮真实联调、数据与研究实验 `NOT_RUN`。
 
-依赖基点：`codex/integration-mvp` 的 `74f163bf69559f02ad70ae1d5bb730e1f10d15bf`。本工作分支为 `codex/frontend-replay`，不合并 main。依据：[实施计划 W3-01](../../docs/superpowers/plans/2026-10-21-parallel-development.md)、[契约 v1](../../docs/design/contracts-v1.md)、[开发环境](../../docs/guides/development.md)。本模块只修改前端及本分支首页进度；W0 的 Schema、OpenAPI 和统一合成样例保持原样。
+初版依赖基点：`codex/integration-mvp` 的 `74f163bf69559f02ad70ae1d5bb730e1f10d15bf`。本轮在共享分支 `codex/candidate-flow-adapter`、基点 `df11af00` 接续，只修改 `src/frontend/`；W0 负责公共状态文档和 GitHub Desktop 整合提交，当前未合并 main。依据：[实施计划 W3-01](../../docs/superpowers/plans/2026-10-21-parallel-development.md)、[契约 v1](../../docs/design/contracts-v1.md)、[开发环境](../../docs/guides/development.md)。Schema、OpenAPI 和统一四分钟合成样例保持原样。
+
+## 2026-12-28 深色观测台
+
+五页使用统一的近黑背景、薄荷色曲线和细分隔线。新增概览页，复用 COBE 2.2.1 绘制首帧朝向东亚的点阵地球，Canvas 绘制三条随时间流动的粒子飘带；ECharts 继续负责趋势与分析图，图标使用 `@lucide/vue` 1.96.0，品牌和 favicon 为项目自绘 SVG。确切依赖已锁定，第三方许可随前端公开资源保留。没有使用效果图作为页面背景。
+
+浏览器支持 WebGL 时展示自转地球；无法建立 WebGL 或上下文丢失时展示静态 CSS 球体。系统启用减弱动画时保持静态，也可在偏好中暂停；后台不可见时停止更新画面，离开概览或卸载时销毁图形实例、观察器和动画帧。
+
+默认未打开任务的模拟会话显示独立 24 小时示意：1,440 分钟、1,386 有效分钟、12 条报警和三条展示记录。可切换 24 / 6 / 1 小时、展开趋势；这些数字和波形不进入 workspace store、HTTP 请求、评价或导出。顶栏“合成演示 / 展示说明”可查看身份与限制。打开会话任务后，首页仅显示当前结果页和本会话记录；HTTP 模式无任务时为空态。`series.total` 是筛选范围总数，页面统计取 `items`，两者分别标明。运行任务仅统计本会话 `running`；未知结果显示 `—`，真实零值保留。统一样例仍为 4 分钟、3 有效、1 报警，真实 `flow_count=null` 不补波形，时间断点不连线。
+
+顶栏搜索仅查询页面、已加载登记与本会话任务；通知仅显示本会话状态和错误。侧栏可折叠，移动端使用抽屉。内页保留数据→任务→分析→对比的操作与契约，精简重复标题和说明层级。小屏宽表只在表格容器内滚动。
+
+本轮 Node 24.18.0 本地验证：`typecheck`、完整 Vitest **387 项 / 12 文件**、`build`、`contracts:check` 通过。概览任务时间轴最小刻度为整分钟，四分钟样例仅显示 00:00、00:01、00:02、00:03；实际 ECharts SVG 回归同时核对单点零值、全 null 与缺口断线。新增概览统计/身份隔离、HTTP 空态、会话计数、本地搜索、趋势展开、减弱动画、WebGL 降级和销毁回归；旧数据卡片测试显式进入数据页以适配默认首页变更。构建入口约 895 KB（gzip 297 KB），仍有大于 500 KB 的分包提示。
+
+实际浏览器已检查 1586×992 桌面与 390×844 移动视口：概览范围/展开、搜索跳转、任务表单、完成样例、漏报定位和未评分通道、评价页、动画运行及暂停。窄屏首页、任务、分析与对比的文档宽度为 375px（视口 390px、竖向滚动条 15px），页面无横向溢出；最近任务表在自己的容器内横向滚动。favicon 已提供，最终页面未观察到控制台错误。截图仅在忽略的本地交付目录保存，不进入公开源码。
+
+本轮 `npm ci` 冷恢复、真实 HTTP 服务联调、真实数据/模型/训练/研究实验、硬件性能基准和远端 CI 为 `NOT_RUN`；不从 UI 模拟验收推断这些阶段通过。GitHub Desktop 提交推送由 W0 负责，本轮前端仅本地交付。
 
 ## 安装与运行
 
@@ -41,7 +57,7 @@ npm --prefix src/frontend run contracts:generate
 npm --prefix src/frontend run contracts:check
 ```
 
-## 验证记录
+## 初版验证记录（2026-10-21）
 
 ```powershell
 npm --prefix src/frontend run test -- --run

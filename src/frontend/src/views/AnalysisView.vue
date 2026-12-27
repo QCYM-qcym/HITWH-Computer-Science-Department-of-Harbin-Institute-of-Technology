@@ -16,7 +16,7 @@ const alarmPage = (delta: number) => { store.alarmPage += delta; void store.load
 defineEmits<{ navigate: [page: 'tasks'] }>()
 </script>
 <template>
-  <div class="section-heading"><div><span class="eyebrow">MINUTE REPLAY</span><h2>回到异常发生的那一分钟</h2><p>曲线按 UTC 对齐，报警与漏报都能独立查找。</p></div><button v-if="store.mode === 'mock'" class="secondary" @click="store.openRun('synthetic-succeeded')">载入统一合成样例 ↗</button></div>
+  <div class="section-heading"><p class="section-intro">按 UTC 回放分钟结果，定位报警与未报警攻击片段。</p><button v-if="store.mode === 'mock'" class="secondary" @click="store.openRun('synthetic-succeeded')">载入统一合成样例 ↗</button></div>
   <div v-if="!store.activeRun || store.activeRun.status !== 'succeeded'" class="panel empty"><div class="empty-symbol">⌁</div><h3>还没有可查看的结果</h3><p>请先完成检测任务，或载入合成样例。</p><button @click="$emit('navigate', 'tasks')">进入检测任务 →</button></div>
   <template v-else>
     <article class="panel"><form class="range-form" @submit.prevent="apply"><label>起点 UTC（包含）<input v-model="start" placeholder="2026-01-01T00:00:00Z" aria-label="起点 UTC"></label><label>终点 UTC（不包含）<input v-model="end" placeholder="2026-01-01T00:04:00Z" aria-label="终点 UTC"></label><label class="small-control">每页分钟<select v-model="pageSize"><option :value="100">100</option><option :value="500">500</option><option :value="1000">1000</option></select></label><button :disabled="store.loading">应用范围</button></form><p class="hint">时间筛选仅影响曲线和列表。评价始终读取任务的完整结果；不会在页面重算。</p></article>

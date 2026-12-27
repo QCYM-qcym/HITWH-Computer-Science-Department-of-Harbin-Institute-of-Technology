@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.18.x" },
+  "engines": {
+    "node": "24.18.x"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
@@ -14,8 +16,10 @@
     "contracts:check": "node scripts/contracts.mjs --check"
   },
   "dependencies": {
+    "@lucide/vue": "1.96.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "cobe": "2.2.1",
     "echarts": "6.1.0",
     "pinia": "4.1.0",
     "vue": "3.5.44"

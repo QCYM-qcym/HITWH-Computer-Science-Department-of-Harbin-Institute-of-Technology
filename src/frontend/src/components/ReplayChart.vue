@@ -15,20 +15,20 @@ function draw() {
   if (!element.value || !element.value.clientWidth) return
   chart ??= echarts.init(element.value, undefined, { renderer: 'svg' })
   const data = chartData(props.points, props.budget)
-  const axis = { type: 'time', minInterval: 60000, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: '#71817b', formatter: (value: number) => new Date(value).toISOString().slice(11, 16) } }
+  const axis = { type: 'time', minInterval: 60000, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: '#a5bbb0', formatter: (value: number) => new Date(value).toISOString().slice(11, 16) } }
   chart.setOption({
-    animation: false, useUTC: true, color: ['#20877c', '#536dd0', '#acada6', '#da725b'],
-    tooltip: { trigger: 'axis', confine: true, renderMode: 'richText' },
-    legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 13, itemHeight: 4, textStyle: { color: '#60716b', fontSize: 11 } },
+    animation: false, useUTC: true, color: ['#9ce9ce', '#9eb8ed', '#a5b4aa', '#ffba68'],
+    tooltip: { trigger: 'axis', confine: true, renderMode: 'richText', backgroundColor: '#14211b', borderColor: '#415b4c', textStyle: { color: '#e3ede5' } },
+    legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 13, itemHeight: 4, textStyle: { color: '#aec2b6', fontSize: 11 } },
     grid: [{ left: 50, right: 24, top: 45, height: '29%' }, { left: 50, right: 24, top: '57%', height: '29%' }],
     xAxis: [{ ...axis, gridIndex: 0 }, { ...axis, gridIndex: 1 }],
-    yAxis: [{ type: 'value', name: '流记录数', nameTextStyle: { color: '#71817b' }, splitLine: { lineStyle: { color: '#edf0ed' } } }, { type: 'value', name: '异常分数', gridIndex: 1, nameTextStyle: { color: '#71817b' }, splitLine: { lineStyle: { color: '#edf0ed' } } }],
-    dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }, { type: 'slider', xAxisIndex: [0, 1], bottom: 0, height: 15, borderColor: '#edf0ed' }],
+    yAxis: [{ type: 'value', name: '流记录数', axisLabel: { color: '#94aa9c' }, nameTextStyle: { color: '#94aa9c' }, splitLine: { lineStyle: { color: '#304438' } } }, { type: 'value', name: '异常分数', gridIndex: 1, axisLabel: { color: '#94aa9c' }, nameTextStyle: { color: '#94aa9c' }, splitLine: { lineStyle: { color: '#304438' } } }],
+    dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }, { type: 'slider', xAxisIndex: [0, 1], bottom: 0, height: 15, borderColor: '#3c5346', backgroundColor: '#102018', fillerColor: '#68b78d25', textStyle: { color: '#9bbda6' } }],
     series: [
       { name: '流量', type: 'line', data: data.flow, connectNulls: false, symbolSize: 6, lineStyle: { width: 2 }, areaStyle: { opacity: 0.06 } },
       { name: '异常分数', type: 'line', data: data.score, xAxisIndex: 1, yAxisIndex: 1, connectNulls: false, symbolSize: 6, lineStyle: { width: 2 } },
       { name: '阈值', type: 'line', data: data.threshold, xAxisIndex: 1, yAxisIndex: 1, connectNulls: false, symbol: 'none', lineStyle: { type: 'dashed', width: 1.4 } },
-      { name: '报警', type: 'scatter', data: data.alarms, xAxisIndex: 1, yAxisIndex: 1, symbolSize: 10, z: 10, itemStyle: { color: '#da725b', borderColor: '#fff', borderWidth: 2 } },
+      { name: '报警', type: 'scatter', data: data.alarms, xAxisIndex: 1, yAxisIndex: 1, symbolSize: 10, z: 10, itemStyle: { color: '#ffba68', borderColor: '#152018', borderWidth: 2 } },
     ],
   }, true)
   chart.off('click')

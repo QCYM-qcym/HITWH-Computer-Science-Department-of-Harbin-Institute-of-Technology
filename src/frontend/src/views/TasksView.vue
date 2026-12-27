@@ -14,7 +14,7 @@ const submit = () => store.submit({ dataset_id: datasetId.value, split_id: split
 defineEmits<{ navigate: [page: 'analysis'] }>()
 </script>
 <template>
-  <div class="section-heading"><div><span class="eyebrow">DETECTION RUNS</span><h2>一次任务，一份完整记录</h2><p>首版单任务执行，使用登记 ID 提交。</p></div><button v-if="store.mode === 'mock'" class="secondary" @click="store.openRun('synthetic-succeeded')">查看完成样例 ↗</button></div>
+  <div class="section-heading"><p class="section-intro">使用登记 ID 创建任务，或查询已有任务。</p><button v-if="store.mode === 'mock'" class="secondary" @click="store.openRun('synthetic-succeeded')">查看完成样例 ↗</button></div>
   <div class="task-grid"><form class="panel" @submit.prevent="submit"><h3>新建检测任务</h3><div class="form-grid">
     <label>数据版本<select v-model="datasetId" required><option v-for="d in store.datasets" :value="d.dataset_id" :disabled="!d.available">{{ d.dataset_id }} · {{ d.version }}</option></select></label>
     <label>时间划分<select v-model="splitId" required><option v-for="s in dataset?.split_ids" :value="s">{{ s }}</option></select></label>
