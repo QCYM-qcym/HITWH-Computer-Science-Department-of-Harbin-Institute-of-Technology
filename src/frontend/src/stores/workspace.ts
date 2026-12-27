@@ -3,8 +3,14 @@ import { defineStore } from 'pinia'
 import { createMockApi, type Scenario } from '../api/mock'
 import { createHttpApi } from '../api/http'
 import { followRun } from '../api/polling'
-import { publicError, verifyRunIdentity } from '../api/contract'
+import { decode, publicError, verifyRunIdentity } from '../api/contract'
+import { RejectedSubmissionError, UnknownSubmissionError } from '../api/submission'
 import type { DatasetList, Evaluation, MinuteDetail, Query, RunRequest, RunStatus, SeriesPage, TrafficApi, ExportKind } from '../types'
+
+type SubmissionAttempt = {
+  id: number; source: number; state: 'sending' | 'accepted' | 'rejected' | 'unknown' | 'not_sent'
+  runId?: string; message?: string; httpStatus?: number; phase?: 'response' | 'body' | 'contract'
+}
 
 export const useWorkspaceStore = defineStore('workspace', () => {
   const mode = import.meta.env.VITE_API_MODE === 'http' ? 'http' : 'mock'
@@ -12,6 +18,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const datasets = ref<DatasetList['items']>([])
   const selectedDatasetId = ref('')
   const acceptedRunIds = ref<string[]>([])
+  const submissionAttempts = ref<SubmissionAttempt[]>([])
+  const submissionSource = ref(0)
+  const currentSubmissionId = ref<number | null>(null)
+  const selectedRunId = ref<string | null>(null)
+  const currentSubmission = computed(() => submissionAttempts.value.find(attempt => attempt.id === currentSubmissionId.value))
+  const unknownSubmissions = computed(() => submissionAttempts.value.filter(attempt => attempt.source === submissionSource.value && attempt.state === 'unknown'))
+  const previousSourceSubmissions = computed(() => submissionAttempts.value.filter(attempt => attempt.source !== submissionSource.value))
+  const selectedAcceptedId = computed(() => selectedRunId.value && acceptedRunIds.value.includes(selectedRunId.value) ? selectedRunId.value : null)
   const activeRun = ref<RunStatus | null>(null)
   const runs = ref<RunStatus[]>([])
   const series = ref<SeriesPage | null>(null)
@@ -25,7 +39,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const busy = computed(() => submitting.value || activeRun.value?.status === 'queued' || activeRun.value?.status === 'running')
   let stop: (() => void) | undefined
   let generation = 0, resultGeneration = 0, minuteGeneration = 0
-  let adapterGeneration = 0
+  let adapterGeneration = 0, submissionSequence = 0
   let resultRead: AbortController | undefined
   function cancelResultRead() {
     resultGeneration++
@@ -35,7 +49,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const clearResults = () => { cancelResultRead(); series.value = null; alarms.value = null; evaluation.value = null; minute.value = null; minuteGeneration++ }
   function stopTracking() { stop?.(); stop = undefined; tracking.value = false; generation++; cancelResultRead() }
   function resetPagesFor(id: string) { if (activeRun.value?.run_id !== id) { query.value = { ...query.value, page: 1 }; alarmPage.value = 1 } }
-  function setApi(value: TrafficApi) { adapterGeneration++; stopTracking(); clearResults(); api = value }
+  function setApi(value: TrafficApi) { adapterGeneration++; submissionSource.value = adapterGeneration; stopTracking(); clearResults(); api = value; currentSubmissionId.value = null; selectedRunId.value = null; submitting.value = false; acceptedRunIds.value = [] }
   async function initialize() {
     error.value = ''
     try { datasets.value = (await api.datasets()).items } catch (e) { error.value = publicError(e) }
@@ -66,6 +80,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
   function follow(id: string) {
+    selectedRunId.value = id
     resetPagesFor(id)
     stopTracking(); clearResults(); error.value = ''; activeRun.value = null; tracking.value = true
     const version = generation
@@ -83,13 +98,36 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       onError: e => { if (version === generation) { tracking.value = false; error.value = publicError(e) } },
     })
   }
-  async function submit(request: RunRequest) {
-    submitting.value = true; error.value = ''
-    try { const accepted = await api.submit(request); acceptedRunIds.value.push(accepted.run_id); follow(accepted.run_id) }
-    catch (e) { error.value = publicError(e) }
-    finally { submitting.value = false }
+  async function submit(request: RunRequest, acknowledgeDuplicateRisk = false) {
+    if (submitting.value || (unknownSubmissions.value.length && !acknowledgeDuplicateRisk)) return
+    const adapter = api, source = adapterGeneration, viewVersion = generation
+    const id = ++submissionSequence
+    submissionAttempts.value.push({ id, source, state: 'sending' })
+    const attempt = submissionAttempts.value.at(-1)!
+    currentSubmissionId.value = id; error.value = ''
+    let checked: RunRequest
+    try { checked = decode('RunRequest', request) }
+    catch { attempt.state = 'not_sent'; attempt.message = '尚未发送，请检查已登记的数据、划分与配置。'; return }
+    selectedRunId.value = null
+    submitting.value = true
+    const current = () => adapter === api && source === adapterGeneration && currentSubmissionId.value === id
+    try {
+      const accepted = decode('RunAccepted', await adapter.submit(checked))
+      attempt.state = 'accepted'; attempt.runId = accepted.run_id
+      if (!current()) return
+      if (!acceptedRunIds.value.includes(accepted.run_id)) acceptedRunIds.value.push(accepted.run_id)
+      if (generation === viewVersion) follow(accepted.run_id)
+    } catch (error) {
+      if (error instanceof RejectedSubmissionError) {
+        attempt.state = 'rejected'; attempt.message = `本次提交被拒绝：${error.message}`; attempt.httpStatus = error.httpStatus
+      } else {
+        attempt.state = 'unknown'
+        if (error instanceof UnknownSubmissionError) { attempt.httpStatus = error.httpStatus; attempt.phase = error.phase }
+      }
+    } finally { if (current()) submitting.value = false }
   }
   async function openRun(id: string) {
+    selectedRunId.value = id
     resetPagesFor(id)
     stopTracking(); clearResults(); error.value = ''; activeRun.value = null
     const version = generation
@@ -144,5 +182,5 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     setApi(createMockApi(scenario)); activeRun.value = null; runs.value = []; acceptedRunIds.value = []; comparisons.value = []; query.value = { page: 1, page_size: 100 }; alarmPage.value = 1
     await initialize()
   }
-  return { mode, datasets, selectedDatasetId, acceptedRunIds, activeRun, runs, series, alarms, evaluation, minute, comparisons, error, tracking, loading, submitting, query, alarmPage, busy, setApi, initialize, submit, openRun, openExample, stopTracking, loadResults, selectMinute, compare, download, changeScenario }
+  return { mode, datasets, selectedDatasetId, acceptedRunIds, submissionAttempts, previousSourceSubmissions, currentSubmission, unknownSubmissions, selectedAcceptedId, activeRun, runs, series, alarms, evaluation, minute, comparisons, error, tracking, loading, submitting, query, alarmPage, busy, setApi, initialize, submit, openRun, openExample, stopTracking, loadResults, selectMinute, compare, download, changeScenario }
 })

@@ -1,5 +1,6 @@
 import fixture from '@fixtures/contracts-v1.json'
 import { ApiError, decode } from './contract'
+import { RejectedSubmissionError } from './submission'
 import type { Query, Schemas, SeriesPoint, TrafficApi, RunStatus, RunRequest } from '../types'
 
 export type Scenario = 'default' | 'failed' | 'empty' | 'no-labels'
@@ -30,9 +31,9 @@ export function createMockApi(scenario: Scenario = 'default'): TrafficApi {
     submit: async input => {
       const request = decode('RunRequest', input)
       const dataset = sample('DatasetList').items[0]!
-      if (request.method !== fixture.request.method) throw new ApiError('VALIDATION_ERROR', '统一样例仅提供隔离森林手工分数，不提供 AE 模型结果。')
-      if (request.dataset_id !== dataset.dataset_id || !dataset.split_ids.includes(request.split_id) || !dataset.config_ids.includes(request.config_id)) throw new ApiError('VALIDATION_ERROR', '请选择已登记的数据、划分与配置。')
-      if ([...progress.values()].some(n => n === 1 || n === 2)) throw new ApiError('RUN_BUSY', '已有活动合成任务，请等待结束。')
+      if (request.method !== fixture.request.method) throw new RejectedSubmissionError('VALIDATION_ERROR', '统一样例仅提供隔离森林手工分数，不提供 AE 模型结果。')
+      if (request.dataset_id !== dataset.dataset_id || !dataset.split_ids.includes(request.split_id) || !dataset.config_ids.includes(request.config_id)) throw new RejectedSubmissionError('VALIDATION_ERROR', '请选择已登记的数据、划分与配置。')
+      if ([...progress.values()].some(n => n === 1 || n === 2)) throw new RejectedSubmissionError('RUN_BUSY', '已有活动合成任务，请等待结束。')
       const run_id = 'synthetic-session-' + ++sequence
       progress.set(run_id, 0); requests.set(run_id, request)
       return decode('RunAccepted', { run_id, status: 'queued' })

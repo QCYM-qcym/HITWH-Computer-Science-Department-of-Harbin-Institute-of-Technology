@@ -2,14 +2,14 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R7已发布三CI成功，R8依赖/生成helper声明本地验收完成，待独立发布",
+  "theme": "S2仍阻塞；R8已发布三CI成功，R9本地回执共享508项通过，复核与发布分列",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R7已由Desktop发布bce6edd，23文件范围准确且远端SHA/README一致；本次三CI成功，前端472/23、Python8207/91跳过/1警告/384子项、契约21、维护13分列。",
-    "R8按已审两文件在最新R7源恢复项目依赖；472/23含字节桥、类型/契约/构建及npm ls通过，仅回环mock服务保持可用。",
-    "全audit实际exit1=5 moderate、0 high/critical，omit-dev报告0；生产可达两节点自然更新如实保留，必要helper声明完整补至27705B并随构建/HTTP字节核对。",
-    "提交前严格隐私检查检出glob弃用元数据邮箱，保留检查器/hook仅脱敏该字段；其他JSON/版本/SRI/依赖图不变，dry-run及安装树核对通过，检查恢复0问题。",
-    "R8发布与CI待实际执行，后续W3及两旧文件不混入；Data Gate BLOCKED、D1–D6与全部真实研究NOT_RUN保持。"
+    "R8的ccf013e已Desktop推送并核准确三CI成功：前端472/23、Python8207/91跳过/1警告/384子项、契约21、维护13分列，5moderate与旧警告保留。",
+    "R9已明确迁回10前端，R8包锁/声明不变；W0共享508/26含字节桥、类型/契约/build通过，65份源前后保持，限制2worker记录。",
+    "本地回执与后台状态分开；未知不猜ID/不自动POST，已知ID只重新查询，显式新建仍有重复风险，不是服务端幂等。",
+    "W2独立15+1与W1 Windows89通过2跳过不叠加Linux；W2另用in-app浏览器/人工FakeExecutor验证丢完整202后unknown、136.729秒无自动POST和显式2任务风险，清理通过。",
+    "本批Desktop/准确新CI待回执；R8包锁/许可保持、未知ID仍不可恢复，无服务端幂等，Gate与真实研究NOT_RUN不变。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5500,7 +5500,7 @@
     }
   },
   "observatory_r8": {
-    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "status": "PUBLISHED_REMOTE_CI_PASS",
     "baseline": "bce6edd24d5669549133fb9a0701a60fb8e7b86d",
     "scope": "DEPENDENCY_MANIFEST_LOCK_NOTICES_MAINTENANCE_ONLY",
     "direct_change": "vite 8.3.5 -> 8.3.7",
@@ -5528,7 +5528,10 @@
       "contracts_check": "PASS",
       "build": "PASS_WITH_EXISTING_CHART_WARNING",
       "npm_ls": "PASS",
-      "source_files_unchanged_during_checks": 61
+      "source_files_unchanged_during_checks": 61,
+      "remote_tests_passed": 472,
+      "remote_test_files": 23,
+      "remote_seconds": 10.95
     },
     "audit": {
       "full_exit_code": 1,
@@ -5561,9 +5564,9 @@
       "vite_preload": "PREEXISTING_NOTICE_GAP_NOT_NEW_CODE_ATTRIBUTION",
       "independent_final_review": "PASS"
     },
-    "publication": "NOT_RUN",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "ccf013e4635db758660f2470a8dd60d7f3e26e29",
+    "new_remote_ci": "PASS",
     "real_execution": "NOT_RUN",
     "research_gate": "BLOCKED",
     "build_static_only": {
@@ -5599,6 +5602,131 @@
       "documentation_local_links": 736,
       "new_wiki_targets": 18,
       "vault_yaml_history_and_mode": "PRESERVED"
+    },
+    "remote_runs": [
+      52185343752,
+      52185343882,
+      52185343875
+    ],
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 633.42
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "files_checked": 983,
+      "issues": 0
+    }
+  },
+  "observatory_r9": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "ccf013e4635db758660f2470a8dd60d7f3e26e29",
+    "frontend_files": 10,
+    "R8_package_lock_notice_preserved": true,
+    "frontend": {
+      "w0_passed": 508,
+      "files": 26,
+      "skipped": 0,
+      "workers": 2,
+      "vitest_seconds": 16.39,
+      "command_seconds": 16.857,
+      "python_byte_bridge": "PASS_INCLUDED",
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build": "PASS_WITH_EXISTING_CHART_WARNING",
+      "source_files_unchanged_during_checks": 65
+    },
+    "local_receipt_states": [
+      "sending",
+      "accepted",
+      "rejected",
+      "unknown",
+      "not_sent"
+    ],
+    "backend_status_schema_changed": false,
+    "automatic_post_retry": false,
+    "parameter_deduplication": false,
+    "server_idempotence": false,
+    "unknown_id_recovery": false,
+    "known_id_get_recovery": true,
+    "persistence": "CURRENT_SESSION_ONLY",
+    "W2_independent_acceptance": {
+      "original_matrix_passed": 15,
+      "additional_pending_once_passed": 1,
+      "environment": "JSDOM_APP_STORE_HTTP_ADAPTER_IN_MEMORY_RESPONSE",
+      "actual_backend_tasks": 0,
+      "not_added_to_508": true
+    },
+    "W1_windows_additional": {
+      "selected_groups": 13,
+      "passed": 89,
+      "skipped": 2,
+      "deselected": 55,
+      "failed": 0,
+      "source_python_files_stable": 342,
+      "original_private_observer_passed": 83,
+      "corrected_by_pytest_junit": true,
+      "not_added_to_linux_counts": true
+    },
+    "browser": {
+      "owner": "W2",
+      "environment": "IN_APP_BROWSER_LOOPBACK_PROXY_ARTIFICIAL_FIXTURE_FAKE_EXECUTOR",
+      "runtime_files": 27,
+      "runtime_manifest_sha256": "ec315f2b603ff32588a45b3094f6c33d27e2458f2cb40a2ec6b4ae2838dbc5d7",
+      "all_runtime_files_match_shared": true,
+      "complete_202_dropped": 1,
+      "explicit_post_count": 2,
+      "synthetic_succeeded_tasks": 2,
+      "distinct_ids_same_config": true,
+      "no_auto_post_observed_seconds": 136.729,
+      "old_unknown_retained": true,
+      "known_B_query_only_get": true,
+      "lost_A": "PRIVATE_DIAGNOSTIC_ONLY_NOT_PRODUCT_RECOVERY",
+      "mobile_css_viewport": [
+        390,
+        844
+      ],
+      "physical_touch": "NOT_RUN",
+      "first_harness_CSP_attempt": "ZERO_POST_ZERO_TASKS_PRIVATE_HEADER_FIXED_NEW_ATTEMPT",
+      "gate_timeout_triggered": false,
+      "private_resources_cleaned": true,
+      "baseline_5173_preserved": true,
+      "W3_browser": "NOT_RUN_CHROME_CAPABILITY_BLOCKED",
+      "W0_reexecuted_browser": false,
+      "full_error_export_crash_matrix": "NOT_RUN_IN_THIS_BROWSER_BATCH"
+    },
+    "guide": "docs/guides/submission-recovery.md",
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "independent_reviews": {
+      "source_semantics": "PASS",
+      "evidence_Windows_and_W2": "PASS",
+      "user_recovery_guide": "PASS",
+      "new_upstream_code_assets_dependencies": "NONE_IN_THIS_INCREMENT",
+      "browser_evidence": "PASS_SAVED_SOURCE_NETWORK_PERSISTENCE_RESOURCE_RECEIPTS"
+    },
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.781,
+      "worktree_files_checked": 1007,
+      "issues": 0,
+      "progress": "PASS",
+      "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "documentation_local_links": 709,
+      "new_wiki_targets": 18,
+      "vault_raw_yaml_history_mode": "PRESERVED"
+    },
+    "availability": {
+      "host": "127.0.0.1",
+      "port": 5173,
+      "three_gets_200": true,
+      "scope": "HOME_SUBMISSION_MODULE_NOTICES_ONLY_NOT_BROWSER_UI"
     }
   }
 }
