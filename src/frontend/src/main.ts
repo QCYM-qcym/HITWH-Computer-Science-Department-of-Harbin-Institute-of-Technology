@@ -3,4 +3,5 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import './style.css'
 import './observatory.css'
+import './workbench-context.css'
 createApp(App).use(createPinia()).mount('#app')

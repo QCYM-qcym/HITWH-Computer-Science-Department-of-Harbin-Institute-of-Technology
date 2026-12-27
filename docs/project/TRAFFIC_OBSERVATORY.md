@@ -1,8 +1,39 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R6结果读取时限与取消已迁回，W0本地复验通过，待Desktop与本次CI核对**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
+日期：2026-12-28。状态：**R7已明确迁回且共享472项通过；独立复验与Desktop发布分列**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R7：四内页信息层级与展示语义
+
+R6已由Desktop发布[705d28d](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/705d28dc80856d485b727dad8828b7b163f24db5)，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52176057379)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52176057461)、[发布检查](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52176057387)三项准确CI成功。Python8207通过/91跳过/1警告/384子项（544.88秒）、前端447/20、契约21、维护13/978文件0问题分列，不能充作R7结果。
+
+### 诊断、修复与身份
+
+W1在705d快照的人工诊断最终7项为2通过/5失败，对应四类问题；最初runner别名配置错误造成0执行，以及F1错误期望（50%应为57.1%）另列，不能算产品失败或重复加总。
+
+- 换不同任务时，分钟/报警页分别回到第一页，保留起止与page_size；同任务重查保留页码。total>0而items为空明确为当前页空，提供返回第一页，不将其误说为范围无记录或无报警。
+- 不可评价保留服务reason和背景人口；仅明确No labels才解释为缺标签。已知仅背景标签的No aligned normal/primary-attack labels不改写为缺失，不补造片段或0指标。
+- HTTP的status、series、alarms、evaluation、minute核请求与正文run_id；公开注入适配器的消费侧也核身份。三读逐项返回时先核，首个错ID立即结束本批并取消其余等待。Schema合法不代表可以拼到另一任务；这只是受控错发响应的防线，不是后台实际错发证据。
+- compare绑定适配器实例及世代，每次await后核仍有效；同对象setApi也换代。旧status不继续发评价，旧成功、错误和未完成状态不回填；普通活动任务切换仍允许合法比较完成。提交受理未知的私人设计没有借此实现，不增加自动POST重试。
+
+顶部评价、混淆计数和coverage跟随**显式所选评价任务**，行内保留各run/evaluation身份。添加另一任务不自动切活动任务或评价主体；选择另一主体后，导出仍明确标活动任务编号。刷新当前评价优先新响应，读取失败不静默回退到旧比较缓存。FPR分母为FP+TN，不是normal coverage.total；片段长度不是FN。曲线、分钟表和报警可以筛选，评价及评价片段仍用完整任务。原始0/null、valid=true但alarm=null的未提供状态及不可计算原因保留，不自动排名或认证共同分钟/配置相同。
+
+### 迁回及实际验证
+
+W3已明确“已迁回交接”：16份前端仅含既有四页/App、样式、API/store守卫、README与测试；15份代码/样式/测试等于冻结私人候选，README另外记录实际共享验收。45份未修改起点仍相同，依赖/锁/公共HTTP Schema未改。新增25项纳入原447，既有路由探针修正了自身错配的受控响应run_id，未放宽URL/查询断言、共享fixture或Schema。
+
+共享由W0完整复跑**472项/23文件通过，0跳过**（Vitest9.14秒，命令墙钟9.620秒），包含原Python字节桥；类型、契约和build --manifest通过，61份公开前端源码/配置检查前后摘要一致。私人471通过+1桥跳过另列，不能把跳过说成通过。选择评价、空态、分页、错ID和迟到比较等红绿记录与补充回归分别保留，不声称每项都曾失败。独立源码语义/来源审阅无必须修复项。W1另从实际共享61文件冻结快照，以相同最终入口/输入复验7项全部通过（旧基线同入口2通过/5失败），W0核当前61项仍等于其实际执行身份。范围是jsdom组件/store/适配器及受控响应，不是浏览器或真实TCP；7项不另叠加为472的一部分。
+
+W3浏览器实查绑定对应私人源码，迁回后逐项身份及构建一致衔接，W0另查看最终截图，没有冒称重做浏览器全过程。1366×768与390×844 CSS视口的原生内容宽高另记，不放大截图冒充同尺寸；分析卡由约y458移至y322，双图高度仍340px，对比首行底约725px。手机外页不横溢，宽比较表局部横滚，键盘导航/筛选/定位及评价选择实查；这些不是首次用户用时、物理投影或弱机性能认证。R7真实多任务HTTP/错ID的真实TCP注入仍NOT_RUN。W1取源首次因fixture仅CRLF差异被拒及一次快照尚不存在的ENOENT均为0测试准备错误；修正只登记原字节/LF身份，未改变共享fixture、输入字段或验收断言，不当产品缺陷或研究Gate放宽。
+
+静态构建主JS254.416KB；入口静态依赖闭包317.099KB、首页含趋势827.466KB、全部JS919.060KB，对应Node level6逐文件gzip和为101.846/274.567/307.310KB。内页主体样式按需加载，原508KB图表提示保留，不改阈值；这些数值不是网络耗时或帧率重测。原8份完整许可声明与构建副本22445字节一致。
+
+### 设计来源与保留边界
+
+参考[Grafana Stat](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/stat/)的单值层级及[Tremor KPI](https://blocks.tremor.so/blocks/kpi-cards)、[筛选](https://blocks.tremor.so/blocks/filterbar)、[空态](https://blocks.tremor.so/blocks/empty-states)的信息组织，自行实现Vue/CSS，没有引入其组件、代码、截图、资产或新依赖。Grafana[默认许可证为AGPL-3.0-only且有目录例外](https://github.com/grafana/grafana/blob/main/LICENSING.md)，Tremor Blocks[为MIT](https://blocks.tremor.so/license)；原则参考不冒称复制实现。实际增量审阅未见移植，无需新增分发声明，原声明全文保留。
+
+本批界面仍用原共享依赖。现有锁审计8包节点（6 moderate/1 high/1 critical，含传递影响）留痕，私人修复候选另批处理；版本命中不等于已核实例触发或安全已认证。W0维护13项、1001文件隐私/作者0问题、进度/差异与705个本地链接通过；18个新增Wiki目标存在，原YAML/历史和只读模式保留。Desktop发布/本次准确CI未运行便不填成功；两份旧材料、私人依赖副本及后续工作不纳入。受理未知/H15仍为私案；S2/Data Gate BLOCKED、D1–D6、134/268生产与13/26候选、真实研究NOT_RUN保持。操作见[三分钟指南](../guides/traffic-observatory-demo.md)。
 
 ## R6：限定结果读取预算，并在旧批次结束时取消传输
 

@@ -160,3 +160,15 @@ HTTP 的分钟序列、报警列表及完整评价使用各自30秒总预算，�
 实现依据：[MDN AbortController.abort](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort) 与[Fetch取消及正文消费](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request)。使用现有浏览器API，无新增依赖或API响应字段；0/null、分页总数、完整评价和模拟数据标记保持原义。验证结果及私人HTTP人工样例的实际范围见本轮交接记录。
 
 迁入前私人副本验证为 **446项通过、1项Python字节桥跳过／20文件**，该副本不带Python环境。迁入共享树后已补齐完整 **447项通过／20文件、无跳过**，包含Python字节桥；`typecheck`、`contracts:check`、`build -- --manifest`通过，既有约508KB图表chunk提示保留。浏览器实际HTTP使用原后端FakeExecutor与统一四分钟人工样例，独立端口核查正文挂起约30秒后结束、单项断连取消其余读取、同编号替代查询和手动恢复；空范围0条与完整评价0/1/1/1分别保留。W2另以真实store、native fetch和本地TCP独立验证等待响应头/部分正文的取消与30秒时限，候选源码摘要一致；这部分是Node验收，不代替浏览器证据。没有运行真实数据或训练，也未证明自然故障根因、全API等待上限、弱网SLA、后台页精确定时或物理性能。七文件已迁回共享树，本轮未提交推送；Desktop发布及远端CI由W0整合，W3不代报通过。
+
+## R7 四内页层级与响应身份（2026-12-28）
+
+四内页合并标题、来源和当前任务上下文，场景控件与操作保持可见。对比页先显示明确任务归属的完整评价、原始混淆计数和覆盖分母，再提供行内任务编号输入与对照表；可选择已加载任务查看，各任务不合并、不排名，切换不重算评价。选择其他任务时另显示其数据身份，导出仍明确绑定当前活动任务。分析页压缩范围工具栏，保留原双通道图高度，分别说明未读取、范围空、当前页空；提供原任务重读与回第一页。数据/任务页沿用相同层级，编号查询置于创建表单前，宽表可局部滚动，比较和分析表格提供键盘焦点区域。
+
+换任务只重置分钟/报警页码，保留起止范围和每页数量；同任务重查保留页码。评价不可用时显示服务原始reason，仅`No labels`明确说明标签缺失，背景人口和原始分母保留；`alarm=null`显示未提供。HTTP的status、series、alarms、evaluation、minute正文必须与请求run_id相符，公开注入适配器也在消费处核对；错配使用固定契约提示，不改写正文身份。比较读取绑定适配器实例和世代，场景重置/替换适配器后旧结果或错误不回填；普通切换活动任务保留合法并行比较。POST受理、导出、契约字段及研究指标算法未改变。原路由回归的受控响应原先把请求synthetic-run配成synthetic-queued，现将测试响应身份对齐，路由/查询断言与共享fixture不变。
+
+参考[Grafana Stat](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/stat/)的数值、名称与单位层级，以及[Tremor KPI](https://blocks.tremor.so/blocks/kpi-cards)、[Filterbar](https://blocks.tremor.so/blocks/filterbar)、[Empty States](https://blocks.tremor.so/blocks/empty-states)的信息组织。已核对[Grafana AGPLv3](https://github.com/grafana/grafana/blob/main/LICENSE)与[Tremor MIT](https://blocks.tremor.so/license)；只参考原则，自行实现Vue/CSS，没有复制代码、品牌图像或资产，没有增加依赖。未采用其演示增长箭头、无依据趋势或将未知值写0的示意。
+
+内页主体CSS随既有异步页面首次载入，共享一次；首页仅加载上下文基础样式，保留R3按需边界。构建显示内页CSS约12.71KB，主CSS约38.67KB，主JS单文件约254.41KB；这些不是完整入口依赖闭包或网络耗时，既有约508KB图表chunk提示保留。私人副本检查、投影/手机截图及迁入后的完整共享Python桥验收分别留痕。真实多任务HTTP联调、真实数据/训练/研究实验、首次用户用时、物理投影/弱机性能、Desktop发布及远端CI仍为本轮`NOT_RUN`。
+
+R7最终已从核对一致的基点迁回16个前端文件。共享完整 **472项通过／23文件、0跳过**，含Python字节桥，`typecheck`、`contracts:check`、`build -- --manifest`通过；迁入前私人副本为471通过+1桥接跳过，分别记录。M1换任务分页、M2背景与缺标签原因、C1错ID和C2旧比较回填均先复现再通过，25项新增回归保留。浏览器实查四页1366×768和390×844：分析双图卡由约y458移到y322并保留340px双图，对比首条评价记录底部约y725进入768高首屏；手机页面无横向溢出，宽表仅局部滚动，键盘可横向查看。API字段、公共fixture、依赖锁、指标算法及POST策略不变；本轮未提交推送，交W0通过Desktop整合。

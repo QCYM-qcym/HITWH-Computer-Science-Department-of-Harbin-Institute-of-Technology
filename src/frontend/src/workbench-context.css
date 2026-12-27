@@ -1,0 +1,22 @@
+/* Compact task context and result hierarchy; homepage composition stays separate. */
+.content.workbench-content{padding-top:16px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+.workspace-context{margin-bottom:12px;border-bottom:1px solid #2d3b3c;padding-bottom:10px}
+.workspace-title-row{display:flex;align-items:center;gap:14px;min-width:0}
+.workspace-title-row h1{font-size:28px;letter-spacing:.7px;line-height:1.35}
+.source-badge{font-size:11px;letter-spacing:.25px;padding:4px 7px;border:1px solid #38514b;border-radius:4px;color:#b5ddcf;white-space:nowrap}
+.source-badge.synthetic{color:#e9c88c;border-color:#645335;background:#d9ae5410}
+.workspace-title-row .scenario-select{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:13px;color:#9cafad}
+.workspace-title-row .scenario-select select{font-size:13px;padding:5px 10px;min-height:33px;width:122px}
+.workspace-context .run-context{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:13px;color:#a8beb8;line-height:1.5;margin:6px 0 0;overflow-wrap:anywhere}
+.context-label{color:#819995}.context-status{color:#bdd5c9}.run-context .mono{color:#b8c9c4;min-width:0}
+@media(max-width:800px){
+  .content.workbench-content{padding-top:15px}
+  .workspace-context{padding-bottom:12px;margin-bottom:14px}
+  .workspace-title-row{flex-wrap:wrap;gap:9px 11px}
+  .workspace-title-row h1{font-size:27px}
+  .source-badge{font-size:10px;padding:4px 6px}
+  .workspace-title-row .scenario-select{margin-left:0;justify-content:space-between;width:100%;font-size:13px}
+  .workspace-title-row .scenario-select select{width:138px;font-size:13px;min-height:36px}
+  .workspace-context .run-context{font-size:12px;gap:5px 8px;margin-top:8px}
+  .run-context .mono{flex-basis:100%;order:1;line-height:1.6}
+}

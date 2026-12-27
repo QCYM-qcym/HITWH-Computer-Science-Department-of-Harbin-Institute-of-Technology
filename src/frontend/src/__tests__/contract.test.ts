@@ -43,7 +43,8 @@ describe('W0 contract consumer', () => {
     const api = createHttpApi(async input => {
       const url = String(input); urls.push(url)
       const schema = url.includes('/minutes/') ? 'MinuteDetail' : url.endsWith('/evaluation') ? 'Evaluation' : url.includes('/series') || url.includes('/alarms') ? 'SeriesPage' : url.includes('/runs/') ? 'RunStatus' : 'DatasetList'
-      return new Response(JSON.stringify(fixture.responses.find(x => x.schema === schema)!.body))
+      const body = fixture.responses.find(x => x.schema === schema)!.body
+      return new Response(JSON.stringify(schema === 'DatasetList' ? body : { ...body, run_id: 'synthetic-run' }))
     })
     await api.datasets(); await api.status('synthetic-run')
     await api.series('synthetic-run', { start: '2026-01-01T00:01:00Z', end: '2026-01-01T00:03:00Z', page: 2, page_size: 100 })

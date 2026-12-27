@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R6三类结果读取预算与取消已迁回，本地447项通过，待Desktop与本次CI",
+  "theme": "S2仍阻塞；R7四内页及语义修复共享472项通过，独立复验与发布分列",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R6七份前端已迁回并核身份；三类结果读取30秒异步总预算及批次取消，W0完整447项/20文件、类型/构建/契约通过。",
-    "W2独立49份候选与共享一致，真实store/TCP两种阶段取消和deadline四项通过；W3浏览器故障分列，旧自然中断未溯因。",
-    "更新同run恢复指南；W1追溯、185分钟手算及三篇正文局部定位只归本机知识记录，不升级个人全文精读或研究结论。",
-    "R5 c405441准确三项CI成功；本批待Desktop和新CI，排除R7与两旧文件。S2/Data Gate BLOCKED，真实模型研究NOT_RUN。"
+    "R7已明确迁回16份前端；W0完整472项/23文件含原字节桥、类型/契约/构建通过，源码身份保持，独立源码审阅无必须修复项。 W1实际共享快照独立7项全过，当前61文件匹配其执行身份。",
+    "修复分页空态、不可评价服务原因、响应任务身份及迟到比较世代；显式评价主体与活动任务导出分列，完整评价/0/null不重算。",
+    "R6的705d28d准确三CI成功；本R7发布与CI待实际执行，不混入已审私人依赖候选。",
+    "受理未知/H15仍未实现；S2/Data Gate BLOCKED、D1–D6、134/268生产与13/26候选及真实研究NOT_RUN保持。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5281,7 +5281,7 @@
     }
   },
   "observatory_r6": {
-    "status": "LOCAL_INTEGRATION_PASS_PENDING_DESKTOP",
+    "status": "PUBLISHED_REMOTE_CI_PASS",
     "baseline": "c4054418a2f998d6f7d839858eaad0461416a445",
     "record": "docs/project/TRAFFIC_OBSERVATORY.md",
     "guide": "docs/guides/traffic-observatory-demo.md",
@@ -5297,7 +5297,9 @@
       "contracts_check": "PASS",
       "build": "PASS_WITH_SHARED_CHART_WARNING",
       "source_config_identities_unchanged": 52,
-      "independent_source_review": "PASS_MATCHED_CANDIDATE"
+      "independent_source_review": "PASS_MATCHED_CANDIDATE",
+      "remote_tests_passed": 447,
+      "remote_test_files": 20
     },
     "result_reads": {
       "budget_ms": 30000,
@@ -5354,9 +5356,9 @@
     },
     "notices": "ORIGINAL_EIGHT_PUBLIC_DIST_BYTE_IDENTICAL_22445",
     "knowledge_curated": "EXISTING_LOCAL_RESEARCH_NOTES_ONLY_NO_PERSONAL_READING_UPGRADE",
-    "publication": "PENDING_DESKTOP",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "705d28dc80856d485b727dad8828b7b163f24db5",
+    "new_remote_ci": "PASS",
     "research_gate": "BLOCKED",
     "real_execution": "NOT_RUN",
     "later_r7_code_included": false,
@@ -5370,6 +5372,110 @@
       "independent_public_review": "PASS",
       "documentation_local_links": 701,
       "new_wiki_links": 29
+    },
+    "remote_runs": [
+      52176057379,
+      52176057461,
+      52176057387
+    ],
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 544.88
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "files_checked": 978,
+      "issues": 0
+    },
+    "dependency_audit": {
+      "package_nodes": 8,
+      "moderate": 6,
+      "high": 1,
+      "critical": 1,
+      "scope": "EXISTING_DEV_LOCK_VERSION_HITS",
+      "remediation": "NOT_IN_THIS_COMMIT",
+      "runtime_trigger": "NOT_ASSESSED"
+    }
+  },
+  "observatory_r7": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "705d28dc80856d485b727dad8828b7b163f24db5",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "scope": [
+      "FOUR_INTERIOR_VIEWS",
+      "PAGINATION_VS_RANGE",
+      "EVALUATION_UNAVAILABLE_REASON",
+      "REQUEST_RESPONSE_RUN_ID",
+      "STALE_COMPARISON_GENERATION"
+    ],
+    "frontend": {
+      "files": 16,
+      "handoff": "MIGRATED_FINAL_IDENTITIES_MATCH",
+      "w0_tests_passed": 472,
+      "test_files": 23,
+      "skipped": 0,
+      "vitest_seconds": 9.14,
+      "command_seconds": 9.62,
+      "python_byte_bridge_included": true,
+      "source_config_files_unchanged": 61,
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build": "PASS_WITH_EXISTING_CHART_WARNING",
+      "independent_source_review": "PASS",
+      "private_tests": {
+        "passed": 471,
+        "skipped": 1,
+        "files": 23
+      }
+    },
+    "targeted_semantics": {
+      "owner": "W1_INDEPENDENT_SHARED_SNAPSHOT",
+      "passed": 7,
+      "failed": 0,
+      "source_files": 61,
+      "current_source_matches_executed_snapshot": true,
+      "environment": "JSDOM_COMPONENT_STORE_ADAPTER_CONTROLLED_RESPONSE_NOT_REAL_TCP",
+      "unchanged_final_harness_and_inputs": true
+    },
+    "submission_receipt_design": "PRIVATE_PROPOSAL_NOT_IMPLEMENTED",
+    "h15_release_identity": "PRIVATE_PROPOSAL_V1_REJECTION_UNCHANGED",
+    "shared_dependencies_changed": false,
+    "private_dependency_candidate_included": false,
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "evaluation_subject": "EXPLICIT_SELECTED_RUN",
+    "exports_subject": "ACTIVE_RUN_EXPLICITLY_LABELLED",
+    "source_license_review": "PASS_NO_NEW_CODE_ASSET_DEPENDENCY",
+    "notices": "ORIGINAL_EIGHT_PUBLIC_DIST_RAW_IDENTICAL_22445",
+    "build_static_only": {
+      "main_js_bytes": 254416,
+      "entry_closure_bytes": 317099,
+      "entry_gzip_level6_sum": 101846,
+      "home_js_bytes": 827466,
+      "home_gzip_level6_sum": 274567,
+      "all_js_bytes": 919060,
+      "all_gzip_level6_sum": 307310,
+      "compression": "Node zlib gzipSync level6",
+      "network_performance": "NOT_RUN"
+    },
+    "browser_evidence": "W3_TARGETED_PRIVATE_SOURCE_MATCHED_SHARED_NOT_W0_REEXECUTION",
+    "full_new_http": "NOT_RUN",
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.748,
+      "worktree_files_checked": 1001,
+      "issues": 0,
+      "progress": "PASS",
+      "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "documentation_local_links": 705,
+      "new_wiki_targets": 18,
+      "vault_yaml_history_and_mode": "PRESERVED"
     }
   }
 }

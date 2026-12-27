@@ -12,6 +12,10 @@ export class ApiError extends Error {
 export class ReadTimeoutError extends Error {
   constructor() { super('结果读取超时，请重试读取。'); this.name = 'ReadTimeoutError' }
 }
+export function verifyRunIdentity<T extends { run_id: string }>(id: string, value: T): T {
+  if (value.run_id !== id) throw new ContractError()
+  return value
+}
 const ajv = new Ajv2020({ strict: false, allErrors: false })
 addFormats(ajv)
 ajv.addSchema({ $id: 'urn:traffic:v1', components: { schemas } })

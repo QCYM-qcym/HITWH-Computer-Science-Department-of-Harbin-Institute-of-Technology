@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { createMockApi, type Scenario } from '../api/mock'
 import { createHttpApi } from '../api/http'
 import { followRun } from '../api/polling'
-import { publicError } from '../api/contract'
+import { publicError, verifyRunIdentity } from '../api/contract'
 import type { DatasetList, Evaluation, MinuteDetail, Query, RunRequest, RunStatus, SeriesPage, TrafficApi, ExportKind } from '../types'
 
 export const useWorkspaceStore = defineStore('workspace', () => {
@@ -25,6 +25,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const busy = computed(() => submitting.value || activeRun.value?.status === 'queued' || activeRun.value?.status === 'running')
   let stop: (() => void) | undefined
   let generation = 0, resultGeneration = 0, minuteGeneration = 0
+  let adapterGeneration = 0
   let resultRead: AbortController | undefined
   function cancelResultRead() {
     resultGeneration++
@@ -33,7 +34,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
   const clearResults = () => { cancelResultRead(); series.value = null; alarms.value = null; evaluation.value = null; minute.value = null; minuteGeneration++ }
   function stopTracking() { stop?.(); stop = undefined; tracking.value = false; generation++; cancelResultRead() }
-  function setApi(value: TrafficApi) { stopTracking(); clearResults(); api = value }
+  function resetPagesFor(id: string) { if (activeRun.value?.run_id !== id) { query.value = { ...query.value, page: 1 }; alarmPage.value = 1 } }
+  function setApi(value: TrafficApi) { adapterGeneration++; stopTracking(); clearResults(); api = value }
   async function initialize() {
     error.value = ''
     try { datasets.value = (await api.datasets()).items } catch (e) { error.value = publicError(e) }
@@ -48,7 +50,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     previous?.abort()
     loading.value = true; error.value = ''
     try {
-      const [s, a, e] = await Promise.all([api.series(id, query.value, controller.signal), api.alarms(id, { ...query.value, page: alarmPage.value }, controller.signal), api.evaluation(id, controller.signal)])
+      const [s, a, e] = await Promise.all([
+        api.series(id, query.value, controller.signal).then(value => verifyRunIdentity(id, value)),
+        api.alarms(id, { ...query.value, page: alarmPage.value }, controller.signal).then(value => verifyRunIdentity(id, value)),
+        api.evaluation(id, controller.signal).then(value => verifyRunIdentity(id, value)),
+      ])
       if (version !== resultGeneration || activeRun.value?.run_id !== id) return
       series.value = s; alarms.value = a; evaluation.value = e
     } catch (e) {
@@ -60,11 +66,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
   function follow(id: string) {
+    resetPagesFor(id)
     stopTracking(); clearResults(); error.value = ''; activeRun.value = null; tracking.value = true
     const version = generation
     stop = followRun(api, id, {
       onStatus: status => {
         if (version !== generation) return
+        verifyRunIdentity(id, status)
         activeRun.value = status
         runs.value = [status, ...runs.value.filter(x => x.run_id !== status.run_id)]
         if (status.status === 'succeeded' || status.status === 'failed') {
@@ -82,11 +90,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     finally { submitting.value = false }
   }
   async function openRun(id: string) {
+    resetPagesFor(id)
     stopTracking(); clearResults(); error.value = ''; activeRun.value = null
     const version = generation
     try {
       const status = await api.status(id)
       if (version !== generation) return
+      verifyRunIdentity(id, status)
       activeRun.value = status
       runs.value = [status, ...runs.value.filter(x => x.run_id !== id)]
       if (status.status === 'queued' || status.status === 'running') follow(id)
@@ -97,7 +107,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const id = activeRun.value?.run_id
     if (!id) return
     const version = ++minuteGeneration; minute.value = null; error.value = ''
-    try { const value = await api.minute(id, timestamp); if (version === minuteGeneration && activeRun.value?.run_id === id) minute.value = value }
+    try { const value = await api.minute(id, timestamp); if (version === minuteGeneration && activeRun.value?.run_id === id) minute.value = verifyRunIdentity(id, value) }
     catch (e) { if (version === minuteGeneration) error.value = publicError(e) }
   }
   async function openExample() {
@@ -106,13 +116,19 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     await openRun('synthetic-succeeded')
   }
   async function compare(id: string) {
+    const adapter = api, version = adapterGeneration
+    const current = () => version === adapterGeneration && adapter === api
     error.value = ''
     try {
-      const run = await api.status(id)
+      const run = await adapter.status(id)
+      if (!current()) return
+      verifyRunIdentity(id, run)
       if (run.status !== 'succeeded') { error.value = '只可添加已完成的任务。'; return }
-      const e = await api.evaluation(id)
+      const e = await adapter.evaluation(id)
+      if (!current()) return
+      verifyRunIdentity(id, e)
       comparisons.value = [...comparisons.value.filter(x => x.run.run_id !== id), { run, evaluation: e }]
-    } catch (e) { error.value = publicError(e) }
+    } catch (e) { if (current()) error.value = publicError(e) }
   }
   async function download(kind: ExportKind) {
     if (!activeRun.value || activeRun.value.status !== 'succeeded') return

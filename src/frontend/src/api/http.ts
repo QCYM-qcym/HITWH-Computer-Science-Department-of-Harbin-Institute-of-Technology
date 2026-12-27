@@ -1,4 +1,4 @@
-import { ApiError, decode, ReadTimeoutError } from './contract'
+import { ApiError, decode, ReadTimeoutError, verifyRunIdentity } from './contract'
 import type { ExportKind, Query, Schemas, TrafficApi } from '../types'
 
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
@@ -43,11 +43,11 @@ export function createHttpApi(fetcher: Fetcher = globalThis.fetch.bind(globalThi
       const checked = decode('RunRequest', input)
       return request('/api/v1/runs', 'RunAccepted', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(checked) })
     },
-    status: (id, signal) => request(path(id), 'RunStatus', { signal }),
-    series: (id, query, signal) => request(path(id) + '/series' + search(query), 'SeriesPage', { signal }, 30_000),
-    alarms: (id, query, signal) => request(path(id) + '/alarms' + search(query), 'SeriesPage', { signal }, 30_000),
-    evaluation: (id, signal) => request(path(id) + '/evaluation', 'Evaluation', { signal }, 30_000),
-    minute: (id, timestamp) => request(path(id) + '/minutes/' + encodeURIComponent(timestamp), 'MinuteDetail'),
+    status: (id, signal) => request(path(id), 'RunStatus', { signal }).then(value => verifyRunIdentity(id, value)),
+    series: (id, query, signal) => request(path(id) + '/series' + search(query), 'SeriesPage', { signal }, 30_000).then(value => verifyRunIdentity(id, value)),
+    alarms: (id, query, signal) => request(path(id) + '/alarms' + search(query), 'SeriesPage', { signal }, 30_000).then(value => verifyRunIdentity(id, value)),
+    evaluation: (id, signal) => request(path(id) + '/evaluation', 'Evaluation', { signal }, 30_000).then(value => verifyRunIdentity(id, value)),
+    minute: (id, timestamp) => request(path(id) + '/minutes/' + encodeURIComponent(timestamp), 'MinuteDetail').then(value => verifyRunIdentity(id, value)),
     download: async (id, kind: ExportKind) => {
       if (!['scores', 'metrics', 'config'].includes(kind)) throw new ApiError('VALIDATION_ERROR', '导出类型无效。')
       const response = await fetcher(path(id) + '/exports/' + kind)
