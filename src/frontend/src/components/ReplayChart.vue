@@ -10,7 +10,7 @@ echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, LegendCom
 const props = defineProps<{ points: SeriesPoint[]; budget: number }>()
 const emit = defineEmits<{ select: [timestamp: string] }>()
 const element = ref<HTMLDivElement>()
-let chart: echarts.ECharts | undefined, observer: ResizeObserver | undefined
+let chart: echarts.ECharts | undefined, observer: ResizeObserver | undefined, resizeFrame: number | undefined
 function draw() {
   if (!element.value || !element.value.clientWidth) return
   chart ??= echarts.init(element.value, undefined, { renderer: 'svg' })
@@ -35,7 +35,17 @@ function draw() {
   chart.on('click', params => { const value = params.value; if (Array.isArray(value) && typeof value[0] === 'string') emit('select', value[0]) })
 }
 watch(() => [props.points, props.budget], draw, { deep: true })
-onMounted(() => { draw(); if (typeof ResizeObserver !== 'undefined' && element.value) { observer = new ResizeObserver(() => { draw(); chart?.resize() }); observer.observe(element.value) } })
-onBeforeUnmount(() => { observer?.disconnect(); chart?.dispose() })
+// Resize outside the observer delivery cycle; sizing must not reset zoom/options.
+function resizeAfterPaint() {
+  if (resizeFrame !== undefined) return
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = undefined
+    if (!element.value?.clientWidth) return
+    if (chart) chart.resize()
+    else draw()
+  })
+}
+onMounted(() => { draw(); if (typeof ResizeObserver !== 'undefined' && element.value) { observer = new ResizeObserver(resizeAfterPaint); observer.observe(element.value) } })
+onBeforeUnmount(() => { observer?.disconnect(); if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame); chart?.dispose() })
 </script>
 <template><div ref="element" class="replay-chart" role="img" aria-label="按 UTC 对齐的流量与异常分数曲线；缺失值保留断点，完整分钟可在下方表格查看"></div></template>

@@ -75,6 +75,8 @@ G13U 当前输入第 13 维按分钟统计无反向包的记录条数。第 4、
 
 ## 发布的正反方向能否代表实际发起方
 
+2026-12-28仅补充[生成环境的版本细化与缺口](2026-12-21-gate-source-review.md)：Java依赖和native库路径分记，仍未绑定实际执行。端口0问题不等于协议0成因，未据此重判方向、删记录或更改以下条件推导。
+
 不能直接等同。修订作者在[标注程序的讨论](https://github.com/GintsEngelen/CNS2022_Code/pull/3#issuecomment-1719036164)中指出，部分 TCP 连接的采集顺序异常，先看到 SYN-ACK，再看到 SYN。若按首包定方向，就可能把发起方与响应方对调。提取器在 [2023-09-06 的改动](https://github.com/GintsEngelen/CICFlowMeter/commit/e9a987559f0e5687628b6dc385d528048c4e2312)中处理了以 SYN-ACK 建流的情形。该改动晚于 [I1 记录](2026-10-23-c17-i1-payload-audit.json)中的 Last-Modified（2023-04-27）。修改时间不能充当生成版本。没有证据表明这项改动已用于手上的文件。也不能将[后来提出的去重方法](https://github.com/GintsEngelen/CNS2022_Code/pull/4)当作已实施步骤。
 
 **如何判断这是否会影响本项目。** 复用[发布分钟包人工构造器](../../tests/core/release_minute_package_cases.py)，在同一分钟固定一条 UDP 记录和一条 TCP 记录。保留标签、时间和总量，**只交换 TCP 的两对方向字段**，再用既有编解码器往返验证。表中每组斜线前后为发布的正向和反向。

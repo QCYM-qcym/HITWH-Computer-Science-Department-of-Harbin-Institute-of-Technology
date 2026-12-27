@@ -68,6 +68,25 @@ I1 在五条持续时间为零的记录中发现两项正无穷流率。此前�
 
 这条路径说明五条记录可以与脚本中的 `dropna` 并存。未取得作者 pandas 版本、实际列类型和运行参数，未重现其环境。仍无法推断上游丢弃的流量或从空桶认证正常。当前 G13U 不使用这两项流率，维持已有字段级有效性检查。
 
+### 2026-12-28 增补：区分Java依赖、native库与实际生成记录
+
+本次只细化公开版本史，没有取得既有ZIP到实际生成环境的绑定。提取器[PR10](https://github.com/GintsEngelen/CICFlowMeter/pull/10)于2022-07-25 20:30:07 UTC合并为[e3bb9ce](https://github.com/GintsEngelen/CICFlowMeter/commit/e3bb9ce18d349ffb274d3bea05bf80f37eabec46)，是[13a参考提交](https://github.com/GintsEngelen/CICFlowMeter/commit/13a061520b862d605eea746c79ca4033b30d98fc)的直接父提交。差异涉及命名为r1500的Windows/Linux native库，未读取或运行这些二进制。PR报告的源/目的端口0不能直接解释发布记录的协议字段0，不能据此删除或重新归类未解析记录。
+
+固定Gradle的[Java依赖](https://github.com/GintsEngelen/CICFlowMeter/blob/13a061520b862d605eea746c79ca4033b30d98fc/build.gradle#L20)为1.4.r1425-1g，而execute/exeCMD及[native分发路径](https://github.com/GintsEngelen/CICFlowMeter/blob/13a061520b862d605eea746c79ca4033b30d98fc/build.gradle#L143-L150)指向r1500。两种声明须分记；源码和目录名不能证明实际加载的库，也不是二进制兼容性实测。
+
+[PR11](https://github.com/GintsEngelen/CICFlowMeter/pull/11)于2022-10-20 19:23:12 UTC合并为13a，只为既有乱序处理结论补日期。[实际worker控制流](https://github.com/GintsEngelen/CICFlowMeter/blob/13a061520b862d605eea746c79ca4033b30d98fc/src/main/java/cic/cs/unb/ca/jnetpcap/worker/ReadPcapFileWorker.java#L168-L214)仍处理乱序分支之外的addPacket并最终导出；成功导出不认证输入有序，CSV行倒退不证明PCAP包乱序。去重回退、固定notebook同blob仍是前文旧证据，不重复计为新发现。
+
+以下只展开原有生成绑定缺口，不新增或降低Gate条件：
+
+| 待绑定对象 | 当前可核内容 | 仍缺内容 |
+| --- | --- | --- |
+| 同一ZIP及五个成员 | 既有本地身份和公开旁证保留 | 作者校验或可对应同一发行物的生成回执 |
+| 提取器与运行依赖 | 参考提交、Java/native声明可区分 | 实际提交、加载库、环境和启动入口 |
+| 预处理及排序 | [固定README](https://github.com/GintsEngelen/CNS2022_Code/blob/7f862bf6f9dcd5b327dfeaff0d68ff29256fb871/README.md#L31-L45)要求pcapfix、reordercap并列默认超时 | 实际工具版本/完整命令、输入排序结果和超时配置 |
+| 标注与导出 | 保存频数、固定代码和格式路径可对照 | 同一批输入的实际标注执行及逐行/导出时间绑定 |
+
+本增补仅对应候选修订CSV人口，不将13/26维候选迁入134/268生产契约。没有访问数据链接、下载载荷、执行作者程序或运行模型；时区、采集覆盖、D1–D6及真实研究的未决/未批准状态保持，Data Gate仍BLOCKED。
+
 ## 3　可复用部分、许可与待定事项
 
 | 依据 | 本次复用与限制 |

@@ -1,8 +1,30 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R2已发布且三项CI成功；R3/R3a本地整合通过，待Desktop发布与新CI**。范围：Vue五页、人工HTTP与导出验收、按需加载、固定人工身份及相关过程记录。
+日期：2026-12-28。状态：**R3已发布且三项CI成功；R4共享整合检查通过，待Desktop发布与新CI**。范围：Vue演示/键盘体验、人工进程HTTP回归、按需加载及来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R4：明确演示路径、进程回归与来源边界
+
+R3已发布[fc631b7](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/fc631b77eb5aef30bcad4614464cf3f4415126b9)，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52160660860)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52160660797)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52160660849)三项成功。远端Python8206通过、91跳过、1警告、384子项（649.29秒），前端403/15、契约21、维护13分别通过；本批新CI另核，不沿用。
+
+### 工程实现与实际检查
+
+W2只扩展原[test_process.py](../../tests/backend/test_process.py)，没有新增服务框架。原用例已有真实loopback，新增三下载原始头/字节/manifest、同运行身份、两种409、安全404/422/405/500、真实崩溃和两终态跨重启保持。每阶段有界回收Popen，再重绑端口并监听、重获同库锁，各限2秒；不把资源可用写成所有后代PID的形式化认证。W0从共享入口复跑1个进程用例及33相邻检查，**34通过、1既有警告，5.96秒**；私人36项包含两个有效性反例，不累加或冒充已提交测试。
+
+W3核起点后迁回十份前端文件。首页“四分钟样例”只在mock显示，store另有HTTP守卫；重置范围/分页但保留核查场景，不把failed改成功。报警分钟、未报警片段及当前页上一/下一条使用各自保存来源，保持原报警状态、null与真实0，过期响应不能抢焦点。搜索、趋势、手机抽屉处理进入、Tab圈定、Esc及返回焦点。两图表把观察器尺寸更新合并到下一帧，已有实例只resize，卸载取消回调；不改数据或完整评价。
+
+十份最终前端身份已核一致；W0独立完整**421项/17文件通过，9.78秒**，typecheck、build --manifest、contracts:check通过。源/构建第三方声明仍逐字节一致，无依赖或契约变更。主JS文件251.93KB，静态入口闭包实际314.613KB、首页含趋势824.980KB、总JS911.570KB；均为本次静态清单，不能把主文件当入口闭包或沿用旧网络性能结论。508KB共享图表提示保留。
+
+W0维护13项通过（1.925秒），工作区992文件隐私/作者检查0问题；进度、差异及独立文档/来源边界审阅通过，214个本地链接存在。新CI待本批准确提交，不以这些维护检查代替研究验收。
+
+W3在共享mock浏览器复核桌面/手机、键盘/嵌套关闭及七条尺寸观察，无横向溢出或新控制台错误。工具辅助批处理路线6次点击变4次、前后数秒记录受工具节奏影响；不是首次用户测试，也不是硬件/网络性能证据。W0没有另跑浏览器。新版完整HTTP业务未重跑，后端单进程回归与前端mock验收分列。[三分钟指南](../guides/traffic-observatory-demo.md)已按实际按钮同步。
+
+### 研究证据的最小增量
+
+仅向[既有生成版本记录](../research/2026-12-21-gate-source-review.md)补Java依赖/native路径区分及PR11日期，[方向记录](../research/2026-12-21-directional-inputs.md)仅交叉引用，未改条件推导。端口0不等于协议0成因；没有取得同一发行物到实际生成环境的绑定。候选13/26维与当前CLI/API/Vue使用的134/268生产契约分列；本轮人工HTTP是四分钟/134维样例。
+
+本批不含R5。D1–D6、来源未绑定、时区及数据许可等未决限制按原记录保留，Data Gate仍BLOCKED。未访问真实载荷、下载数据、执行作者程序，真实拟合/训练/评分/Q99、正式比较和生产迁移均NOT_RUN。
 
 ## R3：按需加载与人工HTTP证据
 

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R3按需加载、空态及演示指南本地整合通过，待发布",
+  "theme": "S2仍阻塞；R4演示定位、进程回归及来源版本增补本地通过，待发布",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R3/R3a页面与图形按需加载，修复筛选空/空页/null/零值提示；W0最终403项、类型/构建/契约通过。",
-    "最终入口闭包约312KB，首页含趋势822KB，总JS906KB比原898KB略增；508KB图表提示保留，网络测量与静态构建分列。",
-    "R2源码的localhost人工HTTP、五页及三导出验收完成；最终阶段45请求，最终异步版本未重跑完整HTTP，不混用结论。",
-    "b6917c5三项CI全部成功；新增三分钟合成演示。两份旧材料及R4排除，S2/Data Gate BLOCKED、真实模型研究NOT_RUN。"
+    "R4直达四分钟mock、报警/未报警定位及键盘/图表尺寸修复已迁回；W0最终421项、类型/构建/契约通过。",
+    "既有进程HTTP用例扩展同运行、三下载原字节、错误和重启；共享相关34项通过，资源检查有界，未改后端业务。",
+    "研究记录只补Java/native与提交日期，生成仍未绑定；D1–D6及134/268生产、13/26候选边界保留。",
+    "R3的fc631b7准确三项CI成功；同步三分钟指南，本批排除旧两文件和R5。S2/Data Gate BLOCKED、真实模型研究NOT_RUN。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5014,7 +5014,7 @@
     ]
   },
   "observatory_r3": {
-    "status": "LOCAL_INTEGRATION_PASS_PENDING_DESKTOP",
+    "status": "PUBLISHED_ALL_THREE_CI_SUCCESS",
     "baseline": "b6917c5e8504b5360268d5da056607c74cee7d31",
     "frontend_files": 9,
     "guide": "docs/guides/traffic-observatory-demo.md",
@@ -5063,9 +5063,9 @@
     },
     "r3a_browser": "W3_ACTUAL_MOCK_EMPTY_FILTER_AND_RETURN_CHECK",
     "notice_copy": "BYTE_IDENTICAL_22445",
-    "publication": "PENDING_DESKTOP",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "PUBLISHED_DESKTOP",
+    "commit": "fc631b77eb5aef30bcad4614464cf3f4415126b9",
+    "new_remote_ci": "ALL_THREE_SUCCESS",
     "research_gate": "BLOCKED",
     "real_execution": "NOT_RUN",
     "production_contract_migration": "NOT_RUN",
@@ -5078,6 +5078,97 @@
       "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
       "new_knowledge_wiki_targets": 18,
       "documentation_local_links": 207
+    },
+    "remote_runs": [
+      52160660849,
+      52160660860,
+      52160660797
+    ],
+    "remote_python": {
+      "passed": 8206,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 649.29
+    }
+  },
+  "observatory_r4": {
+    "status": "LOCAL_INTEGRATION_PASS_PENDING_DESKTOP",
+    "baseline": "fc631b77eb5aef30bcad4614464cf3f4415126b9",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "guide": "docs/guides/traffic-observatory-demo.md",
+    "frontend": {
+      "files": 10,
+      "handoff": "MIGRATED_SOURCE_IDENTITIES_MATCH",
+      "w0_tests_passed": 421,
+      "test_files": 17,
+      "seconds": 9.78,
+      "typecheck": "PASS",
+      "build": "PASS_WITH_SHARED_CHART_WARNING",
+      "contracts_check": "PASS",
+      "browser": "W3_SHARED_MOCK_TARGETED_OBSERVATIONS",
+      "first_time_user_usability": "NOT_RUN",
+      "current_frontend_full_http": "NOT_RUN"
+    },
+    "backend": {
+      "file": "tests/backend/test_process.py",
+      "sha256": "16d2a7fc9bd61801cdd76a763302b0bc936a2823c2e555702187309373c0eeb9",
+      "production_backend_changed": false,
+      "w0_shared_related_passed": 34,
+      "warnings": 1,
+      "seconds": 5.96,
+      "private_candidate_passed": 36,
+      "private_validity_counterexamples": 2,
+      "counts_not_summed": true,
+      "port_and_lock_wait_bound_seconds_each": 2,
+      "all_descendant_pid_certification": false,
+      "linux_current_change": "NOT_RUN"
+    },
+    "research_delta": {
+      "record": "docs/research/2026-12-21-gate-source-review.md",
+      "scope": "PUBLIC_CODE_VERSION_DETAILS_ONLY",
+      "java_native_distinguished": true,
+      "source_port_zero_not_protocol_zero": true,
+      "actual_archive_generation_binding": "UNVERIFIED",
+      "decisions_d1_d6": "UNCHANGED",
+      "production_features": [
+        134,
+        268
+      ],
+      "candidate_features": [
+        13,
+        26
+      ],
+      "candidate_production_migration": "NOT_RUN"
+    },
+    "build_static_only": {
+      "main_js_kb": 251.93,
+      "entry_closure_bytes": 314613,
+      "entry_gzip_level6_sum": 100815,
+      "home_js_bytes": 824980,
+      "home_gzip_level6_sum": 273536,
+      "all_js_bytes": 911570,
+      "all_gzip_level6_sum": 304760,
+      "chart_chunk_warning": "RETAINED_508KB",
+      "performance_or_new_network_benchmark": "NOT_RUN"
+    },
+    "notices": "PUBLIC_DIST_BYTE_IDENTICAL_22445",
+    "publication": "PENDING_DESKTOP",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "r5_included": false,
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.925,
+      "worktree_files_checked": 992,
+      "issues": 0,
+      "progress": "PASS",
+      "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "knowledge_new_wiki_targets": 18,
+      "documentation_local_links": 214,
+      "independent_review": "PASS_RESEARCH_BOUNDARIES_AND_ENGINEERING_DOCS"
     }
   }
 }

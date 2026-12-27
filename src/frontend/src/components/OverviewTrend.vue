@@ -9,7 +9,7 @@ import type { SeriesPoint } from '../types'
 echarts.use([LineChart, ScatterChart, GridComponent, TooltipComponent, SVGRenderer])
 const props = defineProps<{ points: SeriesPoint[]; demo: boolean }>()
 const element = ref<HTMLDivElement>()
-let chart: echarts.ECharts | undefined, observer: ResizeObserver | undefined
+let chart: echarts.ECharts | undefined, observer: ResizeObserver | undefined, resizeFrame: number | undefined
 function draw() {
   if (!element.value?.clientWidth) return
   chart ??= echarts.init(element.value, undefined, { renderer: 'svg' })
@@ -31,7 +31,17 @@ function draw() {
   }, true)
 }
 watch(() => [props.points, props.demo], draw, { deep: true })
-onMounted(() => { draw(); if (typeof ResizeObserver !== 'undefined' && element.value) { observer = new ResizeObserver(() => { chart?.resize(); draw() }); observer.observe(element.value) } })
-onBeforeUnmount(() => { observer?.disconnect(); chart?.dispose() })
+// Resize outside the observer delivery cycle; sizing must not reset zoom/options.
+function resizeAfterPaint() {
+  if (resizeFrame !== undefined) return
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = undefined
+    if (!element.value?.clientWidth) return
+    if (chart) chart.resize()
+    else draw()
+  })
+}
+onMounted(() => { draw(); if (typeof ResizeObserver !== 'undefined' && element.value) { observer = new ResizeObserver(resizeAfterPaint); observer.observe(element.value) } })
+onBeforeUnmount(() => { observer?.disconnect(); if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame); chart?.dispose() })
 </script>
 <template><div ref="element" class="overview-chart" role="img" aria-label="流量趋势，薄荷色表示流量，橙色点表示报警；未知流量保留断点"></div></template>

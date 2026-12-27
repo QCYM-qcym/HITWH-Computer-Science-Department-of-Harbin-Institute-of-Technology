@@ -85,6 +85,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     try { const value = await api.minute(id, timestamp); if (version === minuteGeneration && activeRun.value?.run_id === id) minute.value = value }
     catch (e) { if (version === minuteGeneration) error.value = publicError(e) }
   }
+  async function openExample() {
+    if (mode !== 'mock') return
+    query.value = { page: 1, page_size: 100 }; alarmPage.value = 1
+    await openRun('synthetic-succeeded')
+  }
   async function compare(id: string) {
     error.value = ''
     try {
@@ -108,5 +113,5 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     setApi(createMockApi(scenario)); activeRun.value = null; runs.value = []; acceptedRunIds.value = []; comparisons.value = []; query.value = { page: 1, page_size: 100 }; alarmPage.value = 1
     await initialize()
   }
-  return { mode, datasets, selectedDatasetId, acceptedRunIds, activeRun, runs, series, alarms, evaluation, minute, comparisons, error, tracking, loading, submitting, query, alarmPage, busy, setApi, initialize, submit, openRun, stopTracking, loadResults, selectMinute, compare, download, changeScenario }
+  return { mode, datasets, selectedDatasetId, acceptedRunIds, activeRun, runs, series, alarms, evaluation, minute, comparisons, error, tracking, loading, submitting, query, alarmPage, busy, setApi, initialize, submit, openRun, openExample, stopTracking, loadResults, selectMinute, compare, download, changeScenario }
 })
