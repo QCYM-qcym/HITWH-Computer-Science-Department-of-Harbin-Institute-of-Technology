@@ -1,8 +1,44 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**首轮已发布；R2修复及界面整合本地通过，待Desktop发布与新CI**。范围：Vue前端五页、固定人工身份、历史区间辅助校验及相关过程记录。
+日期：2026-12-28。状态：**R2已发布且三项CI成功；R3/R3a本地整合通过，待Desktop发布与新CI**。范围：Vue五页、人工HTTP与导出验收、按需加载、固定人工身份及相关过程记录。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R3：按需加载与人工HTTP证据
+
+R2已由Desktop发布[b6917c5](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/b6917c5e8504b5360268d5da056607c74cee7d31)，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52157849912)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52157849928)、[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52157849940)全部成功。远端Python8206通过、91跳过、1警告、384子项，486.19秒；前端392/13、契约21、维护13分别通过，不与本地累加。旧24失败与隔离Linux缺torch的6个环境失败仍保留。
+
+### 证据所对应的源码
+
+W1只读整理精确期望，没有运行HTTP。W2在异步加载迁入前，使用R2前端、原create_app与人工FakeExecutor完成真实localhost TCP及浏览器验收；核心和后端在9207c6c至b6917c5无业务变化。成功任务为run-c4cec881efd1403db212a66b3f17aa44，统一四分钟fixture的SHA为48f577aab3ec4e43797a98bd164a62a73bb8c1a4674573c2abd54eaeb68ce319。最终阶段收据共45个HTTP请求，浏览器轮询和验证复跑不包含在45内。
+
+已核202受理、门控409、同run_id五页、4/3/1、完整混淆0/1/1/1、正常覆盖2/2、攻击覆盖1/2、排除攻击1。半开范围、跨页与空范围正确，完整评价不随筛选重算。三类导出与同次manifest及保存文件字节相同：metrics743字节、config382字节、scores2109字节；浏览器在空筛选后仍下载完整4行。分数首行物理null；config正文和scores列不必包含run_id，运行身份由URL、下载名与manifest绑定。
+
+人为异常的第二任务只返回安全EXECUTION_FAILED，不泄漏注入路径或堆栈；切换失败任务会清除旧结果。真实子进程重启保留两个终态及分数导出，未测试遗留running恢复。新测试端口15172/18212与浏览器标签已关闭，原服务未动。Windows Arrow转Python时间的环境问题只在私人校验脚本处理，未改业务或安装时区依赖。这些是人工工程验证，不是真实数据联调。
+
+W2观察到“完成任务但筛选为空”的概览仍提示完成任务。R3a专门修文案；最终异步版本不沿用本次R2源码的完整HTTP通过结论，另按下述实际整合结果判断。
+
+### 按需加载的收益与代价
+
+W3先在独立副本实现，核48个起点文件身份后迁回；四内页、首页趋势和有结果的分析图按需导入，沿用导航/会话，不新增路由或依赖。LazyPanel提供中文加载、失败、15秒超时与重试；旧异步结果不能在切页后迟到挂载，原生import网络本身不可取消。
+
+| JS范围 | 同R2基线KB / gzip估算KB | R3优化KB / gzip估算KB |
+| --- | --- | --- |
+| 入口静态依赖闭包 | 898.445 / 296.001 | 310.411 / 99.452 |
+| 首页含趋势 | 898.445 / 296.001 | 820.652 / 272.116 |
+| 全部页面 | 898.445 / 296.001 | 905.023 / 302.615 |
+
+上表是W3同源对照，gzip为Node level6逐文件求和，不是Vite日志体积，也不是实际压缩传输量。入口减重约65%，首页全部JS约少8.7%；总JS反而多6578字节，不能称总包减少。首页实际5次JS请求；初访页面按需GET、空分析不取重图、再次进入数据页不新增JS；一次人为503后重试200并保留任务会话。两测量服务不压缩且no-store，未测FCP、下载速度或硬件性能。508KB共享ECharts警告保留。
+
+### R3a修复与最终整合
+
+筛选为空、空页、流量全null、未选择/运行/失败状态分别提示；空范围可回分析调整，空页只重置分页，真正流量0保留图表。W3先复现6项中5失败、1项原本通过，再修复6项通过；HTTP服务未重启。W3实际在原mock服务复核2027空范围及返回分析保留起点，不外推为最终版本完整HTTP复验。
+
+九份前端文件已核对W3最终字节清单。W0独立复跑403项/15文件通过（10.33秒）、typecheck、build --manifest及contracts:check通过，原397项包含在403内。最终R3a构建入口静态闭包311.788KB、gzip估算99.910KB；首页含趋势822.029/272.574KB；总JS906.400/303.076KB。此为W0读取最终构建清单的静态计算，不是上表网络请求重测，也不能把249.10KB主文件单独当入口闭包。第三方声明源与构建副本仍逐字节一致。
+
+W0仓库维护13项通过（2.204秒），工作区990文件隐私/作者检查0问题，进度与差异检查通过；独立文档审阅207个本地链接存在。维护检查不能替代产品浏览器、真实数据或研究验收。
+
+新[三分钟演示](../guides/traffic-observatory-demo.md)主路径使用mock，明确JSON与Parquet边界；HTTP需先准备独立FakeExecutor。独立核查补齐了点行“详情”的操作，并把片段长度说明放回分析页；W0未重新执行整套三分钟浏览器流程。所有研究Gate、134/268契约、真实执行及最终协议保持原状态，本批不混后续R4。发布及新CI以准确提交另行核对。
 
 ## R2：固定身份、历史区间与界面收尾
 

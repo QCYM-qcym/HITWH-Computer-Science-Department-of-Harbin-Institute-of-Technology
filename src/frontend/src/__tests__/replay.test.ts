@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { mount, flushPromises as flushVue } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMockApi } from '../api/mock'
 import { useWorkspaceStore } from '../stores/workspace'
 import { chartData } from '../components/chart-data'
 import App from '../App.vue'
+
+async function settle() { await vi.dynamicImportSettled(); await flushVue() }
 
 describe('replay and evaluation UI', () => {
   it('shows zero-normal FPR as unavailable with its denominator reason, never zero percent', async () => {
@@ -16,8 +18,8 @@ describe('replay and evaluation UI', () => {
     })
     const pinia = createPinia(), store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await flushPromises()
-    await wrapper.get('[data-nav="comparison"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await settle()
+    await wrapper.get('[data-nav="comparison"]').trigger('click'); await settle()
     const card = wrapper.findAll('.metric-strip article').find(x => x.text().includes('正常误报率'))!
     expect(card.text()).toContain('不可评价')
     expect(card.text()).not.toContain('0.0%')
@@ -39,13 +41,13 @@ describe('replay and evaluation UI', () => {
     const store = useWorkspaceStore(pinia)
     store.setApi(createMockApi())
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises()
+    await settle()
     await store.openRun('synthetic-succeeded')
-    await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     const evaluationBefore = JSON.stringify(store.evaluation)
-    await wrapper.get('[data-test="missed-attack"]').trigger('click')
-    await flushPromises()
+    await wrapper.get('[data-test="missed-attack"]').trigger('click'); await settle()
+    await settle()
     expect(store.minute?.point.timestamp).toBe('2026-01-01T00:00:00Z')
     expect(store.evaluation?.intervals.find(x => x.kind === 'missed_attack')).toMatchObject({
       start: '2026-01-01T00:00:00Z', end: '2026-01-01T00:02:00Z', minute_count: 2,
@@ -69,8 +71,8 @@ describe('replay and evaluation UI', () => {
   it('explains whole label episodes separately from scored FN and keeps partial-hit metrics pointwise', async () => {
     const pinia = createPinia(), store = useWorkspaceStore(pinia); store.setApi(createMockApi())
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     const panel = wrapper.get('.missed-panel')
     expect(panel.get('h3').text()).toBe('未报警攻击片段')
     expect(panel.text()).toContain('原始攻击标签')
@@ -85,9 +87,9 @@ describe('replay and evaluation UI', () => {
   it('explicitly identifies the selected invalid minute while retaining null score and channels', async () => {
     const pinia = createPinia(), store = useWorkspaceStore(pinia); store.setApi(createMockApi())
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded')
-    await store.selectMinute('2026-01-01T00:00:00Z'); await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded')
+    await store.selectMinute('2026-01-01T00:00:00Z'); await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     const notice = wrapper.get('[data-test="minute-unscored"]')
     expect(notice.text()).toContain('该分钟不可评分')
     expect(notice.text()).toContain('历史预热')
@@ -107,11 +109,11 @@ describe('replay and evaluation UI', () => {
     const store = useWorkspaceStore(pinia)
     store.setApi(createMockApi('empty'))
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     expect(wrapper.text()).toContain('当前范围没有分钟记录')
     expect(wrapper.text()).toContain('没有报警记录')
-    await wrapper.get('[data-nav="comparison"]').trigger('click')
+    await wrapper.get('[data-nav="comparison"]').trigger('click'); await settle()
     expect(wrapper.text()).toContain('50.0%')
     expect(store.evaluation?.metrics?.fpr).toBe(0.5)
     wrapper.unmount()
@@ -120,11 +122,11 @@ describe('replay and evaluation UI', () => {
     const api = createMockApi('no-labels')
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await flushPromises()
-    await wrapper.get('[data-nav="comparison"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await settle()
+    await wrapper.get('[data-nav="comparison"]').trigger('click'); await settle()
     expect(wrapper.text()).toContain('No labels')
     expect(wrapper.text()).not.toContain('NaN')
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     expect(wrapper.get('.missed-panel').text()).toContain('标签缺失')
     expect(wrapper.find('[data-test="missed-attack"]').exists()).toBe(false)
     wrapper.unmount()
@@ -133,10 +135,10 @@ describe('replay and evaluation UI', () => {
     const api = createMockApi()
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded')
+    await settle(); await store.openRun('synthetic-succeeded')
     store.query = { start: '2026-01-01T00:03:00Z', end: '2026-01-01T00:04:00Z', page: 1, page_size: 100 }
-    await store.loadResults(); await store.selectMinute('2026-01-01T00:03:00Z'); await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await store.loadResults(); await store.selectMinute('2026-01-01T00:03:00Z'); await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     expect(wrapper.text()).toContain('没有报警记录')
     expect(wrapper.text()).toContain('八标签均零 · 正常候选')
     expect(store.minute?.history_residual).toBeNull()
@@ -151,8 +153,8 @@ describe('replay and evaluation UI', () => {
     }
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await store.selectMinute('2026-01-01T00:01:00Z'); await flushPromises()
-    await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await store.selectMinute('2026-01-01T00:01:00Z'); await settle()
+    await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     const cells = wrapper.get('.feature-table tbody tr').findAll('td')
     expect(cells.map(x => x.text())).toEqual(['long_feature_'.repeat(15), '2', '-3', '4', '5'])
     wrapper.unmount()
@@ -162,12 +164,12 @@ describe('replay and evaluation UI', () => {
     api.status = async () => { throw new Error('transient offline') }
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await wrapper.get('[data-nav="tasks"]').trigger('click')
-    await store.submit({ dataset_id: 'synthetic-v1', split_id: 'split-v1', method: 'iforest', config_id: 'smoke-v1' }); await flushPromises()
+    await settle(); await wrapper.get('[data-nav="tasks"]').trigger('click'); await settle()
+    await store.submit({ dataset_id: 'synthetic-v1', split_id: 'split-v1', method: 'iforest', config_id: 'smoke-v1' }); await settle()
     expect(store.activeRun).toBeNull()
     expect(wrapper.text()).toContain('synthetic-session-1')
     api.status = async id => original(id === 'synthetic-session-1' ? 'synthetic-succeeded' : id).then(s => ({ ...s, run_id: id }))
-    await wrapper.get('[data-test="retry-status"]').trigger('click'); await flushPromises()
+    await wrapper.get('[data-test="retry-status"]').trigger('click'); await settle(); await settle()
     expect(store.activeRun?.run_id).toBe('synthetic-session-1')
     expect(store.activeRun?.status).toBe('succeeded')
     wrapper.unmount()
@@ -178,14 +180,14 @@ describe('replay and evaluation UI', () => {
     api.series = async (id, query) => { seen.push({ ...query }); return { ...await original(id, query), total: 1200 } }
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises(); await store.openRun('synthetic-succeeded'); await wrapper.get('[data-nav="analysis"]').trigger('click')
+    await settle(); await store.openRun('synthetic-succeeded'); await wrapper.get('[data-nav="analysis"]').trigger('click'); await settle()
     const sizeControl = wrapper.findAll('label').find(x => x.text().startsWith('每页分钟'))!.get('select')
     await sizeControl.setValue('500')
-    await wrapper.get('.chart-panel .pagination').findAll('button')[1]!.trigger('click'); await flushPromises()
+    await wrapper.get('.chart-panel .pagination').findAll('button')[1]!.trigger('click'); await settle(); await settle()
     expect(seen.at(-1)?.page).toBe(2)
     expect(seen.at(-1)?.page_size).toBe(100)
     store.alarmPage = 3
-    await wrapper.get('.range-form').trigger('submit'); await flushPromises()
+    await wrapper.get('.range-form').trigger('submit'); await settle()
     expect(seen.at(-1)?.page).toBe(1)
     expect(seen.at(-1)?.page_size).toBe(500)
     expect(store.alarmPage).toBe(1)
@@ -196,9 +198,9 @@ describe('replay and evaluation UI', () => {
     api.datasets = async () => { const list = await original(); return { items: [...list.items, { ...list.items[0]!, dataset_id: 'synthetic-second' }] } }
     const pinia = createPinia(); const store = useWorkspaceStore(pinia); store.setApi(api)
     const wrapper = mount(App, { global: { plugins: [pinia] } })
-    await flushPromises()
-    await wrapper.get('[data-nav="data"]').trigger('click')
-    await wrapper.findAll('button').filter(x => x.text().includes('创建检测任务'))[1]!.trigger('click')
+    await settle()
+    await wrapper.get('[data-nav="data"]').trigger('click'); await settle()
+    await wrapper.findAll('button').filter(x => x.text().includes('创建检测任务'))[1]!.trigger('click'); await settle()
     expect((wrapper.get('.form-grid select').element as HTMLSelectElement).value).toBe('synthetic-second')
     wrapper.unmount()
   })

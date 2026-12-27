@@ -2,17 +2,15 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpRight, Bell, ChartColumn, Check, Circle, FileText, FlaskConical, Layers, LayoutGrid, Maximize, Menu, Minimize, Plus, Search, Sun, TriangleAlert, X } from '@lucide/vue'
 import { useWorkspaceStore } from './stores/workspace'
-import DataView from './views/DataView.vue'
-import TasksView from './views/TasksView.vue'
-import AnalysisView from './views/AnalysisView.vue'
-import ComparisonView from './views/ComparisonView.vue'
+import LazyPanel from './components/LazyPanel.vue'
 import GlobeScene from './components/GlobeScene.vue'
-import OverviewTrend from './components/OverviewTrend.vue'
 import { demoDay, pageCounts } from './components/overview'
 import { methodName, statusName, time } from './components/format'
 import type { Scenario } from './api/mock'
 const store = useWorkspaceStore()
 type Page = 'overview' | 'data' | 'tasks' | 'analysis' | 'comparison'
+const viewLoaders = { data: () => import('./views/DataView.vue'), tasks: () => import('./views/TasksView.vue'), analysis: () => import('./views/AnalysisView.vue'), comparison: () => import('./views/ComparisonView.vue') }
+const loadOverviewTrend = () => import('./components/OverviewTrend.vue')
 const pages = [{ id: 'overview', icon: LayoutGrid, label: '概览' }, { id: 'data', icon: ChartColumn, label: '数据查看' }, { id: 'tasks', icon: Layers, label: '检测任务' }, { id: 'analysis', icon: TriangleAlert, label: '异常分析' }, { id: 'comparison', icon: FlaskConical, label: '实验对比' }] as const
 const page = ref<Page>('overview'), scenario = ref<Scenario>('default'), range = ref('24')
 const navOpen = ref(false), collapsed = ref(false), expanded = ref(false)
@@ -24,6 +22,21 @@ const currentPage = computed(() => pages.find(p => p.id === page.value)!)
 const isDemo = computed(() => store.mode === 'mock' && !store.runs.length && !store.activeRun && !store.acceptedRunIds.length)
 const points = computed(() => isDemo.value ? demoDay.slice(-Number(range.value) * 60) : store.series?.items ?? [])
 const counts = computed(() => pageCounts(isDemo.value || store.series ? points.value : null))
+const hasOverviewFlow = computed(() => (isDemo.value || store.activeRun?.status === 'succeeded') && points.value.some(point => point.flow_count !== null))
+const overviewEmpty = computed(() => {
+  const state = (kind: string, text: string, action = '') => ({ kind, text, action })
+  if (store.loading) return state('loading', '正在读取当前任务结果…')
+  if (!store.activeRun) return store.acceptedRunIds.length
+    ? state('pending', '任务状态尚未取得，请查看任务状态。', '查看任务状态')
+    : state('unselected', '暂无分钟结果，请选择或查询任务。', '选择任务')
+  if (store.activeRun.status === 'failed') return state('failed', '任务失败，暂无分钟结果。', '查看失败原因')
+  if (store.activeRun.status !== 'succeeded') return state('pending', '任务尚未完成，当前没有可查看的趋势。', '查看任务状态')
+  if (!store.series) return state('unloaded', '分钟结果尚未载入，请重试读取。', '重新读取')
+  if (!store.series.items.length) return store.series.total > 0
+    ? state('page', `当前页没有分钟记录；范围内共 ${store.series.total} 条。`, '返回第一页')
+    : state('range', '当前筛选范围没有分钟记录。', '调整时间范围')
+  return state('missing-flow', `当前页有 ${store.series.items.length} 条分钟记录，流量字段均未提供。`, '查看分钟明细')
+})
 const running = computed(() => isDemo.value ? '03' : String(store.runs.filter(r => r.status === 'running').length).padStart(2, '0'))
 const stats = computed(() => [{ label: isDemo.value ? '监测分钟' : '当前页分钟', value: counts.value.minutes }, { label: isDemo.value ? '有效分钟' : '当前页有效分钟', value: counts.value.valid }, { label: isDemo.value ? '异常报警' : '当前页报警', value: counts.value.alarms, alarm: true }])
 const demoTasks = [{ name: '工作日流量回放', method: '历史增强 AE', status: '运行中', at: '10:28:16' }, { name: '分钟流量分析', method: '孤立森林', status: '已完成', at: '10:16:42' }, { name: '基线对照', method: '自编码器', status: '已完成', at: '09:52:10' }]
@@ -34,6 +47,11 @@ const searchResults = computed(() => {
 const panelTitle = computed(() => panel.value === 'search' ? '搜索工作区' : panel.value === 'notifications' ? '本会话通知' : panel.value === 'preferences' ? '偏好设置' : '展示说明')
 const fmt = (v: number | null) => v === null ? '—' : v.toLocaleString('en-US')
 function navigate(value: Page) { page.value = value; navOpen.value = false; expanded.value = false; panel.value = null }
+function resolveOverviewEmpty() {
+  if (overviewEmpty.value.kind === 'page') { store.query = { ...store.query, page: 1 }; store.alarmPage = 1; void store.loadResults() }
+  else if (overviewEmpty.value.kind === 'unloaded') void store.loadResults()
+  else navigate(['range', 'missing-flow'].includes(overviewEmpty.value.kind) ? 'analysis' : 'tasks')
+}
 function changeScenario(event: Event) { scenario.value = (event.target as HTMLSelectElement).value as Scenario; void store.changeScenario(scenario.value) }
 async function openPanel(value: typeof panel.value) { panel.value = panel.value === value ? null : value; await nextTick(); (value === 'search' ? searchInput.value : panelElement.value?.querySelector<HTMLElement>('button,input'))?.focus() }
 function keydown(event: KeyboardEvent) {
@@ -64,13 +82,13 @@ onBeforeUnmount(() => { store.stopTracking(); window.removeEventListener('keydow
         <template v-if="page === 'overview'">
           <section class="overview-hero"><GlobeScene :reduce-motion="reduceMotion"/><div class="hero-copy"><h1>流量概览</h1><p class="hero-subtitle">时间感知网络流量异常检测</p><div class="hero-actions"><button class="primary" data-test="new-run" @click="navigate('tasks')"><Plus :size="20"/>新建检测</button><button class="text-button hero-link" @click="navigate('tasks')">查看任务<ArrowUpRight :size="18"/></button></div></div></section>
           <section class="stats" aria-label="流量概览统计"><article v-for="s in stats" :key="s.label"><span>{{ s.label }}</span><strong :class="{ amber: s.alarm }">{{ fmt(s.value) }}</strong></article><article><span>{{ isDemo ? '运行任务 · 示意' : '本会话运行任务' }}</span><strong>{{ running }}</strong></article></section>
-          <section :class="['trend-section', { expanded }]" :role="expanded ? 'dialog' : undefined" :aria-modal="expanded ? true : undefined" aria-label="流量趋势"><div class="trend-heading"><h2>流量趋势</h2><div class="chart-legend"><span><i></i>流量</span><span><i class="alarm-key"></i>报警</span></div><div class="trend-tools"><select v-if="isDemo" v-model="range" aria-label="趋势时间范围"><option value="24">最近 24 小时</option><option value="6">最近 6 小时</option><option value="1">最近 1 小时</option></select><span v-else class="hint">当前结果页 · UTC</span><button class="icon-button" :aria-label="expanded ? '收起趋势图' : '展开趋势图'" :aria-pressed="expanded" @click="expanded = !expanded"><Minimize v-if="expanded" :size="20"/><Maximize v-else :size="20"/></button></div></div><OverviewTrend v-if="points.length" :points="points" :demo="isDemo"/><div v-else class="overview-empty">{{ store.loading ? '正在读取当前任务结果…' : '暂无分钟结果，完成任务后在这里查看趋势。' }}</div><p v-if="!isDemo" class="chart-caption">{{ isDemo ? '独立界面示意，非模型输出；不参与任务、HTTP 请求或导出。' : `当前页 ${store.series?.items.length ?? '—'} 条；筛选范围总数 ${store.series?.total ?? '—'} 条。统计仅取当前页，评价指标仍由完整任务提供。` }}<span v-if="!isDemo && !store.series">未知值显示 —。</span></p></section>
+          <section :class="['trend-section', { expanded }]" :role="expanded ? 'dialog' : undefined" :aria-modal="expanded ? true : undefined" aria-label="流量趋势"><div class="trend-heading"><h2>流量趋势</h2><div class="chart-legend"><span><i></i>流量</span><span><i class="alarm-key"></i>报警</span></div><div class="trend-tools"><select v-if="isDemo" v-model="range" aria-label="趋势时间范围"><option value="24">最近 24 小时</option><option value="6">最近 6 小时</option><option value="1">最近 1 小时</option></select><span v-else class="hint">当前结果页 · UTC</span><button class="icon-button" :aria-label="expanded ? '收起趋势图' : '展开趋势图'" :aria-pressed="expanded" @click="expanded = !expanded"><Minimize v-if="expanded" :size="20"/><Maximize v-else :size="20"/></button></div></div><LazyPanel v-if="hasOverviewFlow" :loader="loadOverviewTrend" label="流量趋势" kind="chart" :points="points" :demo="isDemo"/><div v-else class="overview-empty" role="status" :data-empty-state="overviewEmpty.kind"><p>{{ overviewEmpty.text }}</p><button v-if="overviewEmpty.action" type="button" class="secondary" @click="resolveOverviewEmpty">{{ overviewEmpty.action }}</button></div><p v-if="!isDemo" class="chart-caption">{{ isDemo ? '独立界面示意，非模型输出；不参与任务、HTTP 请求或导出。' : `当前页 ${store.series?.items.length ?? '—'} 条；筛选范围总数 ${store.series?.total ?? '—'} 条。统计仅取当前页，评价指标仍由完整任务提供。` }}<span v-if="!isDemo && !store.series">未知值显示 —。</span></p></section>
           <section class="recent"><div class="recent-heading"><h2>最近任务</h2><button class="text-button" @click="navigate('tasks')">查看全部<ArrowUpRight :size="15"/></button></div><p v-if="!isDemo" class="recent-note">仅列本会话查看过的任务</p><div class="table-scroll"><table><thead><tr><th>任务名称</th><th>检测方法</th><th>状态</th><th>开始时间 · UTC</th><th class="actions-heading"><span class="sr-only">操作</span></th></tr></thead><tbody v-if="isDemo"><tr v-for="(task, i) in demoTasks" :key="task.name"><td><FileText :size="17"/>{{ task.name }}</td><td>{{ task.method }}</td><td><span :class="['task-status', { done: i > 0 }]"><Check v-if="i > 0" :size="14"/><Circle v-else :size="17"/>{{ task.status }}</span></td><td>{{ task.at }}</td><td><button class="icon-button" :aria-label="`从${task.name}示意进入任务页`" @click="navigate('tasks')"><ArrowUpRight :size="15"/></button></td></tr></tbody><tbody v-else><tr v-for="run in store.runs.slice(0, 5)" :key="run.run_id"><td><FileText :size="17"/><span class="mono">{{ run.run_id }}</span></td><td>{{ methodName[run.config.method] }}</td><td><span class="badge" :class="run.status">{{ statusName[run.status] }}</span></td><td>{{ time(run.started_at) }}</td><td><button class="icon-button" :aria-label="`查看任务 ${run.run_id}`" @click="store.openRun(run.run_id); navigate('tasks')"><ArrowUpRight :size="15"/></button></td></tr></tbody></table></div><div v-if="!isDemo && !store.runs.length" class="empty compact">本会话暂无任务，可新建检测或按编号找回。</div></section>
         </template>
         <template v-else><div class="page-title"><h1>{{ currentPage.label }}</h1></div>
           <div :class="['evidence-banner', { real: store.mode === 'http' }]"><div><strong>{{ store.mode === 'mock' ? 'SYNTHETIC_ONLY · 四分钟合成样例' : 'HTTP 模式 · 核对任务数据身份' }}</strong></div><label v-if="store.mode === 'mock'" class="scenario-select">核查场景<select :value="scenario" @change="changeScenario"><option value="default">统一样例</option><option value="failed">任务失败</option><option value="empty">空查询结果</option><option value="no-labels">标签缺失</option></select></label></div>
           <p v-if="store.activeRun" class="run-context mono">RUN {{ store.activeRun.run_id }} <span class="tag">{{ store.activeRun.evidence_kind }}</span></p>
-          <DataView v-if="page === 'data'" @navigate="navigate"/><TasksView v-else-if="page === 'tasks'" @navigate="navigate"/><AnalysisView v-else-if="page === 'analysis'" @navigate="navigate"/><ComparisonView v-else/>
+          <LazyPanel :key="page" :loader="viewLoaders[page]" :label="currentPage.label" v-on="page === 'comparison' ? {} : { navigate }"/>
         </template>
         <div v-if="store.error" role="alert" class="global-error"><strong>操作未完成</strong><span>{{ store.error }}</span><button class="icon-button" aria-label="关闭错误提示" @click="store.error = ''"><X :size="18"/></button></div>
         <footer><span>流量观测台 <span class="footer-dot">·</span> 时间感知流量异常检测</span><span>UTC 时间基准 · 标签独立评价</span></footer>
