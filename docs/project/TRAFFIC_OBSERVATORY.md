@@ -1,8 +1,36 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R7已明确迁回且共享472项通过；独立复验与Desktop发布分列**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
+日期：2026-12-28。状态：**R7已发布且三CI成功；R8依赖整合实测完成，许可补记与发布分列**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R8：兼容范围内修复依赖，按最新R7源重新验证
+
+R7已由Desktop发布[bce6edd](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/bce6edd24d5669549133fb9a0701a60fb8e7b86d)，精确23文件与冻结Git对象一致，本地/跟踪/官方远端SHA相同，远端README字节等提交。[合成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52182829205)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52182829204)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52182829197)三项准确CI成功：Python8207通过/91跳过/1警告/384子项（382.65秒），前端472/23（10.91秒）、契约21、维护13/983文件0问题。R7安装仍报告旧8审计节点，不能把本R8修复前移到它。
+
+### 选择、实际锁与剩余命中
+
+先在705d/R6固定源的隔离副本做Node空缓存冷安装、447项及官方来源/独立边界核查，获准后才把两份准确package/lock迁到已发布R7源；没有迁入导出源码、Python联接或后续W3副本。根声明仅Vite8.3.5→8.3.7；锁中parse5 8.0.1→8.1.1、semver7.8.5→7.8.6、glob13.0.6→13.0.7均在既有父范围内。选择依据为[Vite](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)、[parse5](https://github.com/advisories/GHSA-wp8c-jm64-5g84)、[semver](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)及[glob abort](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)公告的修复范围，不照audit建议强制升级或降级。
+
+实际锁改变根记录及34个包节点。Vite新范围带动PostCSS8.5.35/Rolldown1.2.19及后代，parse5正式要求内层entities9；Vue侧entities7保持。16个平台binding按所选Rolldown精确声明锁定，新增WASM后备链是上游依赖，不是项目新增直接功能。生产根声明不变，但经Vue编译器生产可达的PostCSS8.5.31→8.5.35和source-map-js1.2.2→1.3.0确实更新；不能写“生产图未变”或“全部仅dev”。34变化节点的官方registry tarball/SRI、受影响范围/peer/引擎均核对，本轮未自行验证签名/attestation或其他平台运行。
+
+最新共享全audit实际**退出1，5 moderate、0 high/critical**；`--omit=dev`退出0、报告0。残余为glob-ignore及minimatch两条不同公告，经test-utils/js-beautify/editorconfig/glob/minimatch传播计5个包节点，不是5个独立漏洞。现父范围不接受glob14/minimatch11，未force/override，不为清零改变父约束。版本命中消除不是实例触发或整体安全认证；glob弃用、Actions Node迁移、punycode/url.parse及原Python依赖警告分列保留。
+
+### 最新源码实测与服务恢复
+
+仅在项目环境执行按锁npm ci，复用此前已验证缓存，**不称共享安装也是冷缓存**；退出0，新增166个本平台包。Node24.18.0/npm11.16.0，安装时两份文件保持已审值；发布前只对glob.deprecated提示中的邮箱作必要脱敏，版本/下载地址/完整性与依赖图不变。W0在R7+新依赖完整复跑**472项/23文件、0跳过，含原Python字节桥**（Vitest9.88秒，命令10.440秒）；类型、契约、build --manifest、npm ls全部成功，61份公开前端文件在此轮检查前后不变。旧隔离源447与共享472分开，不叠加数量。
+
+已核5173监听仅回环、命令行确属本项目Vite及原mock模式，停止该进程后安装，再以隐藏后台进程恢复127.0.0.1:5173和相同mock模式；首页、HMR客户端及实际store模块三GET均200，完整检查后仍保持可用。没有关闭他人服务或改变系统代理/浏览器偏好。此为进程/HTTP可用性，不是重做浏览器页面、真实模型接口或部署验收。
+
+同一Node level6静态算法下，主JS254.538KB；入口317.130KB、首页827.443KB、全部JS919.068KB，对应gzip和102.035/274.716/307.473KB。新增独立Rolldown runtime helper随实际构建分发，旧508KB图表提示保留；这些小幅体积变化不代表网络/帧率性能改善。
+
+### 许可与发布边界
+
+实际构建911B的Rolldown runtime由入口和图表直接导入。已按精确安装版本追加Rolldown完整LICENSE及THIRD-PARTY-LICENSE（含Rollup/Evan Wallace两份MIT），并补Vite核心完整MIT；后者的preload在R7旧构建已存在，属于既有声明补足，不称R8首次引入。原8段22445B完整保留为精确前缀，新增3个来源段/4份MIT全文5260B，共27705B，见[分发声明](../../src/frontend/public/third-party-notices.txt)。再次build通过，16个非notice构建文件字节不变，source/dist声明原字节相同，本机HTTP也返回同27705B；仅声明文字变化不重复472项业务测试。开发依赖身份不免除实际生成代码的许可条件，也未机械追加全部开发工具依赖。
+
+首次仓库检查因新锁的上游弃用提示含联系方式而失败1项。保持检查器和hook不变，仅把packages.node_modules/glob.deprecated里的邮箱替为显式省略标记，弃用/漏洞与付费支持提示仍在；其余JSON深等，npm ci --dry-run退出0、安装树前后不变。原安装锁SHA为6e4a2b74…da39f99，最终公开锁为88debf9638cdb75b386ad4c738c53eece0e48851cdc51601331fcb427560ec0e，不冒称原字节仍相同。随后1002文件隐私/作者0问题；维护13项、进度/差异通过，失败与修复分别留证。纯非执行元数据及许可文字未触发重复业务全测。
+
+本批只涉及依赖清单/锁、必要许可声明和维护记录；HTTP Schema、公共研究契约、R7业务源与后续W3工作不混入。Desktop本批提交/推送及准确CI待实际执行，旧两份未跟踪保留，main未合并。S2/Data Gate BLOCKED、D1–D6、134/268生产与13/26候选、受理未知/H15私案和真实研究NOT_RUN保持。
 
 ## R7：四内页信息层级与展示语义
 

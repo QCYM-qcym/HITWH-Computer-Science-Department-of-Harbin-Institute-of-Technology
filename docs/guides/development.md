@@ -1,5 +1,11 @@
 # 开发环境与 W0 交接
 
+## 2026-12-28 前端依赖维护与回环服务
+
+当前Node基点仍24.18.x，前端按[package-lock](../../src/frontend/package-lock.json)执行`npm --prefix src/frontend ci`，不在各work自行audit fix --force。直接Vite固定8.3.7；parse5 8.1.1、semver7.8.6、glob13.0.7由父范围锁定。共享最新R7源472/23含原Python字节桥及类型/契约/build已通过，隔离旧源447另列；详[实际记录](../project/TRAFFIC_OBSERVATORY.md)。全audit仍5 moderate并退出1，生产审计0不等于整体安全；残余跨父范围修复另行评估。公开锁仅对上游glob.deprecated中的联系方式脱敏，保留弃用警告；重新生成锁时须再次执行仓库隐私检查，不删检查器或更改版本/SRI来绕过。
+
+本轮仅核实项目所属5173进程后按原mock模式恢复回环监听。其他work先选独立空闲端口，不按端口号盲停未知进程；HTTP模式继续显式配置并保持独立任务库/输出。运行服务可用不代替浏览器、真实数据或研究验收，真实阶段仍NOT_RUN。
+
 ## 2026-11-07 容量对照的独立展示
 
 [容量页面](candidate-capacity-viewer.md)已实现；核心43专项/196相关、后端修复后435相关、前端22专项/147全量通过，范围重叠。新安装完整组及492/H15子集CLI/HTTP、实际浏览器和正常停止终检均已通过。首次框架源码懒读失败及启动预热修复留证，既有依赖环境与研究NOT_RUN边界不变。

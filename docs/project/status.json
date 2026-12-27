@@ -2,13 +2,14 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R7四内页及语义修复共享472项通过，独立复验与发布分列",
+  "theme": "S2仍阻塞；R7已发布三CI成功，R8依赖/生成helper声明本地验收完成，待独立发布",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R7已明确迁回16份前端；W0完整472项/23文件含原字节桥、类型/契约/构建通过，源码身份保持，独立源码审阅无必须修复项。 W1实际共享快照独立7项全过，当前61文件匹配其执行身份。",
-    "修复分页空态、不可评价服务原因、响应任务身份及迟到比较世代；显式评价主体与活动任务导出分列，完整评价/0/null不重算。",
-    "R6的705d28d准确三CI成功；本R7发布与CI待实际执行，不混入已审私人依赖候选。",
-    "受理未知/H15仍未实现；S2/Data Gate BLOCKED、D1–D6、134/268生产与13/26候选及真实研究NOT_RUN保持。"
+    "R7已由Desktop发布bce6edd，23文件范围准确且远端SHA/README一致；本次三CI成功，前端472/23、Python8207/91跳过/1警告/384子项、契约21、维护13分列。",
+    "R8按已审两文件在最新R7源恢复项目依赖；472/23含字节桥、类型/契约/构建及npm ls通过，仅回环mock服务保持可用。",
+    "全audit实际exit1=5 moderate、0 high/critical，omit-dev报告0；生产可达两节点自然更新如实保留，必要helper声明完整补至27705B并随构建/HTTP字节核对。",
+    "提交前严格隐私检查检出glob弃用元数据邮箱，保留检查器/hook仅脱敏该字段；其他JSON/版本/SRI/依赖图不变，dry-run及安装树核对通过，检查恢复0问题。",
+    "R8发布与CI待实际执行，后续W3及两旧文件不混入；Data Gate BLOCKED、D1–D6与全部真实研究NOT_RUN保持。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5401,7 +5402,7 @@
     }
   },
   "observatory_r7": {
-    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "status": "PUBLISHED_REMOTE_CI_PASS",
     "baseline": "705d28dc80856d485b727dad8828b7b163f24db5",
     "record": "docs/project/TRAFFIC_OBSERVATORY.md",
     "scope": [
@@ -5429,7 +5430,10 @@
         "passed": 471,
         "skipped": 1,
         "files": 23
-      }
+      },
+      "remote_tests_passed": 472,
+      "remote_test_files": 23,
+      "remote_seconds": 10.91
     },
     "targeted_semantics": {
       "owner": "W1_INDEPENDENT_SHARED_SNAPSHOT",
@@ -5444,9 +5448,9 @@
     "h15_release_identity": "PRIVATE_PROPOSAL_V1_REJECTION_UNCHANGED",
     "shared_dependencies_changed": false,
     "private_dependency_candidate_included": false,
-    "publication": "NOT_RUN",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "bce6edd24d5669549133fb9a0701a60fb8e7b86d",
+    "new_remote_ci": "PASS",
     "research_gate": "BLOCKED",
     "real_execution": "NOT_RUN",
     "evaluation_subject": "EXPLICIT_SELECTED_RUN",
@@ -5474,6 +5478,125 @@
       "progress": "PASS",
       "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
       "documentation_local_links": 705,
+      "new_wiki_targets": 18,
+      "vault_yaml_history_and_mode": "PRESERVED"
+    },
+    "remote_runs": [
+      52182829205,
+      52182829204,
+      52182829197
+    ],
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 382.65
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "files_checked": 983,
+      "issues": 0
+    }
+  },
+  "observatory_r8": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "bce6edd24d5669549133fb9a0701a60fb8e7b86d",
+    "scope": "DEPENDENCY_MANIFEST_LOCK_NOTICES_MAINTENANCE_ONLY",
+    "direct_change": "vite 8.3.5 -> 8.3.7",
+    "locked_targets": {
+      "vite": "8.3.7",
+      "parse5": "8.1.1",
+      "semver": "7.8.6",
+      "glob": "13.0.7"
+    },
+    "root_production_declarations_unchanged": true,
+    "production_reachable_updates": [
+      "postcss 8.5.31 -> 8.5.35",
+      "source-map-js 1.2.2 -> 1.3.0"
+    ],
+    "changed_lock_package_nodes": 34,
+    "shared_install": "NPM_CI_REUSED_VERIFIED_CACHE_NOT_COLD",
+    "frontend": {
+      "passed": 472,
+      "files": 23,
+      "skipped": 0,
+      "vitest_seconds": 9.88,
+      "command_seconds": 10.44,
+      "python_byte_bridge": "PASS_INCLUDED",
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build": "PASS_WITH_EXISTING_CHART_WARNING",
+      "npm_ls": "PASS",
+      "source_files_unchanged_during_checks": 61
+    },
+    "audit": {
+      "full_exit_code": 1,
+      "moderate_nodes": 5,
+      "high": 0,
+      "critical": 0,
+      "production_exit_code": 0,
+      "production_reported": 0,
+      "runtime_exploitability": "NOT_ASSESSED",
+      "force_or_override": false
+    },
+    "service": {
+      "identity_verified_before_stop": true,
+      "host": "127.0.0.1",
+      "port": 5173,
+      "mode_preserved": "mock",
+      "three_gets_200": true,
+      "browser_ui_reexecuted": false,
+      "notice_http_raw_equal": true
+    },
+    "license": {
+      "status": "REQUIRED_NOTICES_APPENDED_SOURCE_DIST_HTTP_MATCH",
+      "original_eight_exact_prefix_bytes": 22445,
+      "appended_source_sections": 3,
+      "appended_full_MIT_texts": 4,
+      "appended_bytes": 5260,
+      "final_bytes": 27705,
+      "sha256": "9284d87cf73368526b5eab7053553e5dbc38c4991bb09ca42a4944a3e5dd49a6",
+      "non_notice_build_files_identical_after_append": 16,
+      "vite_preload": "PREEXISTING_NOTICE_GAP_NOT_NEW_CODE_ATTRIBUTION",
+      "independent_final_review": "PASS"
+    },
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "real_execution": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "build_static_only": {
+      "main_js_bytes": 254538,
+      "entry_closure_bytes": 317130,
+      "entry_gzip_level6_sum": 102035,
+      "home_js_bytes": 827443,
+      "home_gzip_level6_sum": 274716,
+      "all_js_bytes": 919068,
+      "all_gzip_level6_sum": 307473,
+      "compression": "Node zlib gzipSync level6",
+      "network_performance": "NOT_RUN"
+    },
+    "lock_privacy": {
+      "initial_repository_check": "FAILED_ONE_UPSTREAM_CONTACT",
+      "only_changed_key": "packages.node_modules/glob.deprecated",
+      "original_installed_lock_sha256": "6e4a2b74da5c200fabb650caa6ee88a60428def8050539e8303acf596da39f99",
+      "public_lock_sha256": "88debf9638cdb75b386ad4c738c53eece0e48851cdc51601331fcb427560ec0e",
+      "rest_json_deep_equal": true,
+      "versions_resolved_integrity_graph_unchanged": true,
+      "ci_dry_run": "PASS",
+      "installed_tree_unchanged": true,
+      "checker_and_hooks_unchanged": true
+    },
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.901,
+      "worktree_files_checked": 1002,
+      "issues": 0,
+      "initial_contact_failure": 1,
+      "progress": "PASS",
+      "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "documentation_local_links": 736,
       "new_wiki_targets": 18,
       "vault_yaml_history_and_mode": "PRESERVED"
     }
