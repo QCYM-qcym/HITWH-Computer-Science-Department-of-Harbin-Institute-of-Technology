@@ -1,8 +1,32 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R5已完成本地整合，待Desktop发布与本次CI核对**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
+日期：2026-12-28。状态：**R6结果读取时限与取消已迁回，W0本地复验通过，待Desktop与本次CI核对**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
+
+## R6：限定结果读取预算，并在旧批次结束时取消传输
+
+R5已由Desktop发布[c405441](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c4054418a2f998d6f7d839858eaad0461416a445)，[合成集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52172184473)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52172184495)、[发布检查](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52172184499)三项准确CI成功。Python8207通过、91跳过、1警告、384子项（403.57秒）；前端431/18、契约21、维护13/976文件0问题分别记录，不充作R6结果。
+
+### 实现范围及先失败检查
+
+仅series、alarms、evaluation三读新增30000ms异步等待总预算，由fetch发起覆盖到JSON正文完成；比较页的evaluation也适用。计时器不能抢占同步解码/校验或主线程阻塞，后台调度可能延后；不把它写成严格服务SLA。status、minute、datasets、POST和导出均未增加该时限，模块加载原15秒保护也不是HTTP时限。
+
+每批结果共用AbortController；新世代先使旧结果失效，再取消旧传输。首错取消同批其余读取，旧finally只释放自己的引用，现有世代守卫继续抑制迟到成功、失败与清理。clearResults、换任务/适配器及App卸载清理等待；离开分析页本身不等于卸载App。取消只结束本地读取，不取消后台检测任务，也不自动重提POST。
+
+七份前端已明确迁回，最终摘要全部匹配；W2独立冻结的49份候选文件也与共享文件一致。W0完整复跑**447项/20文件通过、12.55秒**（原431加16），类型、契约及build --manifest通过，包含Python字节桥，无跳过。私人副本的446通过/1桥接跳过与共享结果分列。正文挂起、两路fetch、父取消、首错及清理等按交接逐步RED→GREEN，其余补充回归不冒称都曾失败。无后端、公共HTTP Schema、锁文件或研究协议变更。
+
+本次静态构建主JS253.753KB；入口依赖闭包316.436KB、首页含趋势826.803KB、总JS913.481KB，对应Node level6逐文件gzip估算为101.648/274.369/305.644KB。它们不是网络性能重测；508KB共享图表提示保留。原8份完整声明与构建副本22445字节一致，无新增依赖或资产。
+
+### 真实传输的有限证据
+
+W3使用浏览器→独立同源故障代理→原后端FakeExecutor，业务仍为统一四分钟/134维SYNTHETIC_ONLY。一次人工受理后，浏览器故障核查仅GET，代理内POST为0；最初人工路径/代理配置失败未形成任务，修正后成功，不归因产品重试。alarms部分正文挂起约30012ms后连接关闭，固定提示“结果读取超时，请重试读取。”；同run手动恢复4/3/1。首错取消同时挂起的siblings、同编号替代旧批及空范围完整评价保持另有对应记录；旧自然中断根因仍未知，主动故障不能作为其溯因。
+
+W2另在Node真实Vue/Pinia store、native fetch及TCP中独立核四项，不冒称浏览器验收：等待头/部分正文的旧请求分别在替代动作后约3.3022/2.6407ms关闭；无替代动作的两次deadline调用分别约30004.4116/30009.1838ms结束，连接随后关闭。35000ms私人安全释放未触发，四条故障均无released事件，不靠代理到时放行获得通过。之后同run重读均成功且三项运行身份一致；后端正常退出、端口重绑、同库锁复取及挂起响应清理均通过。W0核保存收据与源码身份，未另跑这些TCP或浏览器流程。
+
+这两组不是全API、后台计时精度或完整HTTP业务矩阵。W2单挂alarms的四项与W3浏览器多请求故障分开；App卸载的真实wire、分钟详情、导出/活动轮询取消及自然中断根因仍未认证。原完整评价、0/null、标签与任务身份规则不变，恢复操作见[演示指南](../guides/traffic-observatory-demo.md)。
+
+本批只整合七份前端与必要维护记录；研究线索仅归入本机既有知识记录，区分后续指定正文局部与个人全文精读，不公开私人笔记。排除后续R7业务改动及两旧材料，不合并main。D1–D6、134/268生产与13/26候选身份、S2/Data Gate BLOCKED及真实模型/正式比较NOT_RUN保持。
 
 ## R5：球面粒子、生命周期、双污染并集与R4源码HTTP复核
 

@@ -150,3 +150,13 @@ R3 最终共享环境验证：完整 Vitest **397 项 / 14 文件**全部通过�
 共享环境完整 **431项/18文件**通过，包含既有5项球体回归和Python字节桥，无跳过；`typecheck`、`contracts:check`、`build -- --manifest`通过。新生命周期测试在R4源码上先复现3项失败，HTTP文案先复现1项失败。三组CSS视口1586×992、1366×768、390×844以相同0ms初始暂停状态对照；另检查普通动画、暂停、三次切页、手机滚动及本地无WebGL故障注入。故障注入配置只在私人副本，不进入产品。主 JS 单文件约253.46KB；按构建清单静态 imports 去重，入口依赖闭包的 JS 为316,149B，加入首页趋势图动态依赖后为826,516B（均不含CSS/HTML，未加载其余四页）。共享图表约508.26KB的既有提示保留。实际GPU故障、硬件FPS/弱机、真实投影和本轮完整HTTP业务复验为 `NOT_RUN`。
 
 新参考：[three-globe球面层](https://github.com/vasturiano/three-globe/blob/master/src/layers/globe.js) 与[大气层实现](https://github.com/vasturiano/three-globe/blob/master/src/utils/GlowMesh.js)（[MIT许可](https://github.com/vasturiano/three-globe/blob/master/LICENSE)）；[Three.js粒子波浪实例源码](https://github.com/mrdoob/three.js/blob/master/examples/webgl_points_waves.html)（[MIT许可](https://github.com/mrdoob/three.js/blob/master/LICENSE)）。只参考边缘明暗及位移与点大小联动等原则；运动与高光的错相处理由本项目自行加入。实现没有复制其代码、纹理或其他资产，也没有引入Three.js；原第三方声明不变。
+
+## R6 结果读取时限（2026-12-28）
+
+HTTP 的分钟序列、报警列表及完整评价使用各自30秒总预算，从发起 fetch 到异步JSON正文完成，超时显示“结果读取超时，请重试读取。”。同一批三读共用父取消信号；新批次替代旧批次、换任务、替换适配器或应用卸载时取消旧读取，任一项失败也取消同批剩余读取。仍保留结果世代判断，避免不支持取消的适配器或迟到响应覆盖新结果；旧清理不能释放新批次。取消只结束本地读取，不表示取消后台任务。
+
+任务编号保留，可手动重新读取同一任务；不会自动重试或重提POST。30秒是客户端等待上限的配置选择，兼顾本地已观察的约20秒等待，并非服务SLA；不能抢占同步JSON解析、契约解码或阻塞的主线程，后台页面计时器也可能延后。此时限仅覆盖三种结果读取，比较中的评价读取同样适用；数据登记、任务状态、分钟详情、提交和导出未扩大到本轮时限或批次取消范围。
+
+实现依据：[MDN AbortController.abort](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort) 与[Fetch取消及正文消费](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#canceling_a_request)。使用现有浏览器API，无新增依赖或API响应字段；0/null、分页总数、完整评价和模拟数据标记保持原义。验证结果及私人HTTP人工样例的实际范围见本轮交接记录。
+
+迁入前私人副本验证为 **446项通过、1项Python字节桥跳过／20文件**，该副本不带Python环境。迁入共享树后已补齐完整 **447项通过／20文件、无跳过**，包含Python字节桥；`typecheck`、`contracts:check`、`build -- --manifest`通过，既有约508KB图表chunk提示保留。浏览器实际HTTP使用原后端FakeExecutor与统一四分钟人工样例，独立端口核查正文挂起约30秒后结束、单项断连取消其余读取、同编号替代查询和手动恢复；空范围0条与完整评价0/1/1/1分别保留。W2另以真实store、native fetch和本地TCP独立验证等待响应头/部分正文的取消与30秒时限，候选源码摘要一致；这部分是Node验收，不代替浏览器证据。没有运行真实数据或训练，也未证明自然故障根因、全API等待上限、弱网SLA、后台页精确定时或物理性能。七文件已迁回共享树，本轮未提交推送；Desktop发布及远端CI由W0整合，W3不代报通过。

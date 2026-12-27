@@ -32,3 +32,5 @@ npm --prefix src/frontend run dev -- --port 5188 --strictPort
 mock不提供真正Parquet，点击完整分数导出会明确失败；不能把这当作后端导出已验证。需要展示完整分数时，先按[后端入口](../../src/backend/README.md)用既有FakeExecutor启动独立数据库/输出目录，再以VITE_API_MODE=http及对应TRAFFIC_API_TARGET启动另一前端端口。不要传core-workspace/core-config，不切换到模型执行器。
 
 HTTP模式未打开任务时应为空态；提交得到实际run_id后，再按同一四分钟人口核对。分数Parquet应有完整4行，首行分数/阈值/报警为物理null；评价和配置JSON来自同一运行的完整保存产物，config正文与scores列不必包含run_id。运行身份由URL、下载名和已核manifest绑定。HTTP服务的进程重启、409及导出字节一致性属于独立技术验收，不要求三分钟现场复现，也不等同真实数据联调。
+
+结果读取提示“结果读取超时，请重试读取。”时，保留当前run_id，确认服务可用后在概览“重新读取”，或到检测任务按同编号查询；分析页“应用范围”也会重新读取结果。不重新提交检测POST。新一批会取消旧的结果传输，首项错误也会取消同批其余读取；这只结束本地等待，不表示后台任务被取消。30秒预算只用于分数、报警与评价的fetch和异步JSON正文；任务状态、分钟详情、数据集、POST和下载没有因此获得统一时限，浏览器后台调度也可能延后提示。受控故障的验证范围见[本轮记录](../project/TRAFFIC_OBSERVATORY.md)，旧自然中断根因仍未确定。

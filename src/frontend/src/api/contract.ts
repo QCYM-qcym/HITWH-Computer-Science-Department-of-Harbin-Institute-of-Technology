@@ -9,6 +9,9 @@ export class ContractError extends Error {
 export class ApiError extends Error {
   constructor(public code: string, message: string) { super(message); this.name = 'ApiError' }
 }
+export class ReadTimeoutError extends Error {
+  constructor() { super('结果读取超时，请重试读取。'); this.name = 'ReadTimeoutError' }
+}
 const ajv = new Ajv2020({ strict: false, allErrors: false })
 addFormats(ajv)
 ajv.addSchema({ $id: 'urn:traffic:v1', components: { schemas } })
@@ -18,6 +21,6 @@ export function decode<K extends keyof Schemas>(name: K, body: unknown): Schemas
   return body as Schemas[K]
 }
 export function publicError(error: unknown): string {
-  if (error instanceof ApiError || error instanceof ContractError) return error.message
+  if (error instanceof ApiError || error instanceof ContractError || error instanceof ReadTimeoutError) return error.message
   return '连接失败，请检查服务后重试。'
 }

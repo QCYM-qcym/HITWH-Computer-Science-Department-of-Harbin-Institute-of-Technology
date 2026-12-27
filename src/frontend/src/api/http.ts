@@ -1,4 +1,4 @@
-import { ApiError, decode } from './contract'
+import { ApiError, decode, ReadTimeoutError } from './contract'
 import type { ExportKind, Query, Schemas, TrafficApi } from '../types'
 
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
@@ -9,11 +9,33 @@ export function createHttpApi(fetcher: Fetcher = globalThis.fetch.bind(globalThi
     for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== '') params.set(key, String(value))
     return params.size ? '?' + params : ''
   }
-  async function request<K extends keyof Schemas>(url: string, schema: K, init?: RequestInit): Promise<Schemas[K]> {
-    const response = await fetcher(url, init)
-    const body: unknown = await response.json()
-    if (!response.ok) { const { error } = decode('ErrorResponse', body); throw new ApiError(error.code, error.message) }
-    return decode(schema, body)
+  async function request<K extends keyof Schemas>(url: string, schema: K, init?: RequestInit, budgetMs?: number): Promise<Schemas[K]> {
+    const read = async (options = init) => {
+      const response = await fetcher(url, options)
+      const body: unknown = await response.json()
+      if (!response.ok) { const { error } = decode('ErrorResponse', body); throw new ApiError(error.code, error.message) }
+      return decode(schema, body)
+    }
+    if (budgetMs === undefined) return read()
+    const controller = new AbortController()
+    const parent = init?.signal
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let timedOut = false, interrupt!: (error: unknown) => void
+    const interrupted = new Promise<never>((_resolve, reject) => { interrupt = reject })
+    const onAbort = () => interrupt(timedOut ? new ReadTimeoutError() : new DOMException('结果读取已取消。', 'AbortError'))
+    const relayAbort = () => controller.abort()
+    controller.signal.addEventListener('abort', onAbort, { once: true })
+    if (parent?.aborted) relayAbort()
+    else parent?.addEventListener('abort', relayAbort, { once: true })
+    try {
+      if (controller.signal.aborted) return await interrupted
+      timer = setTimeout(() => { timedOut = true; controller.abort() }, budgetMs)
+      return await Promise.race([read({ ...init, signal: controller.signal }), interrupted])
+    } finally {
+      clearTimeout(timer)
+      parent?.removeEventListener('abort', relayAbort)
+      controller.signal.removeEventListener('abort', onAbort)
+    }
   }
   return {
     datasets: () => request('/api/v1/datasets', 'DatasetList'),
@@ -22,9 +44,9 @@ export function createHttpApi(fetcher: Fetcher = globalThis.fetch.bind(globalThi
       return request('/api/v1/runs', 'RunAccepted', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(checked) })
     },
     status: (id, signal) => request(path(id), 'RunStatus', { signal }),
-    series: (id, query) => request(path(id) + '/series' + search(query), 'SeriesPage'),
-    alarms: (id, query) => request(path(id) + '/alarms' + search(query), 'SeriesPage'),
-    evaluation: (id) => request(path(id) + '/evaluation', 'Evaluation'),
+    series: (id, query, signal) => request(path(id) + '/series' + search(query), 'SeriesPage', { signal }, 30_000),
+    alarms: (id, query, signal) => request(path(id) + '/alarms' + search(query), 'SeriesPage', { signal }, 30_000),
+    evaluation: (id, signal) => request(path(id) + '/evaluation', 'Evaluation', { signal }, 30_000),
     minute: (id, timestamp) => request(path(id) + '/minutes/' + encodeURIComponent(timestamp), 'MinuteDetail'),
     download: async (id, kind: ExportKind) => {
       if (!['scores', 'metrics', 'config'].includes(kind)) throw new ApiError('VALIDATION_ERROR', '导出类型无效。')

@@ -25,8 +25,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const busy = computed(() => submitting.value || activeRun.value?.status === 'queued' || activeRun.value?.status === 'running')
   let stop: (() => void) | undefined
   let generation = 0, resultGeneration = 0, minuteGeneration = 0
-  const clearResults = () => { series.value = null; alarms.value = null; evaluation.value = null; minute.value = null; loading.value = false; resultGeneration++; minuteGeneration++ }
-  function stopTracking() { stop?.(); stop = undefined; tracking.value = false; generation++ }
+  let resultRead: AbortController | undefined
+  function cancelResultRead() {
+    resultGeneration++
+    const previous = resultRead; resultRead = undefined
+    previous?.abort(); loading.value = false
+  }
+  const clearResults = () => { cancelResultRead(); series.value = null; alarms.value = null; evaluation.value = null; minute.value = null; minuteGeneration++ }
+  function stopTracking() { stop?.(); stop = undefined; tracking.value = false; generation++; cancelResultRead() }
   function setApi(value: TrafficApi) { stopTracking(); clearResults(); api = value }
   async function initialize() {
     error.value = ''
@@ -36,13 +42,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const id = activeRun.value?.run_id
     if (!id || activeRun.value?.status !== 'succeeded') return
     const version = ++resultGeneration
+    const previous = resultRead
+    const controller = new AbortController()
+    resultRead = controller
+    previous?.abort()
     loading.value = true; error.value = ''
     try {
-      const [s, a, e] = await Promise.all([api.series(id, query.value), api.alarms(id, { ...query.value, page: alarmPage.value }), api.evaluation(id)])
+      const [s, a, e] = await Promise.all([api.series(id, query.value, controller.signal), api.alarms(id, { ...query.value, page: alarmPage.value }, controller.signal), api.evaluation(id, controller.signal)])
       if (version !== resultGeneration || activeRun.value?.run_id !== id) return
       series.value = s; alarms.value = a; evaluation.value = e
-    } catch (e) { if (version === resultGeneration) { series.value = null; alarms.value = null; evaluation.value = null; error.value = publicError(e) } }
-    finally { if (version === resultGeneration) loading.value = false }
+    } catch (e) {
+      controller.abort()
+      if (version === resultGeneration) { series.value = null; alarms.value = null; evaluation.value = null; error.value = publicError(e) }
+    } finally {
+      if (resultRead === controller) resultRead = undefined
+      if (version === resultGeneration) loading.value = false
+    }
   }
   function follow(id: string) {
     stopTracking(); clearResults(); error.value = ''; activeRun.value = null; tracking.value = true
