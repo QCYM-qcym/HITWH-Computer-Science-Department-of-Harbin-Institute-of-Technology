@@ -1,5 +1,9 @@
 # 仓库维护复核记录
 
+## 2026-12-28　复核开题与工程证据
+
+[研究与开发回看](../research/2026-12-28-defense-trace.md)按历史记录整理问题和验证界限。独立文档分支以 df11af0 为基点，不包含进行中的业务修改。本轮只复跑原指南中的五个检查文件和四页离线演示。保留历史 Ubuntu 失败，未变更研究决定、验收数量或数据。新分支 CI 待远端检查。
+
 ## 2026-12-21　复核方向定义并重现四页离线演示
 
 - 前批 [c2b9325](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/c2b9325e4889bf355888082df5ae4cbce12da9ee) 的[文档](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730886)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730935)与[集成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/50719730939)成功。仓库 13 项、契约 21 项、前端 375 项通过，Python 8,128 项及 384 子项通过，91 项跳过，1 项警告。
