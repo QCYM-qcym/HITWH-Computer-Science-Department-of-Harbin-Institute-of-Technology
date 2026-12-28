@@ -64,6 +64,8 @@ export function minuteTooltip(points: SeriesPoint[], source: ChartSource, runId?
 }
 export const minuteTooltipStyle = {
   trigger: 'axis' as const, triggerOn: 'mousemove|click', confine: true, renderMode: 'html' as const,
+  // Hidden hosts leave layout; visible tips use the current viewport without stale-position tweening.
+  transitionDuration: 0,
   backgroundColor: '#121b1d', borderColor: '#3d5350', borderWidth: 1, borderRadius: 7, padding: [8, 10],
   axisPointer: { type: 'line' as const, lineStyle: { color: '#9cbdb3', type: 'dashed' as const, width: 1 } },
   textStyle: { color: '#e9eeee', fontSize: 12 },

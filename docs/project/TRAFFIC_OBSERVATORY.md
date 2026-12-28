@@ -1,10 +1,28 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R10与R10a已发布且三CI成功；R11共享535项已验，待Desktop发布**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
+日期：2026-12-28。状态：**R11已发布三CI成功但布局反例另列；R11b共享537项及原步骤复验通过，待独立发布**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
 
+## R11b：隐藏提示层不再撑宽页面
+
+W3在共享5173按W1原步骤复现概览1077px、回放1035px横向宽度；隐藏的HTML提示宿主仍display:block且保留桌面偏移。R11三项CI均成功也未覆盖这项原生布局问题，旧R10没有动态重放，不将缺陷首次引入归因于R11。
+
+最终仅共用minuteTooltipStyle设置transitionDuration:0及两项概览/回放回归，共2份前端文件，72源中70份保持。它取消提示层CSS显隐/位置过渡，隐藏宿主使用display:none，再次显示恢复block并用当前视口定位；不意味着hideDelay等所有计时器均归零。没有全页overflow裁切、修改图表数据/抽样/分母、依赖、resize或卸载逻辑。第一候选仅displayTransition:false，虽消除隐藏溢出，但再次显示/可见缩屏仍短暂749/590px，已保留中间证据，未当作最终验收。
+
+原版两项宿主隐藏/恢复回归实际2失败、14排除；最终定向32项/4文件通过。W0最终共享537项/29文件、0失败/跳过，实际Python字节桥520.1822ms；maxWorkers=2、silent=false，Vitest18.22秒/命令18.9746403秒。类型、契约和显式mock build --manifest通过，72源起止相同，目标Vue/额外属性告警0。W3的同套537与本机结果分别留痕，不累计为更大的通过数。
+
+最终共享源码的W3原生浏览器复验：桌面End→Escape→390×844，概览与回放页宽均375px，隐藏宿主0×0；手机再显示、概览提示可见时缩屏也保持375。375是390视口扣除经典纵滚动条，不是修改系统缩放。概览23:59原183条、未报警；回放00:03原10条/0.25/阈值1未报警，左移00:02原30条/1.5/阈值1已报警；点按仍只预览，不选详情。W0查看3张最终保存原图，独立呈现/源码核对另存；没有冒称root重跑浏览器、物理触屏或真实滚轮缩放。图例与密度状态按既有ECharts公共API回归覆盖，实际密度标签定位失败后重读DOM成功，未计为产品失败。
+
+最终mock构建18文件，入口闭包319623、首页839780、全部JS936471字节；Node24.18.0 gzipSync level6逐文件合计103011/280069/314574字节，仅静态计量。大chunk513728字节及原提示保留，完整许可27705字节源/dist相同，依赖/锁不变。本地清单身份d0d482f5b0272e1a0cfe9981a40d14f84ab41e1f889b85a6543ab2fc5c3489c2，非官方校验或构建证明。
+
+旧R11的18原字节、清单及发布身份保留为旧版，最终取包资格已撤回；W2等待本次实际发布SHA与新18文件清单，不使用旧包改名。Desktop、新CI及W2新备份验收待实际回执，不为回填自身哈希再发空提交；Data Gate BLOCKED、D1—D6、生产134/268与候选13/26及真实研究NOT_RUN保持。
+
 ## R11：默认示意视口适配与概览光感
+
+R11由Desktop提交推送[4451024](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/4451024b54abb02da9341c14351ea7529c144818)，精确14文件及官方/本地/跟踪同SHA，远端README与指南字节核对通过。首次[合成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52203171890)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52203171790)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52203171831)CI均completed/success：前端535项/29文件、21.79秒、实际字节桥1672ms，CI未显式限worker；Python8207通过/91跳过/1警告/384子项、393.65秒；契约21/.70秒，维护13/.813秒、995文件0问题。npm ci摘要5 moderate及既有提示保持。
+
+W1另外在原四项人工读数入口4/4通过后，复现桌面1366×768的End预览→Escape隐藏→改390×844视口，SVG已缩小而隐藏tooltip仍保留803px偏移，document.scrollWidth为1077px。冷手机刷新不复现，旧R10尚未动态重放，不能认定本轮首次引入；这项原生布局反例不能被单测/CI成功覆盖。旧18产物按原身份保留，最终取包通知已撤回，待独立R11b修复与新构建清单；不改R11提交或替换其失败证据。
 
 W3明确迁回7份前端，W0核72份源码，其中65份与R10保持；6份代码、样式及回归与已审候选一致。README按LF规范化核原内容前缀保持，不把CRLF磁盘字节声称为原样不变。新增overview-layout.css仅含本轮样式，没有依赖、后端、契约或数据适配变更。
 
@@ -16,7 +34,7 @@ W3浏览器候选的六份运行源码已绑定共享身份：1586×992、1536×
 
 本次mock构建18份：主JS255802字节、入口闭包319623、首页闭包839759、全部JS936450；Node24.18.0 gzipSync level6逐文件合计入口103008、首页280055、全部314567字节，不是网络性能实测。最大共享块513728字节，Vite显示513.72KB。R8包、锁及27705字节完整许可保持，许可源与dist相同。逐文件本地清单SHA-256为230b8240dd342a61babdad2c4a464dc89da14a4ddf9149d57a8244ab4fc7d011，只标识此次产物，不是官方校验或构建证明。
 
-最终dist等待实际发布提交绑定后交W2独立取用；没有把R15/R16旧包演练改称R11最终包、冷恢复或异机通过。Desktop与新CI尚未执行，结果以实际回执为准。Data Gate BLOCKED、D1—D6、生产134/268与候选13/26的身份边界，以及真实拟合/训练/评分/Q99和正式实验NOT_RUN保持。
+最终dist等待实际发布提交绑定后交W2独立取用；没有把R15/R16旧包演练改称R11最终包、冷恢复或异机通过。此处为本批发布前快照，实际提交/三CI与新增布局反例见本节开头。Data Gate BLOCKED、D1—D6、生产134/268与候选13/26的身份边界，以及真实拟合/训练/评分/Q99和正式实验NOT_RUN保持。
 
 ## R10：原分钟预览、绘图保真与备用入口
 

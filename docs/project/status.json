@@ -2,14 +2,14 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R10已发布三CI成功，R11共享535项及mock构建通过，发布与新CI待核",
+  "theme": "S2仍阻塞；R11三CI成功但检出原生布局反例，R11b最小修复共享537项已验，待独立发布",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R10与R10a准确9078d3已Desktop同步、三项CI成功；R11为本阶段最后计划发布批次，新增首页视口适配/光感和紧凑预览工具行。",
-    "W3已明确迁回7前端，根核72源/65保持；535项/29文件无跳过含真实字节桥、类型/契约/mock构建通过，目标Vue属性告警0。",
-    "五种已测桌面默认示意三行完整，手机自然纵滚/表格局部横滚；低高度展开图内部可滚。候选浏览器与共享源码绑定，未冒称物理设备或实际200%缩放。",
-    "最终本机mock构建18文件、27705B声明原字节保持，入口319623/全部JS936450字节只属静态计量；待发布准确SHA后向W2交清单，不将旧包改名当新包。",
-    "本批Desktop及准确新CI尚待执行，5moderate已知提示与513KB分块警告不隐藏；main/两旧材料/R8包锁和Data Gate BLOCKED及真实研究NOT_RUN保持。"
+    "R11准确4451024已Desktop同步且三CI成功；独立原生浏览器仍检出桌面预览后缩手机的隐藏提示层横溢，不以绿色CI覆盖。",
+    "R11b已在共享交接，仅共用tooltip配置和两项回归；关闭提示层过渡、不裁页面、不改数据，原版2失败保留。",
+    "根最终537项/29文件无跳过含真实字节桥，类型/契约/mock构建通过；72源中70原文件保持，目标Vue告警0。",
+    "概览1077与回放1035宽复验均回到375；两图再次显示及概览可见缩屏仍375。仅属390视口/经典滚条范围，未冒称物理触屏或旧版引入归因。",
+    "旧R11十八产物与清单保留并撤回最终取包；新mock十八文件待实际发布绑定后交W2，Desktop/新CI待核，main/旧两/研究BLOCKED与NOT_RUN保持。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5945,7 +5945,7 @@
     }
   },
   "observatory_r11": {
-    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "status": "PUBLISHED_ALL_THREE_CI_SUCCESS_KNOWN_LAYOUT_DEFECT",
     "baseline": "9078d3b3b2f373a8fd398c4bb0cab7f640ef4ab6",
     "frontend_files": 7,
     "source_files_checked": 72,
@@ -6053,11 +6053,11 @@
     "backend_API_contract_fixture_unchanged": true,
     "guide": "docs/guides/traffic-observatory-demo.md",
     "record": "docs/project/TRAFFIC_OBSERVATORY.md",
-    "W2_final_dist_handoff": "LOCAL_BUILD_VALIDATED_WAITING_RELEASE_SHA_NOTICE",
+    "W2_final_dist_handoff": "WITHDRAWN_OLD_BUILD_NOT_FINAL_AWAITING_R11B",
     "W2_backup_validation": "NOT_RUN",
-    "publication": "NOT_RUN",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "4451024b54abb02da9341c14351ea7529c144818",
+    "new_remote_ci": "ALL_THREE_COMPLETED_SUCCESS",
     "research_gate": "BLOCKED",
     "real_execution": "NOT_RUN",
     "production_migration": "NOT_RUN",
@@ -6077,6 +6077,144 @@
         "observatory_r11",
         "theme"
       ]
+    },
+    "remote_runs": [
+      52203171890,
+      52203171790,
+      52203171831
+    ],
+    "remote_frontend": {
+      "passed": 535,
+      "files": 29,
+      "seconds": 21.79,
+      "byte_bridge_ms": 1672,
+      "explicit_worker_limit": null,
+      "target_Vue_warnings": 0
+    },
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 393.65
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "seconds": 0.813,
+      "files_checked": 995,
+      "issues": 0
+    },
+    "independent_layout_counterexample": {
+      "scenario": "DESKTOP_END_ESCAPE_THEN_MOBILE_390_CSS_VIEWPORT",
+      "document_scrollWidth": 1077,
+      "hidden_tooltip_translation_x": 803,
+      "cold_mobile_refresh_reproduces": false,
+      "R10_original_introduction_check": "NOT_RUN",
+      "repair_batch": "R11b",
+      "CI_does_not_cover_native_layout": true
+    }
+  },
+  "observatory_r11b": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "4451024b54abb02da9341c14351ea7529c144818",
+    "frontend_files": 2,
+    "shared_source_files": 72,
+    "other70_raw_unchanged": true,
+    "issue": "HIDDEN_TOOLTIP_HOST_AFTER_DESKTOP_PREVIEW_THEN_MOBILE_RESIZE",
+    "old_version_introduction_check": "NOT_RUN",
+    "implementation": "SHARED_TOOLTIP_TRANSITION_DURATION_ZERO_NO_GLOBAL_OVERFLOW_CLIPPING",
+    "other_timers_not_all_removed": true,
+    "first_candidate": {
+      "option": "displayTransition=false",
+      "disposition": "PARTIAL_FIX_NOT_FINAL",
+      "hidden_fixed": true,
+      "visible_resize_transient_widths": [
+        749,
+        590
+      ],
+      "evidence_retained": true
+    },
+    "TDD": {
+      "initial_failed": 2,
+      "initial_excluded": 14,
+      "targeted_passed": 32,
+      "targeted_files": 4
+    },
+    "frontend": {
+      "passed": 537,
+      "files": 29,
+      "failed": 0,
+      "skipped": 0,
+      "workers": 2,
+      "silent": false,
+      "vitest_seconds": 18.22,
+      "command_seconds": 18.9746403,
+      "byte_bridge_ms": 520.1822,
+      "typecheck": "PASS",
+      "contracts": "PASS",
+      "mock_build_manifest": "PASS_WITH_EXISTING_CHUNK_NOTICE",
+      "Vue_warn": 0,
+      "Extraneous": 0,
+      "all72_source_stable": true
+    },
+    "browser": {
+      "owner": "W3_SHARED_5173_NATIVE_BROWSER",
+      "viewport": [
+        390,
+        844
+      ],
+      "classic_scrollbar_content_width": 375,
+      "overview_before": 1077,
+      "replay_before": 1035,
+      "overview_hidden_after": 375,
+      "replay_hidden_after": 375,
+      "again_visible_widths": [
+        375,
+        375
+      ],
+      "overview_visible_resize_width": 375,
+      "preview_does_not_select_detail": true,
+      "root_final_saved_images_viewed": 3,
+      "root_browser_rerun": "NOT_RUN",
+      "physical_touch_screenreader_projector_real_wheel_zoom": "NOT_RUN"
+    },
+    "build_static_only": {
+      "files": 18,
+      "artifact_map_sha256": "d0d482f5b0272e1a0cfe9981a40d14f84ab41e1f889b85a6543ab2fc5c3489c2",
+      "local_identity_not_official_checksum": true,
+      "mode": "mock",
+      "entry_closure_bytes": 319623,
+      "home_js_bytes": 839780,
+      "all_js_bytes": 936471,
+      "compression": "Node24.18.0 gzipSync level6 per-file sum, not network performance",
+      "entry_gzip_sum": 103011,
+      "home_gzip_sum": 280069,
+      "all_js_gzip_sum": 314574,
+      "largest_JS_bytes": 513728,
+      "notice_bytes": 27705,
+      "notice_source_dist_identical": true
+    },
+    "old_R11_artifacts": "EXACT18_PRESERVED_PRIVATELY_NOT_FINAL_PACKAGE",
+    "final_W2_handoff": "WAITING_ACTUAL_RELEASE_SHA_AND_NEW_MANIFEST",
+    "W2_backup_validation": "NOT_RUN",
+    "R8_dependencies_notices_unchanged": true,
+    "backend_API_data_contract_unchanged": true,
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_training_scoring_calibration_experiments": "NOT_RUN",
+    "repository_checks": {
+      "progress": "PASS",
+      "unittest_passed": 13,
+      "unittest_seconds": 1.8,
+      "files_checked": 1015,
+      "issues": 0,
+      "diff": "PASS_WITH_CRLF_NORMALIZATION_NOTICE",
+      "local_markdown_files": 4,
+      "local_link_targets": 579,
+      "missing_targets": 0,
+      "other_research_status_exact": true
     }
   }
 }

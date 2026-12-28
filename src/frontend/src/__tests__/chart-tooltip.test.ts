@@ -18,6 +18,27 @@ beforeEach(() => {
 afterEach(() => { view?.unmount(); view = undefined; vi.restoreAllMocks(); document.body.innerHTML = '' })
 
 describe('minute tooltip meaning', () => {
+  it.each(['overview', 'replay'] as const)('removes the hidden %s tooltip host from layout and can show the next raw reading again', async kind => {
+    const points = (await createMockApi().series('synthetic-succeeded', {})).items
+    view = kind === 'overview'
+      ? mount(OverviewTrend, { props: { points, demo: false, synthetic: true, runId: 'synthetic-succeeded' }, attachTo: document.body })
+      : mount(ReplayChart, { props: { points, budget: 300, synthetic: true, runId: 'synthetic-succeeded' }, attachTo: document.body })
+    const chart = view.get('[data-minute-chart]')
+    await chart.trigger('keydown', { key: 'End' })
+    await vi.waitFor(() => expect(view!.find('[role="tooltip"]').exists()).toBe(true))
+    const host = view.get('[role="tooltip"]').element.parentElement!
+    expect(host.style.display).toBe('block')
+    expect(view.get('[role="tooltip"]').text()).toContain('2026-01-01 00:03 UTC')
+    await chart.trigger('keydown', { key: 'Escape' })
+    await vi.waitFor(() => expect(host.style.display).toBe('none'), { timeout: 500 })
+    expect(view.get('details').attributes('open')).toBeUndefined()
+    await chart.trigger('keydown', { key: 'ArrowLeft' })
+    await vi.waitFor(() => expect(host.style.display).toBe('block'))
+    expect(view.get('[role="tooltip"]').text()).toContain('2026-01-01 00:02 UTC')
+    expect(view.get('[role="tooltip"]').text()).toContain('30 条')
+    expect(view.get('[role="tooltip"]').text()).toContain('已报警')
+    expect(view.emitted('select')).toBeUndefined()
+  })
   it('keeps overview UTC context and sampling in the native preview summary without changing raw keyboard readings', async () => {
     const points = (await createMockApi().series('synthetic-succeeded', {})).items
     view = mount(OverviewTrend, { props: { points, demo: false, synthetic: true, runId: 'synthetic-succeeded' }, attachTo: document.body })
