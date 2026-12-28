@@ -29,7 +29,7 @@ describe('overview task time axis', () => {
     for (const flow of [0, null]) {
       const app = draw([{ ...base, flow_count: flow }])
       try {
-        const option = echarts.getInstanceByDom(app.element as HTMLElement)!.getOption() as { series: { data: unknown[]; connectNulls: boolean }[] }
+        const option = echarts.getInstanceByDom(app.get('.overview-chart').element as HTMLElement)!.getOption() as { series: { data: unknown[]; connectNulls: boolean }[] }
         expect(option.series[0]!.data).toEqual([[base.timestamp, flow]])
         expect(option.series[0]!.connectNulls).toBe(false)
       } finally { app.unmount() }
@@ -40,7 +40,7 @@ describe('overview task time axis', () => {
     const points = (await createMockApi().series('synthetic-succeeded', {})).items
     const app = draw([points[0]!, points[1]!, points[3]!])
     try {
-      const option = echarts.getInstanceByDom(app.element as HTMLElement)!.getOption() as { series: { data: unknown[]; connectNulls: boolean }[] }
+      const option = echarts.getInstanceByDom(app.get('.overview-chart').element as HTMLElement)!.getOption() as { series: { data: unknown[]; connectNulls: boolean }[] }
       expect(option.series[0]!.data).toEqual([[points[0]!.timestamp, null], [points[1]!.timestamp, 20], ['2026-01-01T00:02:00.000Z', null], [points[3]!.timestamp, 10]])
       expect(option.series[0]!.connectNulls).toBe(false)
     } finally { app.unmount() }

@@ -1,10 +1,46 @@
 # 流量观测台：界面开发与验收记录
 
-日期：2026-12-28。状态：**R8已发布且三CI成功；R9本地回执提示已迁回，共享508项通过，独立复验与发布分列**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
+日期：2026-12-28。状态：**R9已发布且三CI成功；R10与R10a最终共享533项已验，属性告警已修，待精确发布**。范围：Vue演示、人工HTTP及验证供给回归、按需加载与来源证据边界。
 
 依据：[开题报告V0.40](../reports/开题报告-V0.40-公开文本.md)、[当前需求](../requirements/current-requirements.md)、[公共契约](../design/contracts-v1.md)。本轮按用户认可的概念图落地，沿用开发分支codex/candidate-flow-adapter的df11af00基线。概念图已人工查看，原图保留本地，不作为运行截图发布。
 
+## R10：原分钟预览、绘图保真与备用入口
+
+主R10初轮已明确迁回14份前端，13份代码/样式/测试与当时已审候选一致，README保留原R9前31199字节，再修订本轮标题、用语及共享实测状态。当时W0逐项核71份共享源，除README文案外与W1独立快照一致；R10a最终两项覆盖及复验另列下文；57份原文件、R8包/公开锁/27705字节声明及两份旧材料保持。没有迁入私人包、脚本、截图或运行目录，不改HTTP v1、生产134/268与候选13/26身份。
+
+### 图表与明确操作
+
+提示框从原始当前页按UTC时间查值，用DOM textContent展示任务来源、完整日期、流记录数“条”、异常分数、阈值与服务原报警状态；不把橙色散点高度读成报警次数，不在前端按显示精度重判。独立24小时示意不显示模型分数/阈值，不提供任务详情。
+
+悬停、点按和图表焦点下的左右/Home/End只做本地预览；显式按钮或允许详情的Enter才读分钟详情。概览定位携带runId和timestamp，异步加载/返回后再核运行、分钟与焦点世代。流量未知报警以可见按钮预览原分钟，不补0坐标；0、未提供、不可评分及预热原因分别保留。
+
+任务概览1000点以内全量画；需要抽样时保留各通道桶内有限极值、报警、无效、null及真缺口两端，再插绘图null断点。密度是软目标，补缺口顶点不计原分钟分母。抽样时披露保留点数，原始分钟预览仍可读未绘记录；同points引用、同runId只改密度保留缩放和图例，跨任务/新点列不作该承诺。UTC日期/任务编号与原值精度可辨，完整评价未重算。
+
+### 实际检查与保留问题
+
+首轮W0共享完整530项/29文件、0跳过，包含实际Python字节桥（505.5654ms）；maxWorkers=2，Vitest17.48秒、命令18.1098435秒。typecheck、contracts:check及mock build --manifest退出0，71份源起止摘要相同。私人529通过+1桥跳过、16条红绿主路径及工具/旧焦点失败各留原记录，不相加为共享通过数量。
+
+首轮日志保留70条Vue开发/测试属性透传警告：分析专用focus-timestamp/focus-run-id的key也以undefined传到其他片段视图。冻结前R10a仅修App条件对象绑定及既有chart-inspection回归；三页不再传这些key，analysis的定位身份逻辑保持。默认透传的console spy与真实LazyPanel属性断言先在原App得到3失败/5项筛选跳过，再以修复版21项/2文件定向通过；没有全局console过滤、warnHandler或依赖变化。
+
+W0按最终两文件重新绑定71源并完整重跑：533项/29文件、0失败/0跳过，实际字节桥552.2751ms，显式maxWorkers=2、silent=false，Vitest18.76秒/命令19.5417349秒；两种目标Vue/额外属性文本告警计数均0。类型、契约和mock build --manifest通过，71源起止不变。原530/70记录保留，不叠加新通过数，也不把该类告警0扩大为构建或依赖没有其他提示。主批14项集合不变，R10a更新其中App与回归，69其他前端保持；W1原四项没有对新App/新回归再次执行，五个核心图表模块与其快照相同，新两项由独立源码及最终完整回归覆盖。R10a未另做原生浏览器或HTTP实测。
+
+W1在主R10初轮相同71源的人工A/B独立4/4通过：未知流量报警按钮、501点原时刻尖峰、两轴25%—75%及隐藏阈值保持、传入高度777仍读原始分钟；真实ECharts SVG/jsdom不等于原生浏览器。W3另在内置浏览器实测桌面1366×768与390×844窄视口：示意384条/已报警、任务30条/1.5/1/已报警，点按/键盘预览不选详情、明确打开后聚焦；展开焦点与密度状态保持。W0看保存的四张原生截图并核源，未重做浏览器。截图早于图下提示句的纯文字精简，不能说截图与最终文件逐字节相同；物理触屏/屏幕阅读器/投影/弱机及新版完整HTTP仍NOT_RUN。
+
+### 离线与备用演练按产物分列
+
+[演示指南](../guides/traffic-observatory-demo.md)沿用现有脚本，明确build前mock、项目preview默认5173/继承代理/不重建，独立5189示例；备用目录用既有Vite CLI以包根为root和固定回环5198，不新增框架，不用file://。包根无项目配置时没有该项目proxy，不能与项目preview混写；既有Node/依赖为前提，预览不自动校验清单。
+
+独立核对的历史17份静态产物共1008147字节，清单身份f9339e512b0fd307e720e2ba7d38923e73f0f15f07bcdd7b4847ea06828a9151。R15该冻结包指定首页→四分钟回放→报警详情在页面连接受限条件下可走，13次GET中浏览器12次、工具1次，0API请求；不认证系统断网、扩展或后续构建。R16同字节加README/SOURCE/MANIFEST成为20文件/19条哈希，现有Vite CLI的16份运行资源200且字节相同；前台Ctrl+C外层exit1原样保留，端口释放。CSP来自旧验收服务器响应头，不随文件复制；它是R9备用准备演练，不是R10最终包、跨机恢复或无Node交付。Python替代启动、离线冷安装、R10最终备用包/离线全流程仍NOT_RUN。
+
+### 静态体积、来源与发布边界
+
+当前mock构建18文件，主JS255756字节、入口静态闭包319577、首页闭包839107、全部JS935798。Node24.18.0 zlib gzipSync level6按文件相加分别为入口102995、首页279922、全部314431字节；不是网络实测或Vite显示压缩值。总JS比R9略增，不能用主JS单文件略降宣称整体性能改善。最大图表共享块现为MinuteInspector约513.16KB，原警告保留，未提高阈值；完整许可27705字节源/构建相同。
+
+W3参考ECharts官方axisPointer、HTML tooltip、联动/缩放与ARIA文档，自行实现Vue/DOM预览及极值保留；没有复制示例资产、随机数据或新增依赖，沿用既有Apache-2.0声明。独立源码、最终共享身份、指南和R15/R16原始证据复核分列。Desktop及准确新CI尚未执行，不借R9三CI升级本批；Data Gate BLOCKED、D1–D6及真实拟合/训练/评分/Q99/研究实验NOT_RUN不变。
+
 ## R9：本地提交回执与后台任务分开记录
+
+R9实际由Desktop提交推送[a5fc8e5](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/a5fc8e55c89d2ff6bf63ca2a4411dce3d3ae0b3a)，17个冻结Git对象及official/local/tracking同SHA，R8三文件不变、两旧材料保留、main未合并。[合成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52189170755)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52189170723)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52189170868)均首次成功：前端508/26、14.87秒、实际字节桥2036ms，CI命令没有显式worker限制；Python8207通过/91跳过/1警告/384子项、388.20秒；契约21/.70秒，维护13/.770秒、988文件0问题。npm ci摘要5moderate及既有警告保留，不当作另跑生产审计。下述本地与独立检查保留原执行范围，不与CI累加。
 
 R8已由Desktop发布[ccf013e](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/commit/ccf013e4635db758660f2470a8dd60d7f3e26e29)，精确10文件Git对象及官方远端SHA/README/声明字节核对通过。[合成](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52185343752)、[契约](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52185343882)、[发布](https://github.com/QCYM-qcym/HITWH-Computer-Science-Department-of-Harbin-Institute-of-Technology/actions/runs/52185343875)三项准确CI成功：Python8207通过/91跳过/1警告/384子项（633.42秒）、前端472/23（10.95秒）及实际字节桥、契约21、维护13/983文件0问题。CI安装摘要为5 moderate，不能据此冒称另跑全树或生产审计；R8本机独立审计结果仍单列。
 

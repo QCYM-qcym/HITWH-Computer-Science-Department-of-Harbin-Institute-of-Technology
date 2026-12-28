@@ -5,11 +5,11 @@
   "theme": "S2仍阻塞；R8已发布三CI成功，R9本地回执共享508项通过，复核与发布分列",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R8的ccf013e已Desktop推送并核准确三CI成功：前端472/23、Python8207/91跳过/1警告/384子项、契约21、维护13分列，5moderate与旧警告保留。",
-    "R9已明确迁回10前端，R8包锁/声明不变；W0共享508/26含字节桥、类型/契约/build通过，65份源前后保持，限制2worker记录。",
-    "本地回执与后台状态分开；未知不猜ID/不自动POST，已知ID只重新查询，显式新建仍有重复风险，不是服务端幂等。",
-    "W2独立15+1与W1 Windows89通过2跳过不叠加Linux；W2另用in-app浏览器/人工FakeExecutor验证丢完整202后unknown、136.729秒无自动POST和显式2任务风险，清理通过。",
-    "本批Desktop/准确新CI待回执；R8包锁/许可保持、未知ID仍不可恢复，无服务端幂等，Gate与真实研究NOT_RUN不变。"
+    "R10与R10a已统一迁回14前端，根最终533/29无跳过含实际字节桥，类型/契约/build通过，71份源起止保持。",
+    "初轮530与70条Vue属性告警留证；R10a仅分析页传定位属性，三页3项红绿回归与21项定向通过，根显式silent=false最终该类告警0，未抑制日志。",
+    "原时间提示、明确详情、极值与null/真缺口保持评价口径；W1原四项绑定核心图表，最小App收尾另验，不冒称其重跑或新增物理设备验收。",
+    "指南补mock预构建/独立preview及静态备用目录；旧17产物离线和R9演练不当R10最终包，27705B声明源/构建一致，原分块警告保留。",
+    "尚待最终文档/知识复核及精确Desktop发布与新CI，未预填提交；R8包锁、两旧材料、main与Data Gate BLOCKED/真实研究NOT_RUN保持。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5622,7 +5622,7 @@
     }
   },
   "observatory_r9": {
-    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "status": "PUBLISHED_ALL_THREE_CI_SUCCESS",
     "baseline": "ccf013e4635db758660f2470a8dd60d7f3e26e29",
     "frontend_files": 10,
     "R8_package_lock_notice_preserved": true,
@@ -5699,9 +5699,9 @@
       "full_error_export_crash_matrix": "NOT_RUN_IN_THIS_BROWSER_BATCH"
     },
     "guide": "docs/guides/submission-recovery.md",
-    "publication": "NOT_RUN",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "a5fc8e55c89d2ff6bf63ca2a4411dce3d3ae0b3a",
+    "new_remote_ci": "ALL_THREE_SUCCESS",
     "research_gate": "BLOCKED",
     "real_execution": "NOT_RUN",
     "independent_reviews": {
@@ -5727,6 +5727,191 @@
       "port": 5173,
       "three_gets_200": true,
       "scope": "HOME_SUBMISSION_MODULE_NOTICES_ONLY_NOT_BROWSER_UI"
+    },
+    "remote_runs": [
+      52189170755,
+      52189170723,
+      52189170868
+    ],
+    "remote_frontend": {
+      "passed": 508,
+      "files": 26,
+      "seconds": 14.87,
+      "actual_byte_bridge_ms": 2036,
+      "explicit_max_workers": null,
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build": "PASS_WITH_EXISTING_CHART_WARNING"
+    },
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 388.2
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "seconds": 0.77,
+      "files_checked": 988,
+      "issues": 0
+    },
+    "remote_contracts": {
+      "passed": 21,
+      "seconds": 0.7
+    },
+    "remote_install_audit": "NPM_CI_SUMMARY_5_MODERATE_NO_SEPARATE_AUDIT_IN_CI"
+  },
+  "observatory_r10": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "a5fc8e55c89d2ff6bf63ca2a4411dce3d3ae0b3a",
+    "frontend_files": 14,
+    "code_style_test_files": 13,
+    "all_frontend_sources_unchanged_during_root_checks": 71,
+    "README_R9_prefix_bytes_preserved": 31199,
+    "R8_package_lock_notice_preserved": true,
+    "frontend": {
+      "w0_passed": 533,
+      "test_files": 29,
+      "skipped": 0,
+      "workers": 2,
+      "vitest_seconds": 18.76,
+      "command_seconds": 19.5417349,
+      "python_byte_bridge": "PASS_INCLUDED",
+      "python_byte_bridge_ms": 552.2751000000001,
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build": "PASS_WITH_LARGE_CHUNK_WARNING",
+      "retained_extraneous_focus_attribute_warnings": 0,
+      "warning_root_cause": "ANALYSIS_ONLY_PROPS_KEYS_PASSED_WITH_UNDEFINED_TO_OTHER_FRAGMENT_VIEWS",
+      "warning_status": "FIXED_BY_CONDITIONAL_ANALYSIS_ONLY_PROPS_WITH_REAL_REGRESSION_NO_SUPPRESSION",
+      "record_scope": "FINAL_R10_PLUS_R10A_SHARED_CHECKS",
+      "silent": false
+    },
+    "chart_semantics": {
+      "tooltip": "ORIGINAL_MINUTE_VALUES_AND_SAFE_DOM_TEXT_NOT_SCATTER_HEIGHT",
+      "source": "INDEPENDENT_DEMO_OR_TASK_CURRENT_PAGE_WITH_RUN_ID",
+      "preview": "LOCAL_ONLY_NO_MINUTE_API_UNTIL_EXPLICIT_ACTION",
+      "unknown_flow_alarm": "VISIBLE_PREVIEW_ENTRY_NO_ZERO_COORDINATE",
+      "sampling": "SOFT_BUDGET_EXTREMA_ALARMS_INVALID_NULL_AND_REAL_GAP_BOUNDARIES",
+      "density_state": "SAME_POINTS_REFERENCE_AND_RUN_ID_ONLY",
+      "scores": "ROUNDTRIP_PRECISION_SERVICE_ALARM_FLAG_UNCHANGED",
+      "cross_run_focus": "RUN_TIMESTAMP_AND_FOCUS_GENERATION_GUARDS"
+    },
+    "W1_independent": {
+      "passed": 4,
+      "total": 4,
+      "source_files": 71,
+      "source_identity_sha256": "318ef6df29212cadfa463616f8ce1d0bf69afbb11ea310dfabbfbf72c5cb38ba",
+      "same_shared_code_except_README": false,
+      "scope": "ARTIFICIAL_CASES_REAL_VUE_ECHARTS_SVG_JSDOM_NOT_NATIVE_BROWSER_OR_HTTP",
+      "final_binding": "FIVE_CORE_CHART_MODULES_IDENTICAL; README_APP_AND_INSPECTION_TEST_DIFFER; FINAL_R10A_APP_AND_TEST_SEPARATELY_REVIEWED_NOT_W1_RERUN"
+    },
+    "W3_browser": {
+      "environment": "IN_APP_PRIVATE_CANDIDATE_MOCK",
+      "desktop_viewport": [
+        1366,
+        768
+      ],
+      "narrow_viewport": [
+        390,
+        844
+      ],
+      "narrow_client_width": 375,
+      "narrow_scroll_width": 375,
+      "hover_click_preview_without_detail": true,
+      "explicit_detail_focus": true,
+      "warmup_keyboard_preview": true,
+      "root_saved_screenshots_viewed": 4,
+      "root_browser_reexecution": "NOT_RUN",
+      "screenshot_wording": "BEFORE_FINAL_HELPER_SENTENCE_SHORTENING_LOGIC_SAME",
+      "physical_touch_screenreader_projector_performance": "NOT_RUN",
+      "R10a_new_browser": "NOT_RUN; original R10 browser receipt retained, minimal non-analysis attribute fix separately tested"
+    },
+    "historical_offline_evidence": {
+      "R15": "FROZEN_EXISTING_DIST_SPECIFIED_FLOW_NOT_R10_FINAL",
+      "static_files": 17,
+      "static_bytes": 1008147,
+      "artifact_map_sha256": "f9339e512b0fd307e720e2ba7d38923e73f0f15f07bcdd7b4847ea06828a9151",
+      "saved_gets": 13,
+      "browser_gets": 12,
+      "api_requests": 0,
+      "R16_backup_files": 20,
+      "R16_manifest_entries": 19,
+      "R16_cli_resources_byte_equal": 16,
+      "R16_ctrl_c_outer_exit_code": 1,
+      "R16_port_released": true,
+      "CSP_copied_with_static_files": false,
+      "final_R10_backup_or_offline_full_flow": "NOT_RUN"
+    },
+    "build_static_only": {
+      "node": "24.18.0",
+      "compression": "Node gzipSync level6 per-file sum; not Vite display or network benchmark",
+      "main_js_bytes": 255756,
+      "entry_closure_bytes": 319577,
+      "entry_gzip_level6_sum": 102995,
+      "home_js_bytes": 839107,
+      "home_gzip_level6_sum": 279922,
+      "all_js_bytes": 935798,
+      "all_gzip_level6_sum": 314431,
+      "artifact_files": 18,
+      "largest_chart_chunk_warning": "MinuteInspector_513.16KB_RETAINED",
+      "notices_bytes": 27705,
+      "notices_source_dist_identical": true
+    },
+    "independent_reviews": {
+      "candidate_source": "PASS",
+      "final_shared_binding": "PASS",
+      "offline_saved_evidence": "PASS",
+      "backup_saved_evidence": "PASS",
+      "guide_preview": "PASS_AFTER_THREE_WORDING_CORRECTIONS",
+      "R10a_source": "PASS_TWO_FILE_SHA_AND_REAL_WARNING_REGRESSION"
+    },
+    "guide": "docs/guides/traffic-observatory-demo.md",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "http_v1_changed": false,
+    "new_dependencies_remote_assets": false,
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "production_contract_migration": "NOT_RUN",
+    "w0_repository_validation": {
+      "tests_passed": 13,
+      "seconds": 1.841,
+      "worktree_files_checked": 1014,
+      "issues": 0,
+      "progress": "PASS",
+      "diff": "PASS_WITH_EXISTING_LINE_ENDING_WARNINGS",
+      "documentation_local_links": 717,
+      "new_wiki_targets": 18,
+      "scope": "FINAL_R10A_CODE_CHECKS_AFTER_BUILD_COMPLETED"
+    },
+    "R10a": {
+      "status": "MIGRATED_AND_ROOT_VERIFIED",
+      "files": [
+        "src/frontend/src/App.vue",
+        "src/frontend/src/__tests__/chart-inspection.test.ts"
+      ],
+      "unchanged_other_frontend_files": 69,
+      "new_regressions": 3,
+      "red_failed": 3,
+      "red_filtered_skipped": 5,
+      "targeted_green": 21,
+      "targeted_green_files": 2,
+      "target_vue_warning_count": 0,
+      "global_console_or_vue_warning_filter_changed": false,
+      "new_browser": "NOT_RUN",
+      "new_dependencies": false
+    },
+    "pre_R10a_validation": {
+      "passed": 530,
+      "files": 29,
+      "target_attribute_warnings": 70,
+      "vitest_seconds": 17.48,
+      "command_seconds": 18.1098435,
+      "disposition": "PRESERVED_INITIAL_EVIDENCE_NOT_FINAL_RELEASE_RESULT"
     }
   }
 }
