@@ -196,3 +196,9 @@ R7最终已从核对一致的基点迁回16个前端文件。共享完整 **472�
 实现参考官方[双图联动与缩放示例](https://raw.githubusercontent.com/apache/echarts-examples/gh-pages/public/examples/ts/candlestick-brush.ts)、[移动端tooltip示例](https://raw.githubusercontent.com/apache/echarts-examples/gh-pages/public/examples/ts/line-tooltip-touch.ts)、[HTML tooltip实现](https://raw.githubusercontent.com/apache/echarts/6.1.0/src/component/tooltip/TooltipHTMLContent.ts)及[ARIA说明](https://echarts.apache.org/handbook/en/best-practices/aria/)。沿用ECharts的Apache-2.0许可和现有声明，只取交互原则，自行实现Vue、DOM和极值保留，没有复制示例数据/资产或增加依赖；未采用金融指标、随机曲线、占位触摸手柄及默认数值tooltip。
 
 本轮14个前端文件增量已迁回共享，保留既有依赖、锁与第三方声明。共享完整530通过／29文件、0跳过，包含Python字节桥；typecheck、contracts:check、build通过，另有21项核心契约与13项仓库维护测试通过。22项新增回归保留；迁入前私人副本529通过+1项字节桥跳过，分别记录。实际内置浏览器核查1366×768、390×844的悬停、点按式点击、逐分钟键盘预览、显式详情、展开焦点、缩放/图例及密度切换；截图保留私人目录。窄视口点击不代表物理触屏、屏幕阅读器或投影硬件验收。真实HTTP故障/真实数据/训练/研究实验、物理触屏/弱机、Desktop发布及远端CI为本轮NOT_RUN。主JS单文件约255.82KB/gzip78.36KB；含图表共享代码的chunk约513.16KB/gzip175.03KB，既有大chunk提示保留，未调高阈值；这些不是入口依赖闭包。没有改API、公共fixture、package或锁。
+
+## R11 首页高度与查看控件（共享交付）
+
+默认独立示意首页按视口高度调整 hero 最小高度、曲线高度和区段间距，hero 内容自然撑高；不固定首页总高、不缩放或隐藏任务行。概览的 UTC 日期、任务编号、抽样提示与原生逐分钟预览合为同一工具行，展开读数仍撑高页面，分析页保留原布局。低高度展开图使用内部滚动，键盘可到达读数及前后分钟按钮。流量线和渐变、球体局部光弧只作小幅视觉调整，分钟值、断点、极值、报警语义及评价分母不变，没有新增依赖。
+
+私人浏览器验收覆盖1586×992、1536×864、1440×900、1366×768、1280×720和390×844：五种桌面视口完整显示三条示意任务，页底保留空间；手机保留自然纵滚和表格局部横滚。另测683×384的回流与展开键盘路径，属于窄CSS视口模拟，未冒充实际浏览器200%缩放或物理投影/触屏验收。私人副本29测试文件、534项通过，Python字节桥因未配置对应Python环境明确排除1项（该阶段NOT_RUN）。获准后7个前端文件精确迁回共享，完整535项／29文件通过、0跳过，含实际Python字节桥；Vue告警为0，typecheck、contracts:check、build及仓库检查通过。截图与精确尺寸证据单独保留；未提交推送，由W0通过Desktop整合发布。真实HTTP、真实数据、训练、研究实验、远端CI与物理投影/触屏为本轮NOT_RUN。

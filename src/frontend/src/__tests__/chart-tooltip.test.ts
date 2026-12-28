@@ -18,6 +18,26 @@ beforeEach(() => {
 afterEach(() => { view?.unmount(); view = undefined; vi.restoreAllMocks(); document.body.innerHTML = '' })
 
 describe('minute tooltip meaning', () => {
+  it('keeps overview UTC context and sampling in the native preview summary without changing raw keyboard readings', async () => {
+    const points = (await createMockApi().series('synthetic-succeeded', {})).items
+    view = mount(OverviewTrend, { props: { points, demo: false, synthetic: true, runId: 'synthetic-succeeded' }, attachTo: document.body })
+    const summary = view.get('summary')
+    expect(summary.text()).toContain('UTC')
+    expect(summary.text()).toContain('synthetic-succeeded')
+    expect(summary.text()).toContain('逐分钟预览')
+    expect(view.get('.chart-context').element.closest('summary')).toBe(summary.element)
+    expect(view.get('details').attributes('open')).toBeUndefined()
+    await view.get('.overview-chart').trigger('keydown', { key: 'End' })
+    expect(view.get('details').attributes('open')).toBeDefined()
+    expect(view.get('[aria-label="逐分钟预览读数"]').text()).toContain('2026-01-01 00:03 UTC')
+    expect(view.emitted('select')).toBeUndefined()
+  })
+  it('keeps the analysis context outside the compact overview summary', async () => {
+    const points = (await createMockApi().series('synthetic-succeeded', {})).items
+    view = mount(ReplayChart, { props: { points, budget: 300, runId: 'synthetic-succeeded' }, attachTo: document.body })
+    expect(view.get('.chart-context').element.closest('summary')).toBeNull()
+    expect(view.get('summary').text()).toContain('仅查看，不改变详情')
+  })
   it('leaves browser navigation shortcuts such as Control+Home unconsumed', async () => {
     const points = (await createMockApi().series('synthetic-succeeded', {})).items
     view = mount(ReplayChart, { props: { points, budget: 300 }, attachTo: document.body })

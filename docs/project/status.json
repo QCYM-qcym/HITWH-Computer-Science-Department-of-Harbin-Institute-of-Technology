@@ -2,14 +2,14 @@
   "schema_version": 1,
   "updated": "2026-12-28",
   "current_stage": "S2",
-  "theme": "S2仍阻塞；R8已发布三CI成功，R9本地回执共享508项通过，复核与发布分列",
+  "theme": "S2仍阻塞；R10已发布三CI成功，R11共享535项及mock构建通过，发布与新CI待核",
   "counting_scope": "2026-10-11阶段验收清单v1；按证据是否满足计数，维护工具测试不计入研究或业务验收",
   "recent_changes": [
-    "R10与R10a已统一迁回14前端，根最终533/29无跳过含实际字节桥，类型/契约/build通过，71份源起止保持。",
-    "初轮530与70条Vue属性告警留证；R10a仅分析页传定位属性，三页3项红绿回归与21项定向通过，根显式silent=false最终该类告警0，未抑制日志。",
-    "原时间提示、明确详情、极值与null/真缺口保持评价口径；W1原四项绑定核心图表，最小App收尾另验，不冒称其重跑或新增物理设备验收。",
-    "指南补mock预构建/独立preview及静态备用目录；旧17产物离线和R9演练不当R10最终包，27705B声明源/构建一致，原分块警告保留。",
-    "尚待最终文档/知识复核及精确Desktop发布与新CI，未预填提交；R8包锁、两旧材料、main与Data Gate BLOCKED/真实研究NOT_RUN保持。"
+    "R10与R10a准确9078d3已Desktop同步、三项CI成功；R11为本阶段最后计划发布批次，新增首页视口适配/光感和紧凑预览工具行。",
+    "W3已明确迁回7前端，根核72源/65保持；535项/29文件无跳过含真实字节桥、类型/契约/mock构建通过，目标Vue属性告警0。",
+    "五种已测桌面默认示意三行完整，手机自然纵滚/表格局部横滚；低高度展开图内部可滚。候选浏览器与共享源码绑定，未冒称物理设备或实际200%缩放。",
+    "最终本机mock构建18文件、27705B声明原字节保持，入口319623/全部JS936450字节只属静态计量；待发布准确SHA后向W2交清单，不将旧包改名当新包。",
+    "本批Desktop及准确新CI尚待执行，5moderate已知提示与513KB分块警告不隐藏；main/两旧材料/R8包锁和Data Gate BLOCKED及真实研究NOT_RUN保持。"
   ],
   "blockers": [
     "最终Attempted标签政策与有限试点协议尚未冻结；P_U相对P_B排除144个共同攻击分钟和293个正常候选，须先决定评价端点与敏感性范围。",
@@ -5763,7 +5763,7 @@
     "remote_install_audit": "NPM_CI_SUMMARY_5_MODERATE_NO_SEPARATE_AUDIT_IN_CI"
   },
   "observatory_r10": {
-    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "status": "PUBLISHED_ALL_THREE_CI_SUCCESS",
     "baseline": "a5fc8e55c89d2ff6bf63ca2a4411dce3d3ae0b3a",
     "frontend_files": 14,
     "code_style_test_files": 13,
@@ -5869,9 +5869,9 @@
     },
     "guide": "docs/guides/traffic-observatory-demo.md",
     "record": "docs/project/TRAFFIC_OBSERVATORY.md",
-    "publication": "NOT_RUN",
-    "commit": null,
-    "new_remote_ci": "NOT_RUN",
+    "publication": "DESKTOP_PUSHED_REMOTE_SHA_MATCH",
+    "commit": "9078d3b3b2f373a8fd398c4bb0cab7f640ef4ab6",
+    "new_remote_ci": "ALL_THREE_SUCCESS",
     "http_v1_changed": false,
     "new_dependencies_remote_assets": false,
     "research_gate": "BLOCKED",
@@ -5912,6 +5912,171 @@
       "vitest_seconds": 17.48,
       "command_seconds": 18.1098435,
       "disposition": "PRESERVED_INITIAL_EVIDENCE_NOT_FINAL_RELEASE_RESULT"
+    },
+    "remote_runs": [
+      52198843880,
+      52198843869,
+      52198843848
+    ],
+    "remote_frontend": {
+      "passed": 533,
+      "files": 29,
+      "seconds": 22.06,
+      "byte_bridge_ms": 1368,
+      "explicit_worker_limit": null,
+      "target_Vue_warnings": 0
+    },
+    "remote_python": {
+      "passed": 8207,
+      "skipped": 91,
+      "warnings": 1,
+      "subtests_passed": 384,
+      "seconds": 533.24
+    },
+    "remote_repository": {
+      "tests_passed": 13,
+      "seconds": 0.702,
+      "files_checked": 994,
+      "issues": 0
+    },
+    "remote_contracts": {
+      "passed": 21,
+      "seconds": 0.6
+    }
+  },
+  "observatory_r11": {
+    "status": "LOCAL_VERIFIED_AWAITING_DESKTOP_PUBLICATION",
+    "baseline": "9078d3b3b2f373a8fd398c4bb0cab7f640ef4ab6",
+    "frontend_files": 7,
+    "source_files_checked": 72,
+    "unchanged_frontend_files": 65,
+    "candidate_six_runtime_style_test_files_match": true,
+    "README_original_prefix": "PRESERVED_AFTER_LF_NORMALIZATION_NOT_RAW_CRLF_IDENTITY",
+    "frontend": {
+      "passed": 535,
+      "test_files": 29,
+      "failed": 0,
+      "skipped": 0,
+      "workers": 2,
+      "silent": false,
+      "vitest_seconds": 17.43,
+      "command_seconds": 18.2253499,
+      "byte_bridge_ms": 516.3199,
+      "typecheck": "PASS",
+      "contracts_check": "PASS",
+      "build_manifest": "PASS_WITH_EXISTING_LARGE_CHUNK_WARNING",
+      "target_Vue_warnings": 0,
+      "all_72_sources_stable_during_checks": true
+    },
+    "presentation": {
+      "height_spacing": "DEFAULT_DEMO_ONLY_VIEWPORT_ADAPTIVE_NATURAL_CONTENT_HEIGHT",
+      "compact_toolbar": "OVERVIEW_ONLY_ANALYSIS_LAYOUT_RETAINED",
+      "expanded_low_height": "INTERNAL_SCROLL_NOT_HIDDEN_CONTROLS",
+      "task_data_or_evaluation_changed": false,
+      "desktop_CSS_viewports": [
+        [
+          1586,
+          992
+        ],
+        [
+          1536,
+          864
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1366,
+          768
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "third_row_bottom_CSS_px": [
+        952.09,
+        821.23,
+        857.72,
+        730.12,
+        692.61
+      ],
+      "mobile_CSS_viewport": [
+        390,
+        844
+      ],
+      "mobile_natural_vertical_scroll": true,
+      "mobile_table_local_horizontal_scroll": true,
+      "narrow_CSS_reflow_viewport": [
+        683,
+        384
+      ],
+      "actual_browser_200_percent_zoom": "NOT_RUN",
+      "physical_touch_screenreader_projector_weak_device": "NOT_RUN",
+      "browser_owner": "W3_PRIVATE_CANDIDATE_SIX_RUNTIME_SOURCES_BOUND_TO_SHARED",
+      "root_browser_rerun": "NOT_RUN",
+      "root_saved_original_images_viewed": 3,
+      "bitmap_size_equals_filename_viewport": "NOT_ASSUMED",
+      "animation_phases_synchronized": false,
+      "user_browser_preferences_changed": false
+    },
+    "TDD": {
+      "initial_red_failed": 1,
+      "initial_red_passed": 13,
+      "targeted_green": 35,
+      "targeted_files": 3,
+      "new_regressions": 2,
+      "private_full_passed": 534,
+      "private_excluded_python_bridge": 1,
+      "shared_full_not_sum_private": true
+    },
+    "build_static_only": {
+      "mode": "mock",
+      "artifact_files": 18,
+      "artifact_map_sha256": "230b8240dd342a61babdad2c4a464dc89da14a4ddf9149d57a8244ab4fc7d011",
+      "identity_rule": "Local SHA256 of JSON.stringify path-sorted {path,bytes,sha256} array, not official checksum",
+      "main_js_bytes": 255802,
+      "entry_closure_bytes": 319623,
+      "entry_gzip_level6_sum": 103008,
+      "home_js_bytes": 839759,
+      "home_gzip_level6_sum": 280055,
+      "all_js_bytes": 936450,
+      "all_gzip_level6_sum": 314567,
+      "compression": "Node24.18.0 gzipSync level6 per-file sum; not network performance",
+      "largest_JS_bytes": 513728,
+      "notices_bytes": 27705,
+      "notices_source_dist_identical": true
+    },
+    "no_new_dependencies_assets_or_notices": true,
+    "R8_package_lock_notice_preserved": true,
+    "backend_API_contract_fixture_unchanged": true,
+    "guide": "docs/guides/traffic-observatory-demo.md",
+    "record": "docs/project/TRAFFIC_OBSERVATORY.md",
+    "W2_final_dist_handoff": "LOCAL_BUILD_VALIDATED_WAITING_RELEASE_SHA_NOTICE",
+    "W2_backup_validation": "NOT_RUN",
+    "publication": "NOT_RUN",
+    "commit": null,
+    "new_remote_ci": "NOT_RUN",
+    "research_gate": "BLOCKED",
+    "real_execution": "NOT_RUN",
+    "production_migration": "NOT_RUN",
+    "repository_checks": {
+      "progress": "PASS",
+      "unittest": 13,
+      "unittest_seconds": 1.807,
+      "files": 1015,
+      "problems": 0,
+      "diff_check": "PASS_WITH_CRLF_NORMALIZATION_NOTICES",
+      "local_markdown_files": 7,
+      "local_link_targets": 720,
+      "missing_targets": 0,
+      "status_unchanged_except": [
+        "recent_changes",
+        "observatory_r10",
+        "observatory_r11",
+        "theme"
+      ]
     }
   }
 }

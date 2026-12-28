@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import type { SeriesPoint } from '../types'
 import { chartDateRange, minuteReading, type ChartSource } from './chart-tooltip'
 import '../chart-inspection.css'
-const props = defineProps<{ points: SeriesPoint[]; source: ChartSource; showTip: (timestamp: number) => void; hideTip: () => void; allowDetails?: boolean; runId?: string; renderedCount?: number }>()
+const props = defineProps<{ points: SeriesPoint[]; source: ChartSource; showTip: (timestamp: number) => void; hideTip: () => void; allowDetails?: boolean; runId?: string; renderedCount?: number; compact?: boolean }>()
 const emit = defineEmits<{ select: [timestamp: string] }>()
 const timestamp = ref<number>(), opened = ref(false), announcement = ref('')
 const indices = computed(() => new Map(props.points.map((point, index) => [Date.parse(point.timestamp), index])))
@@ -38,10 +38,10 @@ watch(() => props.points, () => { timestamp.value = undefined; opened.value = fa
 defineExpose({ preview })
 </script>
 <template>
-  <div class="minute-inspector" @keydown="keydown"><slot/>
-    <div class="chart-context"><span>{{ dates }}</span><code v-if="runId" :title="runId">{{ runId }}</code><span v-if="renderedCount !== undefined && renderedCount < points.length" class="chart-sampling">曲线 {{ renderedCount }}/{{ points.length }} 点 · 抽样保留极值</span></div>
+  <div :class="['minute-inspector', { 'compact-inspector': compact }]" @keydown="keydown"><slot/>
+    <div v-if="!compact" class="chart-context"><span>{{ dates }}</span><code v-if="runId" :title="runId">{{ runId }}</code><span v-if="renderedCount !== undefined && renderedCount < points.length" class="chart-sampling">曲线 {{ renderedCount }}/{{ points.length }} 点 · 抽样保留极值</span></div>
     <button v-if="unplottedAlarms.length" type="button" class="minute-unplotted" title="流记录数未知，不按0绘制；预览当前页原始分钟" @click="inspect(unplottedAlarms[0]!.index)">{{ unplottedAlarms.length }} 个报警分钟 · 流记录数未知 ↗</button>
-    <details class="minute-peek" :open="opened" @toggle="toggle"><summary><span>逐分钟预览</span><span class="peek-shortcut"><kbd>←</kbd><kbd>→</kbd><span>仅查看，不改变详情</span></span></summary>
+    <details class="minute-peek" :open="opened" @toggle="toggle"><summary><span class="peek-toggle">逐分钟预览</span><span v-if="compact" class="chart-context"><span>{{ dates }}</span><code v-if="runId" :title="runId">{{ runId }}</code><span v-if="renderedCount !== undefined && renderedCount < points.length" class="chart-sampling">曲线 {{ renderedCount }}/{{ points.length }} 点 · 抽样保留极值</span></span><span class="peek-shortcut"><kbd>←</kbd><kbd>→</kbd><span v-if="!compact || opened">仅查看，不改变详情</span></span></summary>
       <section v-if="opened" aria-label="逐分钟预览读数" class="peek-readout"><div class="peek-heading"><time>{{ reading.time }}</time><span>{{ reading.source }}</span></div>
         <dl :class="{ 'demo-readout': source === 'demo' }"><div><dt><i class="peek-dot flow"></i>流记录数</dt><dd>{{ reading.flow }}</dd></div><template v-if="source !== 'demo'"><div><dt><i class="peek-dot score"></i>异常分数</dt><dd>{{ reading.score }}</dd></div><div><dt><i class="peek-dot threshold"></i>阈值</dt><dd>{{ reading.threshold }}</dd></div></template><div><dt><i class="peek-dot alarm"></i>报警判断</dt><dd :class="{ 'peek-alarm': reading.alarmed }">{{ reading.alarm }}</dd></div></dl>
         <p v-if="reading.reason" class="peek-reason">{{ reading.reason }}</p><div class="peek-controls"><div><button type="button" class="text-button" :disabled="!points.length || index === 0" @click="step(-1)">← 上一分钟预览</button><button type="button" class="text-button" :disabled="!points.length || index === points.length - 1" @click="step(1)">下一分钟预览 →</button></div><button v-if="allowDetails" type="button" class="text-button" :disabled="!point" @click="point && emit('select', point.timestamp)">打开此分钟详情 ↗</button></div>
